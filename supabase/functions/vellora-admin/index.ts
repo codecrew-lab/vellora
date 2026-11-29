@@ -15,6 +15,35 @@ async function issueToken(secret:string,serviceKey:string){const exp=Date.now()+
 async function validToken(token:string,secret:string,serviceKey:string){try{const [payload,sig]=token.split(".");if(!payload||!sig)return false;const expected=await hmac(signingKey(secret,serviceKey),payload);if(!equal(b64url(expected),sig))return false;const data=JSON.parse(new TextDecoder().decode(fromB64url(payload)));return data.scope==="vellora-admin"&&Number(data.exp)>Date.now();}catch{return false;}}
 async function sha(value:string){return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value))));}
 
+const VELLORA_VAPID_PUBLIC_KEY="BMP43Apish_UsJ34CYy2hiTgFx8LwzuDTeOL1_RSH_LSEGPiOkyGF0-BXNzsNwxzYXolJk-LAGCv1_gC-RQ3Ptw";
+async function notifyBookReaders(db:any,book:{id:string,title:string,description?:string}){
+ const privateKey=Deno.env.get("VELLORA_VAPID_PRIVATE_KEY")||Deno.env.get("VAPID_PRIVATE_KEY")||"";
+ const publicKey=Deno.env.get("VELLORA_VAPID_PUBLIC_KEY")||VELLORA_VAPID_PUBLIC_KEY;
+ const subject=Deno.env.get("VELLORA_VAPID_SUBJECT")||Deno.env.get("VAPID_SUBJECT")||"mailto:admin@vellora.app";
+ if(!privateKey)return {enabled:true,configured:false,sent:0,failed:0,error:"VAPID private key is missing. Add VELLORA_VAPID_PRIVATE_KEY in Supabase Function Secrets."};
+ try{webpush.setVapidDetails(subject,publicKey,privateKey)}catch(error){return {enabled:true,configured:false,sent:0,failed:0,error:"VAPID configuration is invalid: "+String(error)}}
+ const {data:rows,error}=await db.from("vellora_push_subscriptions").select("endpoint,subscription");
+ if(error){console.error("VELLORA push subscription lookup:",error);return {enabled:true,configured:true,sent:0,failed:0,error:"Could not load reader subscriptions."}}
+ let sent=0,failed=0;
+ const payload=JSON.stringify({title:"Your new book is ready! 📚",body:(String(book.title||"A new story")+" is now available in the VELLORA Library. Tap to start reading."),bookId:String(book.id),url:"/vellora/?book="+encodeURIComponent(String(book.id))});
+ for(const row of rows||[]){
+  try{
+   const sub=typeof row.subscription==="string"?JSON.parse(row.subscription):row.subscription;
+   if(!sub||sub.endpoint!==row.endpoint)throw new Error("Stored push subscription is invalid.");
+   await webpush.sendNotification(sub,payload,{TTL:60*60*24});
+   sent++;
+  }catch(error){
+   failed++;
+   const status=Number((error as any)?.statusCode||0);
+   if(status===404||status===410){
+    const {error:removeError}=await db.from("vellora_push_subscriptions").delete().eq("endpoint",row.endpoint);
+    if(removeError)console.error("VELLORA expired subscription cleanup:",removeError);
+   }else console.error("VELLORA push delivery failed:",status,String(error));
+  }
+ }
+ return {enabled:true,configured:true,sent,failed};
+}
+
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Method not allowed."},405);
