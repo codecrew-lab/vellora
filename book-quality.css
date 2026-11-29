@@ -14,7 +14,7 @@
 .vq-admin-list{display:grid;gap:12px;margin-top:14px}.vq-admin-card{border:1px solid var(--admin-line,#dfd5c5);border-radius:12px;padding:15px;background:var(--admin-card,#fffdf8);display:grid;gap:10px;min-width:0}
 .vq-admin-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.vq-admin-top strong{font:600 1rem Georgia,serif;overflow-wrap:anywhere}
 .vq-admin-meta{font-size:.76rem;color:var(--admin-muted,#786d60);line-height:1.5}.vq-admin-details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.55;margin:0}
-.vq-admin-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:center}
+.vq-admin-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto auto;gap:8px;align-items:center}
 .vq-admin-controls select,.vq-admin-controls input{min-width:0;width:100%;border:1px solid var(--admin-line,#dfd5c5);border-radius:8px;padding:9px;background:#fff;color:#302820;font:400 .8rem system-ui,sans-serif}
 .vq-admin-controls button{border:1px solid #45372b;border-radius:8px;padding:9px 12px;background:#45372b;color:#fff;font:600 .8rem system-ui,sans-serif}
 .vq-admin-empty{padding:18px;border:1px dashed var(--admin-line,#dfd5c5);border-radius:10px;color:var(--admin-muted,#786d60)}
