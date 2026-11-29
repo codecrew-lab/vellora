@@ -40,6 +40,6 @@ document.addEventListener("click",event=>{
  const libraryButton=event.target.closest("#reportBookProblem");
  if(libraryButton){event.preventDefault();openDialog(libraryButton.dataset.bookId,libraryButton.dataset.bookTitle);return}
  const readerButton=event.target.closest("#readerReportProblem");
- if(readerButton){event.preventDefault();const id=new URLSearchParams(location.search).get("id");openDialog(id,document.title.replace(/\\s*[–-]\\s*VELLORA.*$/i,""))}
+ if(readerButton){event.preventDefault();const id=new URLSearchParams(location.search).get("id");openDialog(id,document.title.replace(" – VELLORA",""))}
 });
 })();
