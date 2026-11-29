@@ -18,8 +18,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Method not allowed."},405);
  const url=Deno.env.get("SUPABASE_URL")!, serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
- const secret=Deno.env.get("VELLORA_ADMIN_SECRET_CODE");
- if(!secret||secret.length<6||secret.length>128||/\s/.test(secret))return json({error:"Admin access is not configured. Set VELLORA_ADMIN_SECRET_CODE to 6–128 characters with no spaces in Supabase Function Secrets."},503);
+ const secret=Deno.env.get("VELLORA_ADMIN_SECRET_CODE")||"";
  const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
  const authHeader=req.headers.get("authorization")||"";
  const bearer=req.headers.get("x-vellora-admin-session")||"";
@@ -29,6 +28,7 @@ Deno.serve(async(req:Request)=>{
    try{actionBody=await req.json()}catch{return json({error:"Invalid request."},400)}
    action=String(actionBody.action||"");
    if(action==="login"){
+     if(!secret||secret.length<6||secret.length>128||/\s/.test(secret))return json({error:"Admin access is not configured. Set VELLORA_ADMIN_SECRET_CODE to 6–128 characters with no spaces in Supabase Function Secrets."},503);
      const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
      const ipHash=await sha(secret+":"+ip), now=Date.now();
      const {data:attempt}=await db.from("vellora_admin_login_attempts").select("*").eq("ip_hash",ipHash).maybeSingle();
@@ -53,6 +53,7 @@ Deno.serve(async(req:Request)=>{
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return json({error:"A valid report ID is required."},400);
    const {data,error}=await db.from("book_quality_reports").delete().eq("id",id).eq("reporter_key",reporterKey).select("id").maybeSingle();if(error)return json({error:"Could not delete your report: "+error.message},400);if(!data)return json({error:"This report was not found for this device."},404);return json({ok:true});
  }
+ if(!secret||secret.length<6||secret.length>128||/\s/.test(secret))return json({error:"Admin access is not configured. Set VELLORA_ADMIN_SECRET_CODE to 6–128 characters with no spaces in Supabase Function Secrets."},503);
  if(action==="verify"){if(!await validToken(bearer,secret,serviceKey))return json({error:"Admin session is invalid or expired. Please unlock the Admin Hub again."},401);return json({ok:true});}
  if(!await validToken(bearer,secret,serviceKey))return json({error:"Admin session is invalid or expired. Please unlock the Admin Hub again."},401);
 
