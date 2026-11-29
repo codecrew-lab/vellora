@@ -6,6 +6,9 @@
   "start_url": "/vellora/",
   "scope": "/vellora/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "background_color": "#1a130f",
   "theme_color": "#211a16",
   "icons": [
