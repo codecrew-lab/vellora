@@ -1,0 +1,21 @@
+/* VELLORA Book Quality System: isolated styles, leaving existing reader and opening animation intact. */
+.vq-report-trigger{border:1px solid var(--border,#c9b99d)!important;border-radius:999px!important;padding:8px 11px!important;background:var(--surface,#f6eedc)!important;color:var(--text,#45372b)!important;font:500 .72rem/1.2 system-ui,sans-serif!important;white-space:nowrap}
+.vq-report-trigger:hover{border-color:var(--accent,#a98a59)!important}
+.vq-dialog{width:min(520px,calc(100vw - 28px));max-height:min(88dvh,760px);overflow:auto;border:1px solid var(--border,#c9b99d);border-radius:16px;padding:0;background:var(--surface,#f6eedc);color:var(--text,#45372b);box-shadow:0 24px 80px #0005;font-family:system-ui,sans-serif}
+.vq-dialog::backdrop{background:#160f0bcc;backdrop-filter:blur(3px)}.vq-dialog-inner{padding:clamp(18px,4vw,28px);display:grid;gap:14px}
+.vq-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.vq-head h2{font:600 1.65rem Georgia,serif;margin:0}
+.vq-muted{color:var(--text2,#776653);font-size:.85rem;line-height:1.5;margin:0}.vq-close{border:1px solid var(--border,#c9b99d);border-radius:50%;width:36px;height:36px;flex:none;font-size:1.2rem}
+.vq-form{display:grid;gap:12px}.vq-form label{display:grid;gap:6px;font-size:.82rem;font-weight:600}
+.vq-form input,.vq-form select,.vq-form textarea{width:100%;min-width:0;border:1px solid var(--border,#c9b99d);border-radius:9px;padding:10px 11px;background:var(--bg,#ede3d0);color:var(--text,#45372b);font:400 .9rem/1.5 system-ui,sans-serif}
+.vq-form textarea{resize:vertical;min-height:120px}.vq-context{border:1px solid var(--border,#c9b99d);border-radius:9px;padding:10px 12px;background:color-mix(in srgb,var(--bg,#ede3d0) 70%,transparent);font-size:.8rem;line-height:1.5}
+.vq-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}.vq-actions button{border:1px solid var(--border,#c9b99d);border-radius:999px;padding:10px 16px;font:600 .82rem system-ui,sans-serif}
+.vq-actions .vq-submit{background:var(--text,#45372b);color:var(--surface,#f6eedc);border-color:var(--text,#45372b)}.vq-actions button:disabled{opacity:.55;cursor:wait}
+.vq-status{min-height:1.2em;font-size:.82rem;color:var(--text2,#776653);margin:0}.vq-status.success{color:#28734a}.vq-status.error{color:#a33c32}
+.vq-admin-list{display:grid;gap:12px;margin-top:14px}.vq-admin-card{border:1px solid var(--admin-line,#dfd5c5);border-radius:12px;padding:15px;background:var(--admin-card,#fffdf8);display:grid;gap:10px;min-width:0}
+.vq-admin-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.vq-admin-top strong{font:600 1rem Georgia,serif;overflow-wrap:anywhere}
+.vq-admin-meta{font-size:.76rem;color:var(--admin-muted,#786d60);line-height:1.5}.vq-admin-details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.55;margin:0}
+.vq-admin-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:center}
+.vq-admin-controls select,.vq-admin-controls input{min-width:0;width:100%;border:1px solid var(--admin-line,#dfd5c5);border-radius:8px;padding:9px;background:#fff;color:#302820;font:400 .8rem system-ui,sans-serif}
+.vq-admin-controls button{border:1px solid #45372b;border-radius:8px;padding:9px 12px;background:#45372b;color:#fff;font:600 .8rem system-ui,sans-serif}
+.vq-admin-empty{padding:18px;border:1px dashed var(--admin-line,#dfd5c5);border-radius:10px;color:var(--admin-muted,#786d60)}
+@media(max-width:620px){.vq-admin-controls{grid-template-columns:1fr 1fr}.vq-admin-controls input,.vq-admin-controls button{grid-column:1/-1}.vq-report-trigger{font-size:.66rem!important;padding:7px 8px!important}}
