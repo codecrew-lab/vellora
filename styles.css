@@ -853,3 +853,10 @@ header.hero .shelf-cta:hover{border-color:var(--accent);background:color-mix(in 
 #dlg .share-book-status{min-height:1.35em;margin:10px 0 0;color:var(--text2);font: .78rem/1.5 var(--ui);overflow-wrap:anywhere}
 #dlg .share-book-status:empty{display:none}
 #dlg #shareBook:disabled{opacity:.65;cursor:wait}
+
+
+/* Desktop book details: keep the primary reading action first.
+   Mobile dialog layout is intentionally unchanged. */
+@media (min-width: 651px){
+  .dialog-actions #readBook{order:-1}
+}
