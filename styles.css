@@ -860,3 +860,50 @@ header.hero .shelf-cta:hover{border-color:var(--accent);background:color-mix(in 
 @media (min-width: 651px){
   .dialog-actions #readBook{order:-1}
 }
+
+
+/* Desktop/laptop book details: give the description and actions room to breathe.
+   The existing compact/mobile dialog layout is intentionally left unchanged. */
+@media (min-width: 651px) {
+  #dlg {
+    width: min(980px, calc(100vw - 64px));
+    max-width: 980px;
+    max-height: min(88vh, 920px);
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+    padding: clamp(30px, 4vw, 52px);
+  }
+
+  #dlg #dCover {
+    min-width: 0;
+    width: 100%;
+    align-self: start;
+  }
+
+  #dlg #dCover .cover {
+    width: 100%;
+    max-width: 300px;
+    min-height: 340px;
+    max-height: min(62vh, 520px);
+    margin-inline: auto;
+  }
+
+  #dlg .dialog-copy {
+    min-width: 0;
+    width: 100%;
+    max-width: 620px;
+    padding-top: 4px;
+  }
+
+  #dlg #dDesc {
+    max-width: 62ch;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  #dlg .dialog-actions {
+    align-items: center;
+    gap: 12px;
+  }
+}
