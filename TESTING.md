@@ -60,3 +60,17 @@ This is a manual acceptance checklist. Repository inspection and static checks d
 - [ ] Complete one real admin create/edit operation and one public read/download test.
 
 The checklist is a manual acceptance plan, not a claim that every end-to-end check has already passed.
+
+
+## Book Quality System
+- [ ] Open a published book in the in-page reader and confirm Report a problem appears.
+- [ ] Open a shared book in the standalone reader and confirm the same action appears.
+- [ ] Submit each report category and confirm a successful private-submission message.
+- [ ] Confirm empty and fewer-than-10-character descriptions are blocked.
+- [ ] Confirm book ID/title and current page are attached where available.
+- [ ] Confirm anon/authenticated users cannot SELECT reports or update report status.
+- [ ] Confirm Admin Hub lists reports and filters by status.
+- [ ] Change a report to In review, Fixed, and Rejected; add a private note; refresh and verify persistence.
+- [ ] Confirm public book reviews and their moderation flow remain unchanged.
+- [ ] Test mobile dialog layout and keyboard focus.
+- [ ] Confirm the landing-page split opening animation and existing manuscript reader styling remain unchanged.
