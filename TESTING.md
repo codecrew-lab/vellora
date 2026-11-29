@@ -60,3 +60,21 @@ This is a manual acceptance checklist. Repository inspection and static checks d
 - [ ] Complete one real admin create/edit operation and one public read/download test.
 
 The checklist is a manual acceptance plan, not a claim that every end-to-end check has already passed.
+
+
+## Book Quality System
+- [ ] Open a published book from the Library and choose **Report a problem**.
+- [ ] Confirm the report form offers missing chapter, typo/text error, formatting/layout, PDF/download, incorrect details and other.
+- [ ] Confirm chapter and page are optional and the page is prefilled when opened from the reader.
+- [ ] Attempt to submit an empty or too-short description; browser validation should prevent it.
+- [ ] Submit a valid report and confirm a success message appears.
+- [ ] Double-click/retry the same submission; it should not create a duplicate record.
+- [ ] Try to report a draft or unpublished book through a crafted request; the Edge Function must reject it.
+- [ ] Confirm a single IP hash is limited to five new reports per hour and receives a clear rate-limit message.
+- [ ] Open Admin Hub and confirm the new report appears under **Book quality reports**.
+- [ ] Confirm only the signed-in admin can list or moderate reports; anonymous table reads/inserts must be denied.
+- [ ] Mark a report Fixed, add an admin note, refresh, and confirm both persist.
+- [ ] Reject a report, then reopen it and confirm status transitions work.
+- [ ] Confirm reports do not appear in public reviews or the public book page.
+- [ ] Test report modal layout on Android/mobile and desktop.
+- [ ] Confirm reader opening animation, existing reader controls and public review flow remain unchanged.
