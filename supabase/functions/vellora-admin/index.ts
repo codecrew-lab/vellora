@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.1";
+import webpush from "npm:web-push@3.6.7";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-vellora-admin-session", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "86400" };
 const encoder = new TextEncoder();
@@ -13,6 +14,35 @@ const signingKey=(secret:string,serviceKey:string)=>secret+":"+serviceKey;
 async function issueToken(secret:string,serviceKey:string){const exp=Date.now()+SESSION_MS;const payload=b64url(encoder.encode(JSON.stringify({exp,scope:"vellora-admin"})));return {token:payload+"."+b64url(await hmac(signingKey(secret,serviceKey),payload)),expiresAt:exp};}
 async function validToken(token:string,secret:string,serviceKey:string){try{const [payload,sig]=token.split(".");if(!payload||!sig)return false;const expected=await hmac(signingKey(secret,serviceKey),payload);if(!equal(b64url(expected),sig))return false;const data=JSON.parse(new TextDecoder().decode(fromB64url(payload)));return data.scope==="vellora-admin"&&Number(data.exp)>Date.now();}catch{return false;}}
 async function sha(value:string){return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value))));}
+
+const VELLORA_VAPID_PUBLIC_KEY="BMP43Apish_UsJ34CYy2hiTgFx8LwzuDTeOL1_RSH_LSEGPiOkyGF0-BXNzsNwxzYXolJk-LAGCv1_gC-RQ3Ptw";
+async function notifyBookReaders(db:any,book:{id:string,title:string,description?:string}){
+ const privateKey=Deno.env.get("VELLORA_VAPID_PRIVATE_KEY")||Deno.env.get("VAPID_PRIVATE_KEY")||"";
+ const publicKey=Deno.env.get("VELLORA_VAPID_PUBLIC_KEY")||VELLORA_VAPID_PUBLIC_KEY;
+ const subject=Deno.env.get("VELLORA_VAPID_SUBJECT")||Deno.env.get("VAPID_SUBJECT")||"mailto:admin@vellora.app";
+ if(!privateKey)return {enabled:true,configured:false,sent:0,failed:0,error:"VAPID private key is missing. Add VELLORA_VAPID_PRIVATE_KEY in Supabase Function Secrets."};
+ try{webpush.setVapidDetails(subject,publicKey,privateKey)}catch(error){return {enabled:true,configured:false,sent:0,failed:0,error:"VAPID configuration is invalid: "+String(error)}}
+ const {data:rows,error}=await db.from("vellora_push_subscriptions").select("endpoint,subscription");
+ if(error){console.error("VELLORA push subscription lookup:",error);return {enabled:true,configured:true,sent:0,failed:0,error:"Could not load reader subscriptions."}}
+ let sent=0,failed=0;
+ const payload=JSON.stringify({title:"Your new book is ready! 📚",body:(String(book.title||"A new story")+" is now available in the VELLORA Library. Tap to start reading."),bookId:String(book.id),url:"/vellora/?book="+encodeURIComponent(String(book.id))});
+ for(const row of rows||[]){
+  try{
+   const sub=typeof row.subscription==="string"?JSON.parse(row.subscription):row.subscription;
+   if(!sub||sub.endpoint!==row.endpoint)throw new Error("Stored push subscription is invalid.");
+   await webpush.sendNotification(sub,payload,{TTL:60*60*24});
+   sent++;
+  }catch(error){
+   failed++;
+   const status=Number((error as any)?.statusCode||0);
+   if(status===404||status===410){
+    const {error:removeError}=await db.from("vellora_push_subscriptions").delete().eq("endpoint",row.endpoint);
+    if(removeError)console.error("VELLORA expired subscription cleanup:",removeError);
+   }else console.error("VELLORA push delivery failed:",status,String(error));
+  }
+ }
+ return {enabled:true,configured:true,sent,failed};
+}
 
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -68,7 +98,7 @@ Deno.serve(async(req:Request)=>{
    if(action==="list-submissions"){const {data,error}=await db.from("book_submissions").select("id,title,author,genre,language,description,cover_style,submitted_at").eq("status","pending").order("submitted_at",{ascending:true});if(error)return json({error:"Could not load reader submissions: "+error.message},400);return json({submissions:data||[]});}
    if(action==="get-submission"){const id=String(actionBody.id||"");if(!id)return json({error:"A submission ID is required."},400);const {data,error}=await db.from("book_submissions").select("id,title,author,genre,language,description,manuscript_content,cover_style").eq("id",id).eq("status","pending").maybeSingle();if(error)return json({error:"Could not load this manuscript: "+error.message},400);if(!data)return json({error:"This submission is no longer pending."},404);return json({submission:data});}
    if(action==="reject-submission"){const id=String(actionBody.id||"");if(!id)return json({error:"A submission ID is required."},400);const {data,error}=await db.from("book_submissions").update({status:"rejected",reviewed_at:new Date().toISOString(),review_note:String(actionBody.note||"").slice(0,1000)}).eq("id",id).eq("status","pending").select("id").maybeSingle();if(error)return json({error:"Could not reject submission: "+error.message},400);if(!data)return json({error:"This submission is no longer pending."},409);return json({ok:true});}
-   if(action==="set-published"){const id=String(actionBody.id||"");const {error}=await db.from("books").update({is_published:!!actionBody.published,published_at:!!actionBody.published?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);if(error)return json({error:"Could not update publication status: "+error.message},400);return json({ok:true});}
+   if(action==="set-published"){const id=String(actionBody.id||"");const {error}=await db.from("books").update({is_published:!!actionBody.published,published_at:!!actionBody.published?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);if(error)return json({error:"Could not update publication status: "+error.message},400);let notification:any={enabled:!!actionBody.notify_subscribers,configured:true,sent:0,failed:0};if(actionBody.published&&actionBody.notify_subscribers){const {data:book,error:bookError}=await db.from("books").select("id,title,description").eq("id",id).maybeSingle();if(bookError||!book)return json({ok:true,notification:{...notification,error:"Book published, but its details could not be loaded for notification."}});notification=await notifyBookReaders(db,book);}return json({ok:true,notification});}
    if(action==="delete-book"||action==="delete-all-books"){const id=String(actionBody.id||"");if(action==="delete-book"&&!id)return json({error:"A book ID is required."},400);let q=db.from("books").select("id,pdf_path");if(action==="delete-book")q=q.eq("id",id);const {data:rows,error:readError}=await q;if(readError)return json({error:readError.message},400);if(action==="delete-book"&&!rows?.length)return json({error:"Book not found."},404);const ids=(rows||[]).map((r:any)=>r.id);if(ids.length){const {error}=await db.from("books").delete().in("id",ids);if(error)return json({error:"Delete failed: "+error.message},400);}const paths=(rows||[]).map((r:any)=>r.pdf_path).filter((p:string)=>!!p);if(paths.length){const {error}=await db.storage.from("book-files").remove(paths);if(error)return json({ok:true,deleted:ids.length,warning:"Book records deleted; PDF cleanup warning: "+error.message});}return json({ok:true,deleted:ids.length});}
    return json({error:"Unknown admin action."},400);
  }
@@ -92,5 +122,7 @@ Deno.serve(async(req:Request)=>{
  if(saved.error){await db.storage.from("book-files").remove([pdfPath]);return json({error:"Book record could not be saved: "+saved.error.message},400);}
  if(formAction==="approve-submission"){const reviewed=await db.from("book_submissions").update({status:"approved",reviewed_at:new Date().toISOString(),review_note:"Approved and published by VELLORA admin."}).eq("id",submission.id).eq("status","pending").select("id").maybeSingle();if(reviewed.error||!reviewed.data){await db.from("books").delete().eq("id",id);await db.storage.from("book-files").remove([pdfPath]);return json({error:"The submission could not be marked approved. The new book was rolled back; please refresh the queue and try again."},409);}}
  if(existing?.pdf_path)await db.storage.from("book-files").remove([existing.pdf_path]);
- return json({ok:true,id,updated:formAction==="update-book",approvedSubmission:formAction==="approve-submission"});
+ let notification:any={enabled:form.get("notify_subscribers")==="on",configured:true,sent:0,failed:0};
+ if(notification.enabled)notification=await notifyBookReaders(db,{id,title,description:String(form.get("description")||"")});
+ return json({ok:true,id,updated:formAction==="update-book",approvedSubmission:formAction==="approve-submission",notification});
 });
