@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin-", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
-let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[],bookReviewCache=[];
+let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[],bookReviewCache=[],qualityReportCache=[];
 function makeBookPdf(title,author,genre,coverStyle,manuscript){
 const colors={nocturne:[39,31,26],botanical:[35,56,43],gilded:[91,65,40],midnight:[24,31,49],terracotta:[139,76,58]},bg=colors[coverStyle]||colors.nocturne;
 const clean=s=>String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replaceAll("—","-").replaceAll("–","-").replaceAll("½"," 1/2").replaceAll("¼"," 1/4").replaceAll("¾"," 3/4").replaceAll("’","'").replaceAll("‘","'").replaceAll("“",'"').replaceAll("”",'"').replaceAll("…","...").replace(/[^\x20-\x7E]/g,"?");
@@ -20,7 +20,7 @@ o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let
 }
 function status(el,msg,kind){el.textContent=msg;el.className="admin-status"+(kind?" "+kind:"")}
 function lock(){sessionToken="";localStorage.removeItem(SESSION_KEY);$("#loginPanel").classList.remove("admin-hidden");$("#dashboard").classList.add("admin-hidden");$("#loginForm").reset()}
-function unlock(token){sessionToken=token;$("#loginPanel").classList.add("admin-hidden");$("#dashboard").classList.remove("admin-hidden");status($("#adminStatus"),"Private publishing workspace unlocked. Session valid for 7 days.","success");loadBooks();loadSubmissions();loadBookReviews()}
+function unlock(token){sessionToken=token;$("#loginPanel").classList.add("admin-hidden");$("#dashboard").classList.remove("admin-hidden");status($("#adminStatus"),"Private publishing workspace unlocked. Session valid for 7 days.","success");loadBooks();loadSubmissions();loadBookReviews();loadQualityReports()}
 async function callApi(body,token){const headers={};if(token)headers["X-Vellora-Admin-Session"]=token;const isForm=body instanceof FormData;if(!isForm)headers["Content-Type"]="application/json";const response=await fetch(API,{method:"POST",headers,body:isForm?body:JSON.stringify(body)});let data={};try{data=await response.json()}catch(_){}if(!response.ok){const err=new Error(data.error||"The request could not be completed.");err.status=response.status;throw err}return data}
 async function restore(){let s;try{s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){}if(!s||!s.token||!s.expiresAt||s.expiresAt<=Date.now()){lock();return}unlock(s.token);try{const renewed=await callApi({action:"verify"},s.token);const saved={token:renewed.token||s.token,expiresAt:Number(renewed.expiresAt)||s.expiresAt};sessionToken=saved.token;localStorage.setItem(SESSION_KEY,JSON.stringify(saved));status($("#adminStatus"),"Admin Hub unlocked on this device. Your 7-day sign-in is renewed while you use it.","success")}catch(err){if(err.status===401||err.status===403){lock();return}status($("#adminStatus"),"Your saved sign-in is kept on this device. Reconnecting to the admin service…","error")}}
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget;const f=new FormData(form);status($("#loginStatus"),"Verifying access…");try{const r=await callApi({action:"login",loginCode:String(f.get("loginCode")||""),secretCode:String(f.get("secretCode")||"")});localStorage.setItem(SESSION_KEY,JSON.stringify({token:r.token,expiresAt:r.expiresAt}));unlock(r.token);form.reset()}catch(err){status($("#loginStatus"),err.message,"error")}});
@@ -145,6 +145,38 @@ $("#refreshBookReviews").addEventListener("click",loadBookReviews);
 $("#bookReviewList").addEventListener("click",async e=>{const approve=e.target.closest("[data-approve-book-review]"),reject=e.target.closest("[data-reject-book-review]");const target=approve||reject;if(!target)return;const id=target.dataset.approveBookReview||target.dataset.rejectBookReview;const row=bookReviewCache.find(x=>x.id===id);if(reject&&!confirm('Reject this review for "'+(row?.book_title||"this book")+'"?'))return;try{await callApi({action:"moderate-book-review",id,status:approve?"approved":"rejected"},sessionToken);status($("#adminStatus"),approve?"Review published. The public sees only the rating, name and written review; private answers remain admin-only.":"Review rejected. It will not be displayed publicly.","success");await loadBookReviews()}catch(err){status($("#adminStatus"),err.message,"error")}});
 $("#refreshSubmissions").addEventListener("click",loadSubmissions);
 $("#submissionList").addEventListener("click",async e=>{const review=e.target.closest("[data-review-submission]"),reject=e.target.closest("[data-reject-submission]");if(review){await reviewSubmission(review.dataset.reviewSubmission);return}if(reject){const s=submissionCache.find(x=>x.id===reject.dataset.rejectSubmission);if(!confirm('Reject "'+(s?.title||"this submission")+'"?'))return;try{await callApi({action:"reject-submission",id:reject.dataset.rejectSubmission},sessionToken);status($("#adminStatus"),"Submission rejected. It will not appear in the public Library.","success");await loadSubmissions()}catch(err){status($("#adminStatus"),err.message,"error")}}});
+
+async function loadQualityReports(){
+ if(!sessionToken)return;
+ const box=$("#qualityReportList");if(box)box.textContent="Loading book quality reports…";
+ try{const r=await callApi({action:"list-quality-reports"},sessionToken);qualityReportCache=Array.isArray(r.reports)?r.reports:[];renderQualityReports()}
+ catch(err){if(box)box.textContent=err.message;if(/session|expired/i.test(err.message))lock()}
+}
+function renderQualityReports(){
+ const box=$("#qualityReportList"),count=$("#qualityReportCount"),filter=$("#qualityReportFilter")?.value||"pending";
+ if(!box)return;
+ const pending=qualityReportCache.filter(r=>r.status==="pending").length;
+ if(count)count.textContent=qualityReportCache.length+" total · "+pending+" pending";
+ const rows=qualityReportCache.filter(r=>filter==="all"||r.status===filter||(filter==="pending"&&r.status==="pending"));
+ if(!rows.length){box.innerHTML='<p class="admin-note">'+(filter==="pending"?"No pending book problems. Your Library is looking good.":"No reports in this category.")+'</p>';return}
+ const labels={missing_chapter:"Missing chapter",text_error:"Typo / text error",formatting:"Formatting / layout",pdf_download:"PDF / download problem",incorrect_details:"Incorrect book details",other:"Other"};
+ box.innerHTML=rows.map(r=>{
+  const state=r.status==="fixed"?"Fixed":r.status==="rejected"?"Rejected":"Pending";
+  const actions=r.status==="pending"?'<button type="button" data-quality-status="fixed">Mark fixed</button><button type="button" class="danger-btn" data-quality-status="rejected">Reject</button>':'<button type="button" data-quality-status="pending">Reopen</button>';
+  return '<article class="submission-row quality-report-row"><div class="submission-copy"><div class="submission-meta"><strong>'+escapeHtml(r.book_title||"Unknown book")+'</strong><span>'+escapeHtml(labels[r.issue_type]||"Other")+' · <span class="quality-status quality-status-'+escapeHtml(r.status)+'">'+state+'</span></span><small>Reported '+new Date(r.submitted_at).toLocaleString()+(r.chapter?' · '+escapeHtml(r.chapter):'')+(r.page_number?' · Page '+escapeHtml(r.page_number):'')+'</small></div><p>'+escapeHtml(r.description)+'</p>'+(r.admin_note?'<p><b>Admin note:</b> '+escapeHtml(r.admin_note)+'</p>':'')+'<label class="quality-admin-note">Admin note (optional)<textarea maxlength="1000" rows="2" data-quality-note="'+escapeHtml(r.id)+'" placeholder="Record what was fixed or why this was rejected…">'+escapeHtml(r.admin_note||"")+'</textarea></label></div><div class="submission-actions">'+actions+'</div><span hidden data-quality-report-id="'+escapeHtml(r.id)+'"></span></article>';
+ }).join("");
+}
+$("#refreshQualityReports")?.addEventListener("click",loadQualityReports);
+$("#qualityReportFilter")?.addEventListener("change",renderQualityReports);
+$("#qualityReportList")?.addEventListener("click",async e=>{
+ const button=e.target.closest("[data-quality-status]");if(!button)return;
+ const row=button.closest(".quality-report-row"),id=row?.querySelector("[data-quality-report-id]")?.dataset.qualityReportId,statusValue=button.dataset.qualityStatus;
+ if(!id||!statusValue)return;
+ const note=row.querySelector("[data-quality-note]")?.value||"";
+ button.disabled=true;
+ try{await callApi({action:"moderate-quality-report",id,status:statusValue,admin_note:note},sessionToken);status($("#adminStatus"),statusValue==="fixed"?"Report marked as fixed.":statusValue==="rejected"?"Report rejected.":"Report reopened.", "success");await loadQualityReports()}
+ catch(err){button.disabled=false;status($("#adminStatus"),err.message,"error")}
+});
 function renderBooks(){
  const box=$("#bookList"),term=($("#bookFilter")?.value||"").toLowerCase(),filter=$("#bookStatusFilter")?.value||"all";
  const total=bookCache.length,published=bookCache.filter(b=>!!b.is_published).length;
