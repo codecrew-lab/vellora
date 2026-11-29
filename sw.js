@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="vellora-app-shell-v36",BASE="/vellora/";
+const CACHE="vellora-app-shell-v37",BASE="/vellora/";
 const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"1795184280354.png"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
@@ -14,17 +14,28 @@ self.addEventListener("push",event=>{
  const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.svg",badge:"/vellora/icons/vellora-192.svg",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,data:{url:String(payload.url||"/vellora/")}};
  event.waitUntil(self.registration.showNotification(title,options));
 });
+
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
- const target=new URL(String(event.notification.data?.url||"/vellora/"),self.location.origin);
- if(target.origin!==self.location.origin||!target.pathname.startsWith("/vellora/"))target.href=new URL("/vellora/",self.location.origin).href;
+ const base=new URL(BASE,self.location.origin);
+ let target;
+ try{target=new URL(String(event.notification.data?.url||BASE),base)}catch(_){target=base}
+ // Notifications may only navigate within VELLORA's own installed-app scope.
+ if(target.origin!==self.location.origin||!target.pathname.startsWith(BASE))target=base;
  event.waitUntil((async()=>{
+  // Prefer the PWA launch route. The manifest's launch_handler uses
+  // navigate-existing, so an installed VELLORA app is reused instead of
+  // opening a separate Chrome tab whenever the browser supports it.
+  try{
+   const opened=await self.clients.openWindow(target.href);
+   if(opened){await opened.focus();return}
+  }catch(_){}
+  // Graceful fallback for browsers that cannot open a window from a
+  // notification action: navigate and focus an existing VELLORA window.
   const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
-  for(const client of windows){
-   if(new URL(client.url).origin===self.location.origin&&new URL(client.url).pathname.startsWith("/vellora/")){
-    await client.navigate(target.href);return client.focus();
-   }
-  }
-  return self.clients.openWindow(target.href);
+  const existing=windows.find(client=>{
+   try{const url=new URL(client.url);return url.origin===self.location.origin&&url.pathname.startsWith(BASE)}catch(_){return false}
+  });
+  if(existing){await existing.navigate(target.href);return existing.focus()}
  })());
 });
