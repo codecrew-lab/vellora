@@ -46,12 +46,60 @@ Deno.serve(async(req:Request)=>{
      return json({...issued,expiresIn:7*24*60*60});
    }
  }
+
+   if(action==="submit-quality-report"){
+     const clientId=String(actionBody.client_report_id||"").trim();
+     const bookId=String(actionBody.book_id||"").trim();
+     const issueType=String(actionBody.issue_type||"");
+     const chapter=String(actionBody.chapter||"").trim();
+     const description=String(actionBody.description||"").trim();
+     const rawPage=actionBody.page_number;
+     const page=rawPage===null||rawPage===undefined||rawPage===""?null:Number(rawPage);
+     const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+     const issueTypes=new Set(["missing_chapter","text_error","formatting","pdf_download","incorrect_details","other"]);
+     if(!uuidPattern.test(clientId)||!uuidPattern.test(bookId)||!issueTypes.has(issueType)||chapter.length>120||description.length<15||description.length>1200||!(page===null||(Number.isInteger(page)&&page>=1&&page<=1000000)))
+       return json({error:"Please complete the report with a valid issue type and at least 15 characters of detail."},400);
+     const {data:existing,error:existingError}=await db.from("book_quality_reports").select("id").eq("client_report_id",clientId).maybeSingle();
+     if(existingError)return json({error:"Could not verify this report. Please try again."},503);
+     if(existing)return json({ok:true,duplicate:true});
+     const {data:book,error:bookError}=await db.from("books").select("id,title").eq("id",bookId).eq("is_published",true).maybeSingle();
+     if(bookError)return json({error:"Could not verify this book. Please try again."},503);
+     if(!book)return json({error:"This book is no longer available in the Library."},404);
+     const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unavailable";
+     const ipHash=await sha(secret+":"+ip);
+     const {data:allowed,error:limitError}=await db.rpc("vellora_allow_quality_report",{p_ip_hash:ipHash});
+     if(limitError)return json({error:"The report service is temporarily unavailable. Please try again later."},503);
+     if(allowed!==true)return json({error:"Too many reports from this connection. Please try again in about an hour."},429);
+     const {data:saved,error:saveError}=await db.from("book_quality_reports").insert({
+       client_report_id:clientId,book_id:book.id,book_title:book.title,issue_type:issueType,
+       chapter,page_number:page,description,status:"pending"
+     }).select("id").single();
+     if(saveError){
+       if(saveError.code==="23505")return json({ok:true,duplicate:true});
+       return json({error:"Your report could not be saved. Please try again."},503);
+     }
+     return json({ok:true,id:saved.id});
+   }
  if(action==="verify"){if(!await validToken(bearer,secret,serviceKey))return json({error:"Admin session is invalid or expired. Please unlock the Admin Hub again."},401);return json({ok:true});}
  if(!await validToken(bearer,secret,serviceKey))return json({error:"Admin session is invalid or expired. Please unlock the Admin Hub again."},401);
 
  if(contentType.includes("application/json") && action!=="login"){
    if(!await validToken(bearer,secret,serviceKey))return json({error:"Admin session is invalid or expired. Please unlock the Admin Hub again."},401);
    if(action==="list-books"){const {data,error}=await db.from("books").select("id,title,author,genre,description,manuscript_content,cover_url,pdf_path,language,reading_time_minutes,is_featured,is_recommended,is_published,created_at,updated_at,published_at").order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});if(error)return json({error:"Could not load books: "+error.message},400);return json({books:data||[]});}
+
+   if(action==="list-quality-reports"){
+     const {data,error}=await db.from("book_quality_reports").select("id,client_report_id,book_id,book_title,issue_type,chapter,page_number,description,status,admin_note,submitted_at,reviewed_at").order("submitted_at",{ascending:false}).limit(500);
+     if(error)return json({error:"Could not load book quality reports: "+error.message},400);
+     return json({reports:data||[]});
+   }
+   if(action==="moderate-quality-report"){
+     const id=String(actionBody.id||"").trim(),status=String(actionBody.status||""),note=String(actionBody.admin_note||"").trim().slice(0,1000);
+     if(!/^[0-9a-f-]{36}$/i.test(id)||!["pending","fixed","rejected"].includes(status))return json({error:"A valid report and status are required."},400);
+     const {data,error}=await db.from("book_quality_reports").update({status,admin_note:note,reviewed_at:status==="pending"?null:new Date().toISOString()}).eq("id",id).select("id,status").maybeSingle();
+     if(error)return json({error:"Could not update this report: "+error.message},400);
+     if(!data)return json({error:"This report could not be found."},404);
+     return json({ok:true,report:data});
+   }
    if(action==="list-book-reviews"){const {data,error}=await db.from("book_reviews").select("id,book_id,display_name,rating,review_text,submitted_at,books(title)").eq("status","pending").order("submitted_at",{ascending:true});if(error)return json({error:"Could not load book reviews: "+error.message},400);return json({reviews:(data||[]).map((r:any)=>({...r,book_title:r.books?.title||"Untitled book"}))});}
    if(action==="moderate-book-review"){const id=String(actionBody.id||""),status=String(actionBody.status||"");if(!id||!["approved","rejected"].includes(status))return json({error:"A review ID and valid moderation status are required."},400);const {data,error}=await db.from("book_reviews").update({status,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending").select("id").maybeSingle();if(error)return json({error:"Could not update book review: "+error.message},400);if(!data)return json({error:"This review is no longer pending."},409);return json({ok:true});}
    if(action==="list-submissions"){const {data,error}=await db.from("book_submissions").select("id,title,author,genre,language,description,cover_style,submitted_at").eq("status","pending").order("submitted_at",{ascending:true});if(error)return json({error:"Could not load reader submissions: "+error.message},400);return json({submissions:data||[]});}
