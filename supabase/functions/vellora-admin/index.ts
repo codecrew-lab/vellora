@@ -122,5 +122,7 @@ Deno.serve(async(req:Request)=>{
  if(saved.error){await db.storage.from("book-files").remove([pdfPath]);return json({error:"Book record could not be saved: "+saved.error.message},400);}
  if(formAction==="approve-submission"){const reviewed=await db.from("book_submissions").update({status:"approved",reviewed_at:new Date().toISOString(),review_note:"Approved and published by VELLORA admin."}).eq("id",submission.id).eq("status","pending").select("id").maybeSingle();if(reviewed.error||!reviewed.data){await db.from("books").delete().eq("id",id);await db.storage.from("book-files").remove([pdfPath]);return json({error:"The submission could not be marked approved. The new book was rolled back; please refresh the queue and try again."},409);}}
  if(existing?.pdf_path)await db.storage.from("book-files").remove([existing.pdf_path]);
- return json({ok:true,id,updated:formAction==="update-book",approvedSubmission:formAction==="approve-submission"});
+ let notification:any={enabled:form.get("notify_subscribers")==="on",configured:true,sent:0,failed:0};
+ if(notification.enabled)notification=await notifyBookReaders(db,{id,title,description:String(form.get("description")||"")});
+ return json({ok:true,id,updated:formAction==="update-book",approvedSubmission:formAction==="approve-submission",notification});
 });
