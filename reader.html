@@ -441,7 +441,8 @@ function paginate(){
     chapters.forEach((c,chapterIndex)=>{
       flush();curChapterIndex=chapterIndex;curW=w;
       const indexMarkup=includeIndexes&&c.s==="Part"&&c.indexMarkup?c.indexMarkup:"";
-      const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);\n      const titleOnly=c.s==="Chapter"&&!c.p.length;\n      cur=`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);
+      const titleOnly=c.s==="Chapter"&&!c.p.length;\n      cur=`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
       c.p.forEach((para,pi)=>{
         const words=para.split(" ");let i=0,cont=false;
         while(i<words.length){
