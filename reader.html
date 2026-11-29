@@ -713,7 +713,9 @@ if(previewMode){
 <label for="bookQualityCategory">What went wrong?<select id="bookQualityCategory" name="category" required><option value="">Choose a problem type</option><option value="typo">Typographical error</option><option value="missing_chapter">Missing chapter or content</option><option value="formatting">Formatting or layout problem</option><option value="broken_download">PDF or download problem</option><option value="incorrect_metadata">Incorrect title, author or book details</option><option value="other">Other issue</option></select></label>
 <label for="bookQualityChapter">Chapter or section (optional)<input id="bookQualityChapter" name="chapter_label" maxlength="160" placeholder="e.g. Chapter 4 — The Return"></label>
 <label for="bookQualityDetails">Describe the problem<textarea id="bookQualityDetails" name="details" minlength="10" maxlength="2000" required placeholder="Tell us what happened and where you noticed it…"></textarea></label>
-<p id="bookQualityStatus" class="vq-status" role="status" aria-live="polite"></p><div class="vq-actions"><button type="button" id="cancelBookQuality">Cancel</button><button class="vq-submit" id="submitBookQuality" type="submit">Send report</button></div></form></div></dialog>
-<script src="book-quality.js?v=20261129-quality-v2"></script>
+<p id="bookQualityStatus" class="vq-status" role="status" aria-live="polite"></p><div class="vq-actions"><button type="button" id="cancelBookQuality">Cancel</button><button class="vq-submit" id="submitBookQuality" type="submit">Send report</button></div></form>
+<section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
+</div></dialog>
+<script src="book-quality.js?v=20261129-quality-v3"></script>
 </body>
 </html>
