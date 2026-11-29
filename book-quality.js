@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const cfg=window.VELLORA_CONFIG||{},API=String(cfg.url||"").replace(/\\/$/,"")+"/functions/v1/vellora-admin-", $=s=>document.querySelector(s);
+const cfg=window.VELLORA_CONFIG||{},baseUrl=String(cfg.url||""),API=(baseUrl.endsWith("/")?baseUrl.slice(0,-1):baseUrl)+"/functions/v1/vellora-admin-", $=s=>document.querySelector(s);
 let dialog,form,statusEl,submitButton,pendingReportId="";
 function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)}
 function ensureDialog(){
@@ -13,11 +13,11 @@ function ensureDialog(){
  dialog.addEventListener("click",e=>{if(e.target===dialog)closeDialog()});
  form.addEventListener("submit",submitReport);
 }
-function currentPage(){const text=$("#pl")?.textContent||"";const match=text.match(/(?:page\\s*)?(\\d+)\\s*(?:of|\\/)\\s*\\d+/i);return match?match[1]:""}
+function currentPage(){const text=$("#pl")?.textContent||"";const match=text.match(/[0-9]+/);return match?match[0]:""}
 function openDialog(bookId,title){
  ensureDialog();
  if(!bookId){statusEl.textContent="This book could not be identified. Return to the Library and try again.";statusEl.dataset.kind="error";dialog.showModal();return}
- form.reset();pendingReportId=uuid();form.elements.book_id.value=bookId;form.elements.book_title.value=title||document.title.replace(/\\s*[–-]\\s*VELLORA.*$/i,"");
+ form.reset();pendingReportId=uuid();form.elements.book_id.value=bookId;form.elements.book_title.value=title||document.title.replace(" – VELLORA","");
  const page=currentPage();if(page)form.elements.page_number.value=page;
  statusEl.textContent="";delete statusEl.dataset.kind;submitButton.disabled=false;submitButton.textContent="Send report";
  dialog.showModal();form.elements.issue_type.focus();
