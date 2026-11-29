@@ -281,3 +281,18 @@ html,body{min-width:320px;max-width:100%;overflow-x:clip}
 .admin-book-group-head h3{margin:0;font:600 clamp(1.15rem,2.5vw,1.45rem) var(--display,Georgia,serif);color:var(--text,#eadfc9)}
 .admin-book-group-head span{font:600 .68rem var(--ui,Arial,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#b7a88f);white-space:nowrap}
 .admin-book-empty{padding:12px 0;margin:0}
+
+/* VELLORA Book Quality System */
+.quality-report-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.quality-report-tools label{font:600 .72rem var(--ui,Arial,sans-serif);color:var(--muted,#b7a88f)}
+.quality-report-tools select{min-width:150px;padding:9px 12px;border:1px solid rgba(207,177,125,.35);border-radius:9px;background:#211a16;color:#eadfc9;font:500 .78rem var(--ui,Arial,sans-serif)}
+.quality-report-row{align-items:flex-start}
+.quality-report-row .submission-copy{min-width:0}
+.quality-report-row .submission-actions{flex-wrap:wrap}
+.quality-status{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font:600 .64rem var(--ui,Arial,sans-serif);letter-spacing:.06em;text-transform:uppercase}
+.quality-status-pending{background:rgba(197,161,107,.14);color:#d7b777}
+.quality-status-fixed{background:rgba(82,150,105,.16);color:#91cba3}
+.quality-status-rejected{background:rgba(190,90,80,.15);color:#e49b91}
+.quality-admin-note{display:grid;gap:6px;margin-top:12px;color:var(--muted,#b7a88f);font:.7rem var(--ui,Arial,sans-serif)}
+.quality-admin-note textarea{width:100%;min-height:58px;resize:vertical;padding:10px;border:1px solid rgba(207,177,125,.28);border-radius:8px;background:rgba(255,255,255,.035);color:var(--text,#eadfc9);font:400 .82rem/1.5 var(--ui,Arial,sans-serif)}
+@media(max-width:650px){.quality-report-row{display:grid}.quality-report-row .submission-actions{justify-content:flex-start}}
