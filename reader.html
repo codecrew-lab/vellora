@@ -29,9 +29,9 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 .book{position:relative;display:flex;perspective:2200px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
 .pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .pg.thought-page>div:first-child{display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;min-height:0}
-.pg.thought-page .thought-content,.pg.thought-page .thought-lines{display:block;width:100%;max-width:100%;text-align:center}
-.pg.thought-page .thought-line{display:block!important;width:100%;margin:0!important;padding:0!important;text-align:center!important;text-indent:0!important;line-height:1.45!important;white-space:pre-wrap!important;overflow-wrap:normal!important}
-.pg.thought-page .thought-line p{display:inline;margin:0!important;padding:0!important;text-indent:0!important;line-height:inherit!important}
+.pg.thought-page .thought-content,.pg.thought-page .thought-lines{display:block;width:fit-content;max-width:100%;text-align:left}
+.pg.thought-page .thought-line{display:block!important;width:100%;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.pg.thought-page .thought-line p{display:inline;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:inherit!important}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
