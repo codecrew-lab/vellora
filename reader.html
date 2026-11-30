@@ -448,10 +448,10 @@ const probe=document.createElement("div");probe.className="pg probe";document.bo
 const fits=h=>{probe.innerHTML=h;return probe.scrollHeight<=probe.clientHeight+1};
 function paginate(){
   const buildPages=includeIndexes=>{
-    const built=[];let cur="",curW=0,w=0,curChapterIndex=0;
-    const flush=()=>{if(cur)built.push({h:cur,w:curW,chapterIndex:curChapterIndex});cur="";};
+    const built=[];let cur="",curW=0,w=0,curChapterIndex=0,curThoughtPage=false;
+    const flush=()=>{if(cur)built.push({h:cur,w:curW,chapterIndex:curChapterIndex,thoughtPage:curThoughtPage});cur="";};
     chapters.forEach((c,chapterIndex)=>{
-      flush();curChapterIndex=chapterIndex;curW=w;
+      flush();curChapterIndex=chapterIndex;curW=w;curThoughtPage=!!c.thoughtPage;
       const indexMarkup=includeIndexes&&c.s==="Part"&&c.indexMarkup?c.indexMarkup:"";
       const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);
       const titleOnly=c.s==="Chapter"&&!c.p.length;
