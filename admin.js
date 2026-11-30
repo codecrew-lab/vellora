@@ -30,33 +30,54 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const for
 $("#signOut").addEventListener("click",lock);
 
 /* Structured chapter and part editor. Stored as the existing markdown manuscript format. */
-let studioParts=[];
+let studioParts=[],studioThoughts=[];
 const defaultStudio=()=>[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];
-function countStudioWords(){return studioParts.reduce((n,p)=>n+p.chapters.reduce((m,ch)=>m+(ch.content.trim().match(/\S+/g)||[]).length,0),0)}
-function updateStudioStats(){const parts=studioParts.length,chapters=studioParts.reduce((n,p)=>n+p.chapters.length,0),words=countStudioWords();$("#studioStats").textContent=parts+" part"+(parts===1?"":"s")+" · "+chapters+" chapter"+(chapters===1?"":"s")+" · "+words.toLocaleString()+" words"}
+const defaultThoughts=()=>[{content:""}];
+function countStudioWords(){const entries=thoughtMode()?studioThoughts:studioParts.flatMap(p=>p.chapters);return entries.reduce((n,item)=>n+((item.content.trim().match(/\S+/g)||[]).length),0)}
+function updateStudioStats(){const words=countStudioWords();if(thoughtMode()){$("#studioStats").textContent=studioThoughts.length+" page"+(studioThoughts.length===1?"":"s")+" · "+words.toLocaleString()+" words";return}const parts=studioParts.length,chapters=studioParts.reduce((n,p)=>n+p.chapters.length,0);$("#studioStats").textContent=parts+" part"+(parts===1?"":"s")+" · "+chapters+" chapter"+(chapters===1?"":"s")+" · "+words.toLocaleString()+" words"}
 function renderStudio(){
 const host=$("#studioParts");
+if(thoughtMode()){
+ $("#bookStudioHeading").textContent="Write your thoughts, page by page";
+ const intro=$(".studio-heading p");if(intro)intro.textContent="Each entry becomes one separate reader page. No chapters or parts.";
+ $("#addBookPart").hidden=true;
+ host.innerHTML=studioThoughts.map((thought,i)=>'<article class="studio-chapter thought-editor-card"><div class="studio-chapter-head"><label><span>PAGE '+(i+1)+'</span></label><div class="studio-actions"><button type="button" data-thought-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-thought-down="'+i+'" '+(i===studioThoughts.length-1?'disabled':'')+'>↓</button><button type="button" class="studio-remove" data-thought-remove="'+i+'" '+(studioThoughts.length===1?'disabled':'')+'>Remove page</button></div></div><textarea data-thought-content="'+i+'" rows="10" maxlength="1500000" placeholder="Write one thought or moment for this page…">'+escapeHtml(thought.content)+'</textarea><div class="studio-chapter-foot"><span>'+((thought.content.trim().match(/\S+/g)||[]).length).toLocaleString()+' words</span><span>One thought · One page</span></div></article>').join("")+'<button type="button" class="studio-add-chapter" id="addThoughtPage">＋ Add another thought page</button>';
+ updateStudioStats();return;
+}
+ $("#addBookPart").hidden=false;
+ $("#bookStudioHeading").textContent="Build your manuscript";
+ const intro=$(".studio-heading p");if(intro)intro.textContent="Write one chapter at a time. Each chapter has its own spacious editor, and you can organise chapters into parts.";
 host.innerHTML=studioParts.map((part,pi)=>'<section class="studio-part" data-part-index="'+pi+'"><header class="studio-part-head"><div class="studio-part-title"><span class="studio-index">PART '+String(pi+1).padStart(2,"0")+'</span><input type="text" maxlength="100" aria-label="Part '+(pi+1)+' title" data-part-title="'+pi+'" value="'+escapeHtml(part.title)+'" placeholder="Part title"></div><div class="studio-actions"><button type="button" data-part-up="'+pi+'" aria-label="Move part up" '+(pi===0?'disabled':'')+'>↑</button><button type="button" data-part-down="'+pi+'" aria-label="Move part down" '+(pi===studioParts.length-1?'disabled':'')+'>↓</button><button type="button" data-part-remove="'+pi+'" class="studio-remove" '+(studioParts.length===1?'disabled':'')+'>Remove part</button></div></header><div class="studio-chapters">'+part.chapters.map((ch,ci)=>'<article class="studio-chapter" data-chapter-index="'+ci+'"><div class="studio-chapter-head"><label><span>CHAPTER '+(ci+1)+'</span><input type="text" maxlength="160" data-chapter-title="'+pi+':'+ci+'" value="'+escapeHtml(ch.title)+'" placeholder="Enter chapter title"></label><div class="studio-actions"><button type="button" data-chapter-up="'+pi+':'+ci+'" aria-label="Move chapter up" '+(ci===0?'disabled':'')+'>↑</button><button type="button" data-chapter-down="'+pi+':'+ci+'" aria-label="Move chapter down" '+(ci===part.chapters.length-1?'disabled':'')+'>↓</button><button type="button" data-chapter-remove="'+pi+':'+ci+'" class="studio-remove" '+(part.chapters.length===1?'disabled':'')+'>Remove</button></div></div><textarea data-chapter-content="'+pi+':'+ci+'" rows="18" maxlength="1500000" placeholder="Start writing this chapter here…&#10;&#10;Use blank lines to separate paragraphs. You can use ## for a section heading.">'+escapeHtml(ch.content)+'</textarea><div class="studio-chapter-foot"><span>'+((ch.content.trim().match(/\S+/g)||[]).length).toLocaleString()+' words</span><span>Large writing area · Auto-counted</span></div></article>').join("")+'</div><button type="button" class="studio-add-chapter" data-add-chapter="'+pi+'">＋ Add chapter to '+escapeHtml(part.title||("Part "+(pi+1)))+'</button></section>').join("");
 updateStudioStats();
 }
 function captureStudio(){
+if(thoughtMode()){
+ $("#studioParts").querySelectorAll("[data-thought-content]").forEach(el=>{const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value});
+ return;
+}
 $("#studioParts").querySelectorAll("[data-part-title]").forEach(el=>{const p=Number(el.dataset.partTitle);if(studioParts[p])studioParts[p].title=el.value});
 $("#studioParts").querySelectorAll("[data-chapter-title]").forEach(el=>{const [p,c]=el.dataset.chapterTitle.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].title=el.value});
 $("#studioParts").querySelectorAll("[data-chapter-content]").forEach(el=>{const [p,c]=el.dataset.chapterContent.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].content=el.value});
 }
 function serializeStudio(){
 captureStudio();
+if(thoughtMode())return studioThoughts.map(item=>item.content.trim()).filter(Boolean).join("\n\n"+THOUGHT_BREAK+"\n\n");
 return studioParts.flatMap((part,pi)=>[
 "## "+(part.title.trim()||("Part "+(pi+1))),
 ...part.chapters.map((ch,ci)=>"# "+(ch.title.trim()||("Chapter "+(ci+1)))+"\n\n"+ch.content.trim()+(thoughtMode()?"\n\n[[VELLORA_THOUGHT_PAGE_BREAK]]":""))
 ]).filter(s=>s.trim().length>0).join("\n\n");
 }
 function syncStudioToManuscript(){const value=serializeStudio();$("#manuscriptContentStore").value=value;return value}
-function resetBookStudio(){activeCreationMode="normal";studioParts=defaultStudio();renderStudio();$("#manuscriptContentStore").value="";$("#bookForm").hidden=true;}
+function resetBookStudio(){activeCreationMode="normal";studioParts=defaultStudio();studioThoughts=defaultThoughts();renderStudio();$("#manuscriptContentStore").value="";$("#bookForm").hidden=true;}
 function loadManuscriptIntoStudio(source){
 const text=String(source||"").replace(/\r\n?/g,"\n").trim();
 activeCreationMode=text.includes(THOUGHT_BREAK)?"thought":"normal";
-if(!text){resetBookStudio();return}
+if(!text){studioParts=defaultStudio();studioThoughts=defaultThoughts();renderStudio();$("#manuscriptContentStore").value="";return}
+if(thoughtMode()){
+ studioThoughts=text.split(THOUGHT_BREAK).map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim()).filter(Boolean).map(content=>({content}));
+ if(!studioThoughts.length)studioThoughts=defaultThoughts();
+ renderStudio();syncStudioToManuscript();return;
+}
 const parts=[];let currentPart=null,currentChapter=null;
 const flushChapter=()=>{if(currentChapter&&currentPart)currentPart.chapters.push(currentChapter);currentChapter=null};
 const ensurePart=title=>{if(!currentPart||currentPart.title!==title){currentPart={title,chapters:[]};parts.push(currentPart)}};
@@ -79,16 +100,20 @@ studioParts.forEach(p=>{if(!p.chapters.length)p.chapters.push({title:"Chapter 1"
 studioParts=studioParts.map(p=>({...p,chapters:p.chapters.map(c=>({title:c.title,content:(c.lines||[]).join("\n").trim()}))}));
 renderStudio();syncStudioToManuscript();
 }
-document.querySelectorAll("[data-open-creation]").forEach(button=>button.addEventListener("click",()=>{activeCreationMode=button.dataset.openCreation;$("#bookForm").hidden=false;$("#bookFormHeading").textContent=activeCreationMode==="thought"?"Create a Thought Collection Book":"Create a Normal Book";renderStudio();$("#bookForm").scrollIntoView({behavior:"smooth",block:"start"});}));
+document.querySelectorAll("[data-open-creation]").forEach(button=>button.addEventListener("click",()=>{activeCreationMode=button.dataset.openCreation;studioThoughts=defaultThoughts();studioParts=defaultStudio();$("#bookForm").hidden=false;$("#bookFormHeading").textContent=activeCreationMode==="thought"?"Create a Thought Collection Book":"Create a Normal Book";renderStudio();$("#bookForm").scrollIntoView({behavior:"smooth",block:"start"});}));
 $("#studioParts").addEventListener("input",e=>{
 const el=e.target;
+if(el.matches("[data-thought-content]")){const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value;const card=el.closest(".studio-chapter");card.querySelector(".studio-chapter-foot span").textContent=((el.value.trim().match(/\S+/g)||[]).length).toLocaleString()+" words";updateStudioStats();return}
 if(el.matches("[data-part-title]")){const p=Number(el.dataset.partTitle);if(studioParts[p])studioParts[p].title=el.value}
 if(el.matches("[data-chapter-title]")){const [p,c]=el.dataset.chapterTitle.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].title=el.value}
 if(el.matches("[data-chapter-content]")){const [p,c]=el.dataset.chapterContent.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].content=el.value;const card=el.closest(".studio-chapter");const words=(el.value.trim().match(/\S+/g)||[]).length;card.querySelector(".studio-chapter-foot span").textContent=words.toLocaleString()+" words"}
 updateStudioStats();
 });
 $("#studioParts").addEventListener("click",e=>{
-const b=e.target.closest("button");if(!b)return;captureStudio();
+const b=e.target.closest("button");if(!b)return;
+if(b.id==="addThoughtPage"){captureStudio();studioThoughts.push({content:""});renderStudio();$("#studioParts .thought-editor-card:last-of-type textarea").focus();return}
+if(b.dataset.thoughtUp!==undefined||b.dataset.thoughtDown!==undefined||b.dataset.thoughtRemove!==undefined){captureStudio();const i=Number(b.dataset.thoughtUp??b.dataset.thoughtDown??b.dataset.thoughtRemove);if(b.dataset.thoughtUp!==undefined&&i>0)[studioThoughts[i-1],studioThoughts[i]]=[studioThoughts[i],studioThoughts[i-1]];else if(b.dataset.thoughtDown!==undefined&&i<studioThoughts.length-1)[studioThoughts[i+1],studioThoughts[i]]=[studioThoughts[i],studioThoughts[i+1]];else if(b.dataset.thoughtRemove!==undefined&&studioThoughts.length>1)studioThoughts.splice(i,1);renderStudio();return}
+captureStudio();
 const move=(arr,from,to)=>{if(to<0||to>=arr.length)return;const [item]=arr.splice(from,1);arr.splice(to,0,item)};
 if(b.dataset.addChapter!==undefined){const p=Number(b.dataset.addChapter);studioParts[p].chapters.push({title:(thoughtMode()?"Thought ":"Chapter ")+(studioParts[p].chapters.length+1),content:""})}
 else if(b.dataset.partUp!==undefined)move(studioParts,Number(b.dataset.partUp),Number(b.dataset.partUp)-1);
@@ -100,7 +125,7 @@ else if(b.dataset.chapterRemove!==undefined){const [p,c]=b.dataset.chapterRemove
 else return;
 renderStudio();
 });
-$("#addBookPart").addEventListener("click",()=>{captureStudio();studioParts.push({title:"Part "+["I","II","III","IV","V","VI","VII","VIII","IX","X"][studioParts.length]||("Part "+(studioParts.length+1)),chapters:[{title:"Chapter 1",content:""}]});renderStudio();$("#studioParts .studio-part:last-child").scrollIntoView({behavior:"smooth",block:"center"})});
+$("#addBookPart").addEventListener("click",()=>{if(thoughtMode())return;captureStudio();studioParts.push({title:"Part "+["I","II","III","IV","V","VI","VII","VIII","IX","X"][studioParts.length]||("Part "+(studioParts.length+1)),chapters:[{title:"Chapter 1",content:""}]});renderStudio();$("#studioParts .studio-part:last-child").scrollIntoView({behavior:"smooth",block:"center"})});
 resetBookStudio();
 let previewObjectUrl="";
 function closeBookPreview(){const dialog=$("#bookPreviewDialog");if(dialog.open)dialog.close();$("#bookPreviewFrame").src="about:blank";if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl="";}}
