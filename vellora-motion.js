@@ -13,7 +13,7 @@
     '.grid > .card',
     '.cont > .card',
     '.empty-state',
-    '.admin-card > section',
+    /* Admin login/dashboard must stay visible; auth controls their visibility. */
     '.admin-card > form',
     '.admin-overview',
     '.submission-management',
