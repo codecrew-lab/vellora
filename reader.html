@@ -29,9 +29,9 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 .book{position:relative;display:flex;perspective:2200px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
 .pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .pg.thought-page>div:first-child{display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;min-height:0}
-.pg.thought-page .thought-content{width:100%;max-width:100%;text-align:center}
-.pg.thought-page .thought-content p,.pg.thought-page .thought-content p+p{text-align:center;text-indent:0;margin:0 0 .9em}
-.pg.thought-page .thought-content p:last-child{margin-bottom:0}
+.pg.thought-page .thought-content,.pg.thought-page .thought-lines{width:100%;max-width:100%;text-align:center}
+.pg.thought-page .thought-content p,.pg.thought-page .thought-content p+p,.pg.thought-page .thought-lines p,.pg.thought-page .thought-lines p+p{text-align:center;text-indent:0;margin:0;line-height:1.45;white-space:normal}
+.pg.thought-page .thought-content p:last-child,.pg.thought-page .thought-lines p:last-child{margin-bottom:0}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
@@ -320,8 +320,8 @@ function formatParagraph(value){return safeText(value).replace(/\*\*(.+?)\*\*/g,
 function parseManuscript(source){
   const rawSource=String(source||"").replace(/\r\n?/g,"\n");
   if(rawSource.includes("[[VELLORA_THOUGHT_PAGE_BREAK]]")){
-    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim()).filter(Boolean);
-    return entries.map((entry,index)=>({h:entry.split(/\n\s*\n/).map(p=>"<p>"+formatParagraph(p.replace(/\n/g," ").trim())+"</p>").join(""),s:"Thought",p:[],thoughtPage:true,thoughtNumber:index+1,forcePageBreak:true}));
+    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).map(line=>line.trim()).filter(Boolean)).filter(lines=>lines.length);
+    return entries.map((lines,index)=>({h:'<div class="thought-lines">'+lines.map(line=>"<p>"+formatParagraph(line)+"</p>").join("")+"</div>",s:"Thought",p:[],thoughtPage:true,thoughtNumber:index+1,forcePageBreak:true}));
   }
   const lines=rawSource.split("\n");
   const result=[];let current={h:"The Story",s:"",p:[]},paragraph=[],hasHeading=false,activePart="";
