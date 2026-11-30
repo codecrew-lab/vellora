@@ -293,3 +293,8 @@ html,body{min-width:320px;max-width:100%;overflow-x:clip}
 /* Thought Collection writing cards */
 .thought-editor-card{margin:14px 0;padding:16px;border:1px solid rgba(197,161,107,.28);border-radius:12px;background:rgba(197,161,107,.045)}
 .thought-editor-card textarea{min-height:190px;resize:vertical}
+
+/* Optional writer attribution field in each Thought page editor */
+.thought-writer-field{display:grid;gap:7px;margin:12px 0;font:600 .72rem var(--ui);letter-spacing:.04em;color:var(--text2)}
+.thought-writer-field input{width:100%;min-width:0;padding:10px 12px;border:1px solid rgba(197,161,107,.32);border-radius:4px;background:rgba(20,15,12,.38);color:var(--text);font:400 .92rem var(--ui)}
+.thought-writer-field input:focus{outline:2px solid var(--accent);outline-offset:2px}
