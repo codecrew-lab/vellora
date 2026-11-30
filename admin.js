@@ -3,7 +3,8 @@
 const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin-", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
 let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[],bookReviewCache=[];
 const THOUGHT_BREAK="[[VELLORA_THOUGHT_PAGE_BREAK]]";
-const thoughtMode=()=>!!$("#thoughtCollectionMode")?.checked;
+let activeCreationMode="normal";
+const thoughtMode=()=>activeCreationMode==="thought";
 function makeBookPdf(title,author,genre,coverStyle,manuscript){
 const colors={nocturne:[39,31,26],botanical:[35,56,43],gilded:[91,65,40],midnight:[24,31,49],terracotta:[139,76,58]},bg=colors[coverStyle]||colors.nocturne;
 const clean=s=>String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replaceAll("—","-").replaceAll("–","-").replaceAll("½"," 1/2").replaceAll("¼"," 1/4").replaceAll("¾"," 3/4").replaceAll("’","'").replaceAll("‘","'").replaceAll("“",'"').replaceAll("”",'"').replaceAll("…","...").replace(/[^\x20-\x7E]/g,"?");
@@ -51,10 +52,10 @@ return studioParts.flatMap((part,pi)=>[
 ]).filter(s=>s.trim().length>0).join("\n\n");
 }
 function syncStudioToManuscript(){const value=serializeStudio();$("#manuscriptContentStore").value=value;return value}
-function resetBookStudio(){studioParts=defaultStudio();renderStudio();$("#manuscriptContentStore").value="";$("#thoughtCollectionMode").checked=false;}
+function resetBookStudio(){activeCreationMode="normal";studioParts=defaultStudio();renderStudio();$("#manuscriptContentStore").value="";$("#bookForm").hidden=true;}
 function loadManuscriptIntoStudio(source){
 const text=String(source||"").replace(/\r\n?/g,"\n").trim();
-$("#thoughtCollectionMode").checked=text.includes(THOUGHT_BREAK);
+activeCreationMode=text.includes(THOUGHT_BREAK)?"thought":"normal";
 if(!text){resetBookStudio();return}
 const parts=[];let currentPart=null,currentChapter=null;
 const flushChapter=()=>{if(currentChapter&&currentPart)currentPart.chapters.push(currentChapter);currentChapter=null};
@@ -78,6 +79,7 @@ studioParts.forEach(p=>{if(!p.chapters.length)p.chapters.push({title:"Chapter 1"
 studioParts=studioParts.map(p=>({...p,chapters:p.chapters.map(c=>({title:c.title,content:(c.lines||[]).join("\n").trim()}))}));
 renderStudio();syncStudioToManuscript();
 }
+document.querySelectorAll("[data-open-creation]").forEach(button=>button.addEventListener("click",()=>{activeCreationMode=button.dataset.openCreation;$("#bookForm").hidden=false;$("#bookFormHeading").textContent=activeCreationMode==="thought"?"Create a Thought Collection Book":"Create a Normal Book";renderStudio();$("#bookForm").scrollIntoView({behavior:"smooth",block:"start"});}));
 $("#studioParts").addEventListener("input",e=>{
 const el=e.target;
 if(el.matches("[data-part-title]")){const p=Number(el.dataset.partTitle);if(studioParts[p])studioParts[p].title=el.value}
@@ -88,7 +90,7 @@ updateStudioStats();
 $("#studioParts").addEventListener("click",e=>{
 const b=e.target.closest("button");if(!b)return;captureStudio();
 const move=(arr,from,to)=>{if(to<0||to>=arr.length)return;const [item]=arr.splice(from,1);arr.splice(to,0,item)};
-if(b.dataset.addChapter!==undefined){const p=Number(b.dataset.addChapter);studioParts[p].chapters.push({title:"Chapter "+(studioParts[p].chapters.length+1),content:""})}
+if(b.dataset.addChapter!==undefined){const p=Number(b.dataset.addChapter);studioParts[p].chapters.push({title:(thoughtMode()?"Thought ":"Chapter ")+(studioParts[p].chapters.length+1),content:""})}
 else if(b.dataset.partUp!==undefined)move(studioParts,Number(b.dataset.partUp),Number(b.dataset.partUp)-1);
 else if(b.dataset.partDown!==undefined)move(studioParts,Number(b.dataset.partDown),Number(b.dataset.partDown)+1);
 else if(b.dataset.partRemove!==undefined){const p=Number(b.dataset.partRemove);if(studioParts.length>1&&confirm("Remove this part and all its chapters?"))studioParts.splice(p,1)}
