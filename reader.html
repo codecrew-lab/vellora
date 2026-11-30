@@ -212,7 +212,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .vellora-music-player{position:fixed;right:16px;bottom:16px;z-index:95;width:min(310px,calc(100vw - 24px));padding:13px 15px 12px;background:rgba(28,21,17,.96);color:#ead9b8;border:1px solid rgba(205,169,105,.5);border-radius:13px;box-shadow:0 12px 38px rgba(0,0,0,.3);font-family:var(--ui,Arial,sans-serif);backdrop-filter:blur(12px);display:none}.vellora-music-player.active{display:block}.vellora-music-close{width:27px;height:27px;flex:0 0 27px;border:1px solid rgba(205,169,105,.45);border-radius:50%;background:transparent;color:#ead9b8;font-size:18px;line-height:1;cursor:pointer}.vellora-music-fab{position:fixed;right:16px;bottom:18px;z-index:120;width:54px;height:54px;border:1px solid #b99a65;border-radius:50%;background:#241a12;color:#e3c486;box-shadow:0 8px 25px rgba(0,0,0,.35);font-size:25px;display:none;align-items:center;justify-content:center;cursor:pointer}.vellora-music-fab.show{display:flex}.vellora-music-player{max-height:min(46vh,360px);overflow:auto}.vellora-music-heading{display:flex;align-items:center;gap:10px}.vellora-music-note{font-size:25px;color:#d7b77c}.vellora-music-heading div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.vellora-music-heading strong{font-size:10px;letter-spacing:.19em}.vellora-music-heading small{font-size:11px;color:#c6b69d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vellora-music-play{width:35px;height:35px;border:1px solid #b99a65;border-radius:50%;background:#d5b77d;color:#241a12;font-size:14px;cursor:pointer}.vellora-music-track-label,.vellora-music-volume label{display:block;margin:12px 0 5px;font-size:9px;letter-spacing:.16em;color:#c6b69d}.vellora-music-track{width:100%;padding:8px 9px;border:1px solid rgba(205,169,105,.35);border-radius:7px;background:#211812;color:#f0e4cd;font-size:12px}.vellora-music-volume{display:flex;align-items:center;gap:9px}.vellora-music-volume label{margin:0;white-space:nowrap}.vellora-music-volume input{min-width:0;flex:1;accent-color:#d5b77d}.vellora-music-volume span{width:34px;text-align:right;font-size:10px;font-variant-numeric:tabular-nums}@media(max-width:520px){.vellora-music-player{right:10px;bottom:10px;width:min(285px,calc(100vw - 20px));padding:10px 12px}.vellora-music-track-label,.vellora-music-volume label{margin-top:8px}}
 
 
-/* Premium HTML Author's Note page: separate from story text and excluded from PDF. */
+/* Premium HTML Author's Note page: separate from story text. */
 .va-author-note-page{display:flex;align-items:center;justify-content:center;text-align:center;overflow:auto!important;background:radial-gradient(ellipse at 50% 35%,rgba(120,131,90,.10),transparent 58%),linear-gradient(145deg,#fffef8,#f3f3e9)!important;color:#596342!important;padding:18px!important}
 .va-author-note-page:before,.va-author-note-page:after{display:none!important}
 .va-note-wrap{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:22px 12px}
@@ -265,7 +265,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
   </div>
   <select id="th" hidden><option value="manuscript">Manuscript</option><option value="heritage">Dark Mode</option></select>
   <button class="mi" id="snd" aria-pressed="true">Page-turn & interface sounds: On</button>
-  <button class="mi" id="contentsOpen">Book contents / Index</button><button class="mi" id="pdf">Save as PDF</button>
+  <button class="mi" id="contentsOpen">Book contents / Index</button>
 </nav>
 <div id="prog"></div>
 <div class="stage"><div class="book" id="book"></div></div>
@@ -657,12 +657,7 @@ $("#th").onchange=e=>{st.set("vellora.theme",e.target.value);applyPrefs();setup(
 $("#snd").onclick=()=>{sound=!sound;st.set("vellora.sound",sound);applyPrefs()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((innerWidth>=900)!==two||true)setup()},250)});
 
-/* PDF: prints a clean book layout (cover, chapters, page numbers, faint VELLORA mark) in the chosen theme. Choose "Save as PDF" in the print dialog. */
-$("#pdf").onclick=()=>{
-  $("#print").innerHTML=`<div class="wmf">VELLORA</div><div class="cov"><h1>${safeText(title)}</h1><small>${safeText(genre.toUpperCase())}</small><small style="margin-top:8mm">${safeText(author)}</small><small style="margin-top:30mm">VELLORA</small></div>`+
-   chapters.map(c=>`<h2>${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>`+c.p.map((t,i)=>`<p class="${i===0?"first":""}">${t}</p>`).join("")).join("");
-  print();
-};
+
 
 if(previewMode){
   const back=$(".back");back.href="admin.html";back.textContent="‹ Return to Admin Hub";
@@ -710,7 +705,7 @@ if(previewMode){
 <div class="vq-head"><div><h2 id="bookQualityTitle">Report a book problem</h2><p class="vq-muted">Help us keep every VELLORA edition accurate and enjoyable.</p></div><button type="button" class="vq-close" id="closeBookQuality" aria-label="Close report form">×</button></div>
 <div id="bookQualityContext" class="vq-context">Select a book to report a problem.</div>
 <form id="bookQualityForm" class="vq-form">
-<label for="bookQualityCategory">What went wrong?<select id="bookQualityCategory" name="category" required><option value="">Choose a problem type</option><option value="typo">Typographical error</option><option value="missing_chapter">Missing chapter or content</option><option value="formatting">Formatting or layout problem</option><option value="broken_download">PDF or download problem</option><option value="incorrect_metadata">Incorrect title, author or book details</option><option value="other">Other issue</option></select></label>
+<label for="bookQualityCategory">What went wrong?<select id="bookQualityCategory" name="category" required><option value="">Choose a problem type</option><option value="typo">Typographical error</option><option value="missing_chapter">Missing chapter or content</option><option value="formatting">Formatting or layout problem</option><option value="incorrect_metadata">Incorrect title, author or book details</option><option value="other">Other issue</option></select></label>
 <label for="bookQualityChapter">Chapter or section (optional)<input id="bookQualityChapter" name="chapter_label" maxlength="160" placeholder="e.g. Chapter 4 — The Return"></label>
 <label for="bookQualityDetails">Describe the problem<textarea id="bookQualityDetails" name="details" minlength="10" maxlength="2000" required placeholder="Tell us what happened and where you noticed it…"></textarea></label>
 <p id="bookQualityStatus" class="vq-status" role="status" aria-live="polite"></p><div class="vq-actions"><button type="button" id="cancelBookQuality">Cancel</button><button class="vq-submit" id="submitBookQuality" type="submit">Send report</button></div></form>
