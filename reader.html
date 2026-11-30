@@ -27,6 +27,11 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 #prog{position:fixed;top:56px;left:0;height:3px;width:0;background:var(--accent);z-index:20;transition:width .4s}
 .stage{position:fixed;inset:60px 0 54px;display:flex;align-items:center;justify-content:center}
 .book{position:relative;display:flex;perspective:2200px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
+.pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:left}
+.pg.thought-page .thought-content{width:100%;text-align:left}
+.pg.thought-page .thought-content p{text-align:left;text-indent:0;margin:0 0 .9em}
+.pg.thought-page .thought-content p+p{ text-indent:0;margin-top:0}
+.pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
 .book.two .pg:first-child{border-radius:6px 0 0 6px;box-shadow:inset -22px 0 24px -20px rgba(0,0,0,.28)}
@@ -312,7 +317,12 @@ $("#ttl").textContent=title;document.title="Loading story – VELLORA";
 function safeText(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function formatParagraph(value){return safeText(value).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`(.+?)`/g,"<code>$1</code>")}
 function parseManuscript(source){
-  const lines=String(source||"").replace(/\r\n?/g,"\n").split("\n");
+  const rawSource=String(source||"").replace(/\r\n?/g,"\n");
+  if(rawSource.includes("[[VELLORA_THOUGHT_PAGE_BREAK]]")){
+    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim()).filter(Boolean);
+    return entries.map((entry,index)=>({h:entry.split(/\n\s*\n/).map(p=>formatParagraph(p.replace(/\n/g," ").trim())).join(""),s:"Thought",p:[],thoughtPage:true,thoughtNumber:index+1,forcePageBreak:true}));
+  }
+  const lines=rawSource.split("\n");
   const result=[];let current={h:"The Story",s:"",p:[]},paragraph=[],hasHeading=false,activePart="";
   const flushParagraph=()=>{const value=paragraph.join(" ").trim();if(value)current.p.push(formatParagraph(value));paragraph=[]};
   const flushChapter=()=>{flushParagraph();if(current.p.length||hasHeading)result.push(current);hasHeading=false};
@@ -445,7 +455,7 @@ function paginate(){
       const indexMarkup=includeIndexes&&c.s==="Part"&&c.indexMarkup?c.indexMarkup:"";
       const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);
       const titleOnly=c.s==="Chapter"&&!c.p.length;
-      cur=`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      cur=c.thoughtPage?`<div class="thought-content">${c.h}</div>`:`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
       c.p.forEach((para,pi)=>{
         const words=para.split(" ");let i=0,cont=false;
         while(i<words.length){
@@ -500,7 +510,7 @@ function pageEl(n){
   }
   const nxt=pages[n+1]?pages[n+1].w:Infinity;
   const on=bm!==null&&bm>=p.w&&bm<nxt;
-  return`<div class="pg" data-n="${n}"><div>${p.h}</div><span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
+  return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div>${p.h}</div><span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
 }
 function render(){
   book.className="book"+(two?" two":"");
