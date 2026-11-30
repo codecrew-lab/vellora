@@ -31,7 +31,6 @@ $("#signOut").addEventListener("click",lock);
 /* Structured chapter and part editor. Stored as the existing markdown manuscript format. */
 let studioParts=[];
 const defaultStudio=()=>[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];
-const thoughtMode=()=>!!$("#thoughtCollectionMode")?.checked;
 function countStudioWords(){return studioParts.reduce((n,p)=>n+p.chapters.reduce((m,ch)=>m+(ch.content.trim().match(/\S+/g)||[]).length,0),0)}
 function updateStudioStats(){const parts=studioParts.length,chapters=studioParts.reduce((n,p)=>n+p.chapters.length,0),words=countStudioWords();$("#studioStats").textContent=parts+" part"+(parts===1?"":"s")+" · "+chapters+" chapter"+(chapters===1?"":"s")+" · "+words.toLocaleString()+" words"}
 function renderStudio(){
@@ -52,7 +51,7 @@ return studioParts.flatMap((part,pi)=>[
 ]).filter(s=>s.trim().length>0).join("\n\n");
 }
 function syncStudioToManuscript(){const value=serializeStudio();$("#manuscriptContentStore").value=value;return value}
-function resetBookStudio(){studioParts=defaultStudio();renderStudio();$("#manuscriptContentStore").value=""}
+function resetBookStudio(){studioParts=defaultStudio();renderStudio();$("#manuscriptContentStore").value="";$("#thoughtCollectionMode").checked=false;}
 function loadManuscriptIntoStudio(source){
 const text=String(source||"").replace(/\r\n?/g,"\n").trim();
 $("#thoughtCollectionMode").checked=text.includes(THOUGHT_BREAK);
