@@ -27,10 +27,11 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 #prog{position:fixed;top:56px;left:0;height:3px;width:0;background:var(--accent);z-index:20;transition:width .4s}
 .stage{position:fixed;inset:60px 0 54px;display:flex;align-items:center;justify-content:center}
 .book{position:relative;display:flex;perspective:2200px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
-.pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:left}
-.pg.thought-page .thought-content{width:100%;text-align:left}
-.pg.thought-page .thought-content p{text-align:left;text-indent:0;margin:0 0 .9em}
-.pg.thought-page .thought-content p+p{ text-indent:0;margin-top:0}
+.pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.pg.thought-page>div:first-child{display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;min-height:0}
+.pg.thought-page .thought-content{width:100%;max-width:100%;text-align:center}
+.pg.thought-page .thought-content p,.pg.thought-page .thought-content p+p{text-align:center;text-indent:0;margin:0 0 .9em}
+.pg.thought-page .thought-content p:last-child{margin-bottom:0}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
