@@ -29,7 +29,7 @@ let lines=wrap(title,28),yy=480;cover+="BT /F2 28 Tf 0.96 0.92 0.84 rg\n";lines.
 let body="",y=785,n=2;
 const footer=(s,num)=>s+"\n0.65 0.55 0.42 RG 0.5 w 65 42 m 530 42 l S\nBT /F3 9 Tf 0.35 0.30 0.25 rg 1 0 0 1 65 26 Tm ("+esc(title.slice(0,60))+") Tj ET\nBT /F1 9 Tf 0.35 0.30 0.25 rg 1 0 0 1 520 26 Tm ("+num+") Tj ET";
 const next=()=>{pages.push(footer(body,n++));body="BT /F3 9 Tf 0.48 0.41 0.31 rg 1 0 0 1 65 810 Tm ("+esc(title.slice(0,65))+") Tj ET\n";y=785};
-for(const raw of String(manuscript).replaceAll("\r","").split("\n\n")){let b=raw.trim();if(!b)continue;if(b===THOUGHT_BREAK){if(body.trim())pages.push(footer(body,n++));body="";y=785;continue;}let ch=b.startsWith("# "),sec=b.startsWith("## "),txt=b.replace(/^#{1,2}\s*/,""),sz=ch?34:sec?28:22,lh=ch?44:sec?36:30,ls=wrap(txt,ch?25:sec?32:42),gap=ch?26:sec?20:18;if(ch){y-=10;if(y<100)next();body+="0.65 0.52 0.34 RG 0.7 w 65 "+y+" m 530 "+y+" l S\n"}const font=ch||sec?"/F2":"/F1";body+="BT "+font+" "+sz+" Tf 0.06 0.05 0.04 rg\n";for(const line of ls){if(y<65+lh){body+="ET\n";next();body+="BT "+font+" "+sz+" Tf 0.06 0.05 0.04 rg\n"}body+="1 0 0 1 65 "+y+" Tm ("+esc(line)+") Tj\n";y-=lh}body+="ET\n";y-=gap}
+for(const raw of String(manuscript).replaceAll("\r","").split("\n\n")){let b=raw.trim();const writerMarker=b.match(/^\[\[VELLORA_THOUGHT_PAGE_WRITER:.*?\]\]\n?/);if(writerMarker)b=b.slice(writerMarker[0].length).trim();if(!b)continue;if(b===THOUGHT_BREAK){if(body.trim())pages.push(footer(body,n++));body="";y=785;continue;}let ch=b.startsWith("# "),sec=b.startsWith("## "),txt=b.replace(/^#{1,2}\s*/,""),sz=ch?34:sec?28:22,lh=ch?44:sec?36:30,ls=wrap(txt,ch?25:sec?32:42),gap=ch?26:sec?20:18;if(ch){y-=10;if(y<100)next();body+="0.65 0.52 0.34 RG 0.7 w 65 "+y+" m 530 "+y+" l S\n"}const font=ch||sec?"/F2":"/F1";body+="BT "+font+" "+sz+" Tf 0.06 0.05 0.04 rg\n";for(const line of ls){if(y<65+lh){body+="ET\n";next();body+="BT "+font+" "+sz+" Tf 0.06 0.05 0.04 rg\n"}body+="1 0 0 1 65 "+y+" Tm ("+esc(line)+") Tj\n";y-=lh}body+="ET\n";y-=gap}
 if(body.trim())pages.push(footer(body,n));
 let o=[];o[1]="<< /Type /Catalog /Pages 2 0 R >>";o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";o[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";o[5]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>";let kids=[];
 pages.forEach((s,i)=>{let p=6+i*2,q=p+1;kids.push(p+" 0 R");o[p]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+q+" 0 R >>";o[q]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream"});
@@ -55,7 +55,7 @@ if(thoughtMode()){
  $("#bookStudioHeading").textContent="Write your thoughts, page by page";
  const intro=$(".studio-heading p");if(intro)intro.textContent="Each entry becomes one separate reader page. No chapters or parts.";
  $("#addBookPart").hidden=true;
- host.innerHTML=studioThoughts.map((thought,i)=>'<article class="studio-chapter thought-editor-card"><div class="studio-chapter-head"><label><span>PAGE '+(i+1)+'</span></label><div class="studio-actions"><button type="button" data-thought-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-thought-down="'+i+'" '+(i===studioThoughts.length-1?'disabled':'')+'>↓</button><button type="button" class="studio-remove" data-thought-remove="'+i+'" '+(studioThoughts.length===1?'disabled':'')+'>Remove page</button></div></div><textarea data-thought-content="'+i+'" rows="10" maxlength="1500000" placeholder="Write one thought or moment for this page…">'+escapeHtml(thought.content)+'</textarea><div class="studio-chapter-foot"><span>'+((thought.content.trim().match(/\S+/g)||[]).length).toLocaleString()+' words</span><span>One thought · One page</span></div></article>').join("")+'<button type="button" class="studio-add-chapter" id="addThoughtPage">＋ Add another thought page</button>';
+ host.innerHTML=studioThoughts.map((thought,i)=>'<article class="studio-chapter thought-editor-card"><div class="studio-chapter-head"><label><span>PAGE '+(i+1)+'</span></label><div class="studio-actions"><button type="button" data-thought-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-thought-down="'+i+'" '+(i===studioThoughts.length-1?'disabled':'')+'>↓</button><button type="button" class="studio-remove" data-thought-remove="'+i+'" '+(studioThoughts.length===1?'disabled':'')+'>Remove page</button></div></div><label class="thought-writer-field">Writer name for this page (optional)<input type="text" data-thought-writer="'+i+'" maxlength="160" value="'+escapeHtml(thought.writer||"")+'" placeholder="Enter writer name"></label><textarea data-thought-content="'+i+'" rows="10" maxlength="1500000" placeholder="Write one thought or moment for this page…">'+escapeHtml(thought.content)+'</textarea><div class="studio-chapter-foot"><span>'+((thought.content.trim().match(/\S+/g)||[]).length).toLocaleString()+' words</span><span>One thought · One page</span></div></article>').join("")+'<button type="button" class="studio-add-chapter" id="addThoughtPage">＋ Add another thought page</button>';
  updateStudioStats();return;
 }
  $("#addBookPart").hidden=false;
@@ -66,7 +66,7 @@ updateStudioStats();
 }
 function captureStudio(){
 if(thoughtMode()){
- $("#studioParts").querySelectorAll("[data-thought-content]").forEach(el=>{const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value});
+ $("#studioParts").querySelectorAll("[data-thought-content]").forEach(el=>{const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value});$("#studioParts").querySelectorAll("[data-thought-writer]").forEach(el=>{const i=Number(el.dataset.thoughtWriter);if(studioThoughts[i])studioThoughts[i].writer=el.value});
  return;
 }
 $("#studioParts").querySelectorAll("[data-part-title]").forEach(el=>{const p=Number(el.dataset.partTitle);if(studioParts[p])studioParts[p].title=el.value});
@@ -75,7 +75,7 @@ $("#studioParts").querySelectorAll("[data-chapter-content]").forEach(el=>{const 
 }
 function serializeStudio(){
 captureStudio();
-if(thoughtMode())return THOUGHT_BREAK+"\n\n"+studioThoughts.map(item=>item.content.trim()).filter(Boolean).join("\n\n"+THOUGHT_BREAK+"\n\n");
+if(thoughtMode())return THOUGHT_BREAK+"\n\n"+studioThoughts.map(item=>{const content=item.content.trim();if(!content)return "";const writer=String(item.writer||"").trim();const marker=writer?"[[VELLORA_THOUGHT_PAGE_WRITER:"+encodeURIComponent(writer)+"]]\n":"";return marker+content}).filter(Boolean).join("\n\n"+THOUGHT_BREAK+"\n\n");
 return studioParts.flatMap((part,pi)=>[
 "## "+(part.title.trim()||("Part "+(pi+1))),
 ...part.chapters.map((ch,ci)=>"# "+(ch.title.trim()||("Chapter "+(ci+1)))+"\n\n"+ch.content.trim()+(thoughtMode()?"\n\n[[VELLORA_THOUGHT_PAGE_BREAK]]":""))
@@ -88,7 +88,7 @@ const text=String(source||"").replace(/\r\n?/g,"\n").trim();
 activeCreationMode=text.includes(THOUGHT_BREAK)?"thought":"normal";
 if(!text){studioParts=defaultStudio();studioThoughts=defaultThoughts();renderStudio();$("#manuscriptContentStore").value="";return}
 if(thoughtMode()){
- studioThoughts=text.split(THOUGHT_BREAK).map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim()).filter(Boolean).map(content=>({content}));
+ studioThoughts=text.split(THOUGHT_BREAK).map(block=>{const marker=block.match(/^\s*\[\[VELLORA_THOUGHT_PAGE_WRITER:(.*?)\]\]\s*\n/);let writer="";if(marker){try{writer=decodeURIComponent(marker[1])}catch(_){writer=""};block=block.slice(marker[0].length)}const lines=block.split("\n");const content=lines.filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim();return content?{content,writer}:{content:"",writer}}).filter(item=>item.content);
  if(!studioThoughts.length)studioThoughts=defaultThoughts();
  renderStudio();syncStudioToManuscript();return;
 }
@@ -117,7 +117,7 @@ renderStudio();syncStudioToManuscript();
 document.querySelectorAll("[data-open-creation]").forEach(button=>button.addEventListener("click",()=>{activeCreationMode=button.dataset.openCreation;studioThoughts=defaultThoughts();studioParts=defaultStudio();$("#bookForm").hidden=false;$("#bookFormHeading").textContent=activeCreationMode==="thought"?"Create a Thought Collection Book":"Create a Normal Book";renderStudio();$("#bookForm").scrollIntoView({behavior:"smooth",block:"start"});}));
 $("#studioParts").addEventListener("input",e=>{
 const el=e.target;
-if(el.matches("[data-thought-content]")){const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value;const card=el.closest(".studio-chapter");card.querySelector(".studio-chapter-foot span").textContent=((el.value.trim().match(/\S+/g)||[]).length).toLocaleString()+" words";updateStudioStats();return}
+if(el.matches("[data-thought-writer]")){const i=Number(el.dataset.thoughtWriter);if(studioThoughts[i])studioThoughts[i].writer=el.value;return}if(el.matches("[data-thought-content]")){const i=Number(el.dataset.thoughtContent);if(studioThoughts[i])studioThoughts[i].content=el.value;const card=el.closest(".studio-chapter");card.querySelector(".studio-chapter-foot span").textContent=((el.value.trim().match(/\S+/g)||[]).length).toLocaleString()+" words";updateStudioStats();return}
 if(el.matches("[data-part-title]")){const p=Number(el.dataset.partTitle);if(studioParts[p])studioParts[p].title=el.value}
 if(el.matches("[data-chapter-title]")){const [p,c]=el.dataset.chapterTitle.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].title=el.value}
 if(el.matches("[data-chapter-content]")){const [p,c]=el.dataset.chapterContent.split(":").map(Number);if(studioParts[p]?.chapters[c])studioParts[p].chapters[c].content=el.value;const card=el.closest(".studio-chapter");const words=(el.value.trim().match(/\S+/g)||[]).length;card.querySelector(".studio-chapter-foot span").textContent=words.toLocaleString()+" words"}
