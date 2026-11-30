@@ -88,7 +88,7 @@ const text=String(source||"").replace(/\r\n?/g,"\n").trim();
 activeCreationMode=text.includes(THOUGHT_BREAK)?"thought":"normal";
 if(!text){studioParts=defaultStudio();studioThoughts=defaultThoughts();renderStudio();$("#manuscriptContentStore").value="";return}
 if(thoughtMode()){
- studioThoughts=text.split(THOUGHT_BREAK).map(block=>{const lines=block.split("\n");const marker=lines[0]?.trim().match(/^\[\[VELLORA_THOUGHT_PAGE_WRITER:(.*?)\]\]$/);let writer="";if(marker){try{writer=decodeURIComponent(marker[1])}catch(_){writer=""};lines.shift()}const content=lines.filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim();return content?{content,writer}:{content:"",writer}}).filter(item=>item.content);
+ studioThoughts=text.split(THOUGHT_BREAK).map(block=>{const marker=block.match(/^\s*\[\[VELLORA_THOUGHT_PAGE_WRITER:(.*?)\]\]\s*\n/);let writer="";if(marker){try{writer=decodeURIComponent(marker[1])}catch(_){writer=""};block=block.slice(marker[0].length)}const lines=block.split("\n");const content=lines.filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).join("\n").trim();return content?{content,writer}:{content:"",writer}}).filter(item=>item.content);
  if(!studioThoughts.length)studioThoughts=defaultThoughts();
  renderStudio();syncStudioToManuscript();return;
 }
