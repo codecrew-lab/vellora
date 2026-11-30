@@ -324,7 +324,7 @@ function formatParagraph(value){return safeText(value).replace(/\*\*(.+?)\*\*/g,
 function parseManuscript(source){
   const rawSource=String(source||"").replace(/\r\n?/g,"\n");
   if(rawSource.includes("[[VELLORA_THOUGHT_PAGE_BREAK]]")){
-    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>{const lines=block.split("\n");const marker=lines[0]?.trim().match(/^\[\[VELLORA_THOUGHT_PAGE_WRITER:(.*?)\]\]$/);let writer="";if(marker){try{writer=decodeURIComponent(marker[1])}catch(_){writer=""};lines.shift()}const content=lines.filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).map(line=>line.trim()).filter(line=>line.length>0);return {lines:content,writer}}).filter(entry=>entry.lines.length);
+    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>{const marker=block.match(/^\s*\[\[VELLORA_THOUGHT_PAGE_WRITER:(.*?)\]\]\s*\n/);let writer="";if(marker){try{writer=decodeURIComponent(marker[1])}catch(_){writer=""};block=block.slice(marker[0].length)}const lines=block.split("\n");const content=lines.filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).map(line=>line.trim()).filter(line=>line.length>0);return {lines:content,writer}}).filter(entry=>entry.lines.length);
     return entries.map((entry,index)=>({h:'<div class="thought-lines">'+entry.lines.map(line=>'<div class="thought-line">'+formatParagraph(line)+'</div>').join("")+'</div>'+(entry.writer?'<div class="thought-writer">— '+safeText(entry.writer)+'</div>':""),s:"Thought",p:[],thoughtPage:true,thoughtNumber:index+1,forcePageBreak:true}));
   }
   const lines=rawSource.split("\n");
