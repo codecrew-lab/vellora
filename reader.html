@@ -327,6 +327,7 @@ function parseManuscript(source){
   };
   for(const raw of lines){
     const line=raw.trim();
+    if(line==="[[VELLORA_THOUGHT_PAGE_BREAK]]"){flushChapter();if(result.length)result[result.length-1].forcePageBreak=true;current={h:"",s:"",p:[]};hasHeading=false;continue}
     if(!line){flushParagraph();continue}
     const partLine=line.match(/^##\s+(Part\s+.+)$/i);
     const plainPart=line.match(/^(Part\s+(?:\d+|[IVXLCDM]+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)(?:\s*[—:-]\s*.+)?)$/i);
@@ -457,6 +458,7 @@ function paginate(){
           if(i<words.length){flush();curW=w;cont=true}
         }
       });
+      if(c.forcePageBreak)flush();
     });
     flush();return built;
   };
