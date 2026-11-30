@@ -560,6 +560,9 @@ function setup(){
 /* Dynamic contents index and page-number navigation use the exact current pagination. */
 function renderContentsIndex(){
  const host=$("#contentsList");if(!host)return;host.innerHTML="";
+ if(chapters.some(chapter=>chapter.thoughtPage)){
+  const note=document.createElement("p");note.className="contents-empty";note.textContent="This collection is arranged page by page, without chapters or parts.";host.appendChild(note);return;
+ }
  chapters.forEach((chapter,chapterIndex)=>{
   if(chapter.s==="Section")return;
   const pageIndex=pages.findIndex(page=>page.chapterIndex===chapterIndex);
