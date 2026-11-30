@@ -34,6 +34,9 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 .pg.thought-page .thought-line{display:block!important;width:100%;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .pg.thought-page .thought-line p{display:inline;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:inherit!important}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
+.pg.thought-page .thought-review-trigger{position:absolute;z-index:6;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:12px 7px;border:1px solid var(--border);border-right:0;border-radius:10px 0 0 10px;background:var(--surface);color:var(--text);box-shadow:0 5px 16px rgba(25,17,10,.2);font:600 .66rem var(--ui);letter-spacing:.08em;text-transform:uppercase;writing-mode:vertical-rl;cursor:pointer}
+.pg.thought-page .thought-review-trigger span{font-size:.95rem;color:var(--accent)}
+.pg.thought-page .thought-review-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
 .book.two .pg:first-child{border-radius:6px 0 0 6px;box-shadow:inset -22px 0 24px -20px rgba(0,0,0,.28)}
@@ -314,7 +317,7 @@ const OFFLINE_DB="vellora-offline-library";
 function offlineStory(storyId){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){resolve(null);return}const q=indexedDB.open(OFFLINE_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("books"))q.result.createObjectStore("books",{keyPath:"id"})};q.onsuccess=()=>{const d=q.result;try{const t=d.transaction("books","readonly"),g=t.objectStore("books").get(String(storyId));g.onsuccess=()=>{const v=g.result||null;d.close();resolve(v&&v._offline?v:null)};g.onerror=()=>{const e=g.error;d.close();reject(e)}}catch(e){d.close();reject(e)}};q.onerror=()=>reject(q.error)})}
 let id=new URLSearchParams(location.search).get("id")||"";
 let reviewDb=null,reviewLoadedFor="";
-let title="Loading story…",genre="VELLORA EDITIONS",author="VELLORA Editions",coverUrl="",chapters=[];
+let title="Loading story…",genre="VELLORA EDITIONS",author="VELLORA Editions",coverUrl="",chapters=[],thoughtBook=false;
 $("#ttl").textContent=title;document.title="Loading story – VELLORA";
 function safeText(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function formatParagraph(value){return safeText(value).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`(.+?)`/g,"<code>$1</code>")}
@@ -379,7 +382,7 @@ function buildAuthorsLetter(){
   paras.push(reflection,signoff);
   return {h:"A Letter from the Author",s:"Author's Letter",p:paras.map(formatParagraph)};
 }
-function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);
+function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);thoughtBook=chapters.length>0&&chapters.every(ch=>ch.thoughtPage===true);
  $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
 async function loadStory(){
  try{
@@ -415,8 +418,11 @@ function reviewIdentity(){
 
 
 
-$("#reviewOpen").addEventListener("click",()=>{$("#reviewSheet").hidden=false;$("#reviewClose").focus()});
-$("#reviewClose").addEventListener("click",()=>{$("#reviewSheet").hidden=true;$("#reviewOpen").focus()});
+let reviewReturnFocus=null;
+function openReviewSheet(trigger){reviewReturnFocus=trigger||$("#reviewOpen");$("#reviewSheet").hidden=false;$("#reviewClose").focus()}
+$("#reviewOpen").addEventListener("click",()=>openReviewSheet($("#reviewOpen")));
+document.addEventListener("click",event=>{const trigger=event.target.closest(".thought-review-trigger");if(trigger)openReviewSheet(trigger)});
+$("#reviewClose").addEventListener("click",()=>{$("#reviewSheet").hidden=true;if(reviewReturnFocus&&reviewReturnFocus.isConnected)reviewReturnFocus.focus();else $("#reviewOpen").focus();reviewReturnFocus=null});
 $("#reviewForm").addEventListener("submit",async event=>{
  event.preventDefault();const client=getReviewDb(),form=event.currentTarget,button=$("#reviewSubmit"),status=$("#reviewStatus");
  if(!client||!id){status.textContent="Reviews are unavailable right now. Please try again when connected.";return}
@@ -495,7 +501,7 @@ function paginate(){
   });
   pages=buildPages(true);
   if(innerWidth>=900&&pages.length%2===1)pages.push({h:"",w:pages.length?pages[pages.length-1].w:0,chapterIndex:-1,blankPage:true});
-  pages.push({h:"",w:pages.length?pages[pages.length-1].w:0,chapterIndex:-1,authorNote:true});
+  if(!thoughtBook)pages.push({h:"",w:pages.length?pages[pages.length-1].w:0,chapterIndex:-1,authorNote:true});
 }
 const pageIndexForWord=wd=>{let r=0;pages.forEach((p,i)=>{if(!p.authorNote&&!p.blankPage&&p.w<=wd)r=i});return r};
 
@@ -512,7 +518,7 @@ function pageEl(n){
   }
   const nxt=pages[n+1]?pages[n+1].w:Infinity;
   const on=bm!==null&&bm>=p.w&&bm<nxt;
-  return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div>${p.h}</div><span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
+  return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div>${p.h}</div>${p.thoughtPage&&!previewMode?`<button type="button" class="thought-review-trigger" aria-label="Write a review for this Thought book">Review <span aria-hidden="true">✎</span></button>`:""}<span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
 }
 function render(){
   book.className="book"+(two?" two":"");
@@ -523,7 +529,7 @@ function render(){
   $("#pl").textContent=(two&&pages[idx+1]?"Pages "+(idx+1)+"-"+(idx+2):"Page "+(idx+1))+" of "+pages.length+" · "+pct+"%";
   $("#pv").disabled=idx<=0;$("#nx").disabled=idx+(two?2:1)>last;
   $("#prog").style.width=pct+"%";
-  $("#reviewOpen").classList.toggle("visible",visibleEnd>=pages.length&&!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
+  $("#reviewOpen").classList.toggle("visible",!thoughtBook&&visibleEnd>=pages.length&&!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
   if(visibleEnd>=pages.length&&!previewMode&&diaryPromptedFor!==id){
     if(diaryPromptTimer===null){
       diaryPromptTimer=setTimeout(()=>{
