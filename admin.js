@@ -29,6 +29,7 @@ $("#signOut").addEventListener("click",lock);
 /* Structured chapter and part editor. Stored as the existing markdown manuscript format. */
 let studioParts=[];
 const defaultStudio=()=>[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];
+const thoughtMode=()=>!!$("#thoughtCollectionMode")?.checked;
 function countStudioWords(){return studioParts.reduce((n,p)=>n+p.chapters.reduce((m,ch)=>m+(ch.content.trim().match(/\S+/g)||[]).length,0),0)}
 function updateStudioStats(){const parts=studioParts.length,chapters=studioParts.reduce((n,p)=>n+p.chapters.length,0),words=countStudioWords();$("#studioStats").textContent=parts+" part"+(parts===1?"":"s")+" · "+chapters+" chapter"+(chapters===1?"":"s")+" · "+words.toLocaleString()+" words"}
 function renderStudio(){
