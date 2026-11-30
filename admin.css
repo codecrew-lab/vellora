@@ -281,3 +281,11 @@ html,body{min-width:320px;max-width:100%;overflow-x:clip}
 .admin-book-group-head h3{margin:0;font:600 clamp(1.15rem,2.5vw,1.45rem) var(--display,Georgia,serif);color:var(--text,#eadfc9)}
 .admin-book-group-head span{font:600 .68rem var(--ui,Arial,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#b7a88f);white-space:nowrap}
 .admin-book-empty{padding:12px 0;margin:0}
+
+/* Separate creation entry points for the two VELLORA book formats. */
+.creation-type-chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.creation-type-card{display:grid;align-content:start;gap:10px;padding:22px;border:1px solid rgba(197,161,107,.3);background:linear-gradient(145deg,rgba(197,161,107,.09),rgba(0,0,0,.12))}
+.creation-type-card h2{margin:0;color:var(--text);font:600 clamp(1.25rem,2.5vw,1.65rem) var(--display)}
+.creation-type-card p{margin:0 0 8px;color:var(--text2);font:.82rem/1.7 var(--ui)}
+.creation-type-card button{justify-self:start;min-height:42px;padding:10px 15px;border:1px solid rgba(197,161,107,.5);background:rgba(197,161,107,.1);color:var(--accent);font:600 .72rem var(--ui);letter-spacing:.06em;cursor:pointer}
+@media(max-width:650px){.creation-type-chooser{grid-template-columns:1fr}.creation-type-card{padding:18px}}
