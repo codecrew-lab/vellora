@@ -320,7 +320,7 @@ function formatParagraph(value){return safeText(value).replace(/\*\*(.+?)\*\*/g,
 function parseManuscript(source){
   const rawSource=String(source||"").replace(/\r\n?/g,"\n");
   if(rawSource.includes("[[VELLORA_THOUGHT_PAGE_BREAK]]")){
-    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>block.split("\n").filter(line=>!/^##\\s+Part\\s+/i.test(line.trim())&&!/^#\\s+Thought\\s+/i.test(line.trim())).map(line=>line.trim()).filter(Boolean)).filter(lines=>lines.length);
+    const entries=rawSource.split("[[VELLORA_THOUGHT_PAGE_BREAK]]").map(block=>block.split("\n").filter(line=>!/^##\s+Part\s+/i.test(line.trim())&&!/^#\s+Thought\s+/i.test(line.trim())).map(line=>line.trim()).filter(Boolean)).filter(lines=>lines.length);
     return entries.map((lines,index)=>({h:'<div class="thought-lines">'+lines.map(line=>"<p>"+formatParagraph(line)+"</p>").join("")+"</div>",s:"Thought",p:[],thoughtPage:true,thoughtNumber:index+1,forcePageBreak:true}));
   }
   const lines=rawSource.split("\n");
