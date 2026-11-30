@@ -2,6 +2,20 @@
 "use strict";
 const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin-", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
 let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[],bookReviewCache=[];
+/* Never leave the Admin Hub as an empty manuscript shell after a startup error. */
+function recoverAdminScreen(message){
+ const login=$("#loginPanel"),dashboard=$("#dashboard");
+ if(login&&dashboard){
+  login.classList.remove("admin-hidden");dashboard.classList.add("admin-hidden");
+  const statusBox=$("#loginStatus");
+  if(statusBox)status(statusBox,message||"The Admin Hub could not finish loading. Please sign in again.","error");
+ }
+}
+window.addEventListener("error",event=>{
+ if(event.filename&&/admin\.js|vellora-motion\.js/.test(event.filename))recoverAdminScreen("The Admin Hub encountered a loading error. Please refresh and sign in again.");
+});
+window.addEventListener("unhandledrejection",event=>{console.error("VELLORA Admin Hub startup:",event.reason)});
+
 const THOUGHT_BREAK="[[VELLORA_THOUGHT_PAGE_BREAK]]";
 let activeCreationMode="normal";
 const thoughtMode=()=>activeCreationMode==="thought";
@@ -22,7 +36,7 @@ pages.forEach((s,i)=>{let p=6+i*2,q=p+1;kids.push(p+" 0 R");o[p]="<< /Type /Page
 o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let out="%PDF-1.4\n",off=[0];for(let i=1;i<o.length;i++){off[i]=out.length;out+=i+" 0 obj\n"+o[i]+"\nendobj\n"}let x=out.length;out+="xref\n0 "+o.length+"\n0000000000 65535 f \n";for(let i=1;i<o.length;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";out+="trailer\n<< /Size "+o.length+" /Root 1 0 R /Info << /Title ("+esc(title)+") /Author ("+esc(author)+") /Creator (VELLORA Editions) >> >>\nstartxref\n"+x+"\n%%EOF";return new Blob([out],{type:"application/pdf"});
 }
 function status(el,msg,kind){el.textContent=msg;el.className="admin-status"+(kind?" "+kind:"")}
-function lock(){sessionToken="";localStorage.removeItem(SESSION_KEY);$("#loginPanel").classList.remove("admin-hidden");$("#dashboard").classList.add("admin-hidden");$("#loginForm").reset()}
+function lock(){sessionToken="";try{localStorage.removeItem(SESSION_KEY)}catch(_){}$("#loginPanel").classList.remove("admin-hidden");$("#dashboard").classList.add("admin-hidden");$("#loginForm").reset()}
 function unlock(token){sessionToken=token;$("#loginPanel").classList.add("admin-hidden");$("#dashboard").classList.remove("admin-hidden");status($("#adminStatus"),"Private publishing workspace unlocked. Session valid for 7 days.","success");loadBooks();loadSubmissions();loadBookReviews();loadQualityReports()}
 async function callApi(body,token){const headers={};if(token)headers["X-Vellora-Admin-Session"]=token;const isForm=body instanceof FormData;if(!isForm)headers["Content-Type"]="application/json";const response=await fetch(API,{method:"POST",headers,body:isForm?body:JSON.stringify(body)});let data={};try{data=await response.json()}catch(_){}if(!response.ok){const err=new Error(data.error||"The request could not be completed.");err.status=response.status;throw err}return data}
 async function restore(){let s;try{s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){}if(!s||!s.token||!s.expiresAt||s.expiresAt<=Date.now()){lock();return}unlock(s.token);try{const renewed=await callApi({action:"verify"},s.token);const saved={token:renewed.token||s.token,expiresAt:Number(renewed.expiresAt)||s.expiresAt};sessionToken=saved.token;localStorage.setItem(SESSION_KEY,JSON.stringify(saved));status($("#adminStatus"),"Admin Hub unlocked on this device. Your 7-day sign-in is renewed while you use it.","success")}catch(err){if(err.status===401||err.status===403){lock();return}status($("#adminStatus"),"Your saved sign-in is kept on this device. Reconnecting to the admin service…","error")}}
@@ -190,4 +204,8 @@ $("#qualityReportFilter")?.addEventListener("change",renderQualityReports);
 $("#qualityReportList")?.addEventListener("click",async e=>{const del=e.target.closest("[data-delete-quality-report]");if(del){const card=del.closest("[data-quality-report-id]");if(!card)return;if(!confirm("Permanently delete this reader report? This cannot be undone."))return;del.disabled=true;del.textContent="Deleting…";try{await callApi({action:"delete-quality-report",id:card.dataset.qualityReportId},sessionToken);status($("#adminStatus"),"Book quality report deleted.","success");await loadQualityReports()}catch(err){status($("#adminStatus"),err.message,"error");del.disabled=false;del.textContent="Delete"}return}const button=e.target.closest("[data-save-quality-report]");if(!button)return;const card=button.closest("[data-quality-report-id]");if(!card)return;const id=card.dataset.qualityReportId,statusValue=card.querySelector("[data-quality-status]")?.value,note=card.querySelector("[data-quality-note]")?.value||"";button.disabled=true;button.textContent="Saving…";try{await callApi({action:"update-quality-report",id,status:statusValue,admin_note:note},sessionToken);status($("#adminStatus"),"Book quality report updated successfully.","success");await loadQualityReports()}catch(err){status($("#adminStatus"),err.message,"error");button.disabled=false;button.textContent="Save"}});
 
 restore();
+setTimeout(()=>{
+ const login=$("#loginPanel"),dashboard=$("#dashboard");
+ if(login&&dashboard&&login.classList.contains("admin-hidden")&&dashboard.classList.contains("admin-hidden"))recoverAdminScreen("Your Admin Hub session could not be restored. Please sign in again.");
+},1800);
 })();
