@@ -289,3 +289,7 @@ html,body{min-width:320px;max-width:100%;overflow-x:clip}
 .creation-type-card p{margin:0 0 8px;color:var(--text2);font:.82rem/1.7 var(--ui)}
 .creation-type-card button{justify-self:start;min-height:42px;padding:10px 15px;border:1px solid rgba(197,161,107,.5);background:rgba(197,161,107,.1);color:var(--accent);font:600 .72rem var(--ui);letter-spacing:.06em;cursor:pointer}
 @media(max-width:650px){.creation-type-chooser{grid-template-columns:1fr}.creation-type-card{padding:18px}}
+
+/* Thought Collection writing cards */
+.thought-editor-card{margin:14px 0;padding:16px;border:1px solid rgba(197,161,107,.28);border-radius:12px;background:rgba(197,161,107,.045)}
+.thought-editor-card textarea{min-height:190px;resize:vertical}
