@@ -13,7 +13,7 @@
     '.grid > .card',
     '.cont > .card',
     '.empty-state',
-    '.admin-card > section',
+    /* Authentication controls these panels; never opacity-hide them behind an observer. */
     '.admin-card > form',
     '.admin-overview',
     '.submission-management',
