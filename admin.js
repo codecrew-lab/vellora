@@ -75,7 +75,7 @@ $("#studioParts").querySelectorAll("[data-chapter-content]").forEach(el=>{const 
 }
 function serializeStudio(){
 captureStudio();
-if(thoughtMode())return studioThoughts.map(item=>item.content.trim()).filter(Boolean).join("\n\n"+THOUGHT_BREAK+"\n\n");
+if(thoughtMode())return THOUGHT_BREAK+"\n\n"+studioThoughts.map(item=>item.content.trim()).filter(Boolean).join("\n\n"+THOUGHT_BREAK+"\n\n");
 return studioParts.flatMap((part,pi)=>[
 "## "+(part.title.trim()||("Part "+(pi+1))),
 ...part.chapters.map((ch,ci)=>"# "+(ch.title.trim()||("Chapter "+(ci+1)))+"\n\n"+ch.content.trim()+(thoughtMode()?"\n\n[[VELLORA_THOUGHT_PAGE_BREAK]]":""))
