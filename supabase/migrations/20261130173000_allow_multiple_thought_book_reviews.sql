@@ -3,6 +3,10 @@
 alter table public.book_reviews
   drop constraint if exists book_reviews_book_id_reviewer_key_key;
 
+alter table public.book_reviews add column if not exists reflection text not null default '';
+alter table public.book_reviews add column if not exists favourite_character text not null default '';
+alter table public.book_reviews add column if not exists memorable_moment text not null default '';
+
 create index if not exists book_reviews_book_reviewer_idx
   on public.book_reviews (book_id, reviewer_key);
 
@@ -30,7 +34,7 @@ begin
   end if;
 
   -- Thought Studio serializes every Thought collection with this marker.
-  if pg_catalog.position('[[VELLORA_THOUGHT_PAGE_BREAK]]' in pg_catalog.coalesce(v_manuscript, '')) = 0 then
+  if position('[[VELLORA_THOUGHT_PAGE_BREAK]]' in coalesce(v_manuscript, '')) = 0 then
     perform pg_catalog.pg_advisory_xact_lock(
       pg_catalog.hashtextextended(new.book_id::text || ':' || new.reviewer_key::text, 0)
     );
