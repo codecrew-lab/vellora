@@ -437,8 +437,9 @@ $("#reviewForm").addEventListener("submit",async event=>{
 
 /* theme, font, sound */
 const root=document.documentElement;
-let fs=st.get("vellora.fs",18),sound=st.get("vellora.sound",true);
-function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}root.dataset.theme=savedTheme;$("#th").value=savedTheme;root.style.setProperty("--fs",fs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
+let fs=st.get("vellora.fs",18),thoughtFs=st.get("vellora.thought.fs",18),sound=st.get("vellora.sound",true);
+thoughtFs=Math.max(14,Math.min(32,Number(thoughtFs)||18));
+function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}root.dataset.theme=savedTheme;$("#th").value=savedTheme;root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
 applyPrefs();
 
 /* pagination: pages hold HTML and the index of their first word */
@@ -671,8 +672,8 @@ $("#rj").onclick=()=>{if(bm===null)return;const n=pageIndexForWord(bm);const d=n
 /* UI click feedback; page navigation adds its own paper sweep. */
 document.addEventListener("click",e=>{if(e.target.closest("button,a,select,[role=button]"))clickSound()});
 /* controls */
-$("#ap").onclick=()=>{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()};
-$("#am").onclick=()=>{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()};
+$("#ap").onclick=()=>{if(isThoughtBook){thoughtFs=Math.min(32,thoughtFs+2);st.set("vellora.thought.fs",thoughtFs);applyPrefs()}else{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()}};
+$("#am").onclick=()=>{if(isThoughtBook){thoughtFs=Math.max(14,thoughtFs-2);st.set("vellora.thought.fs",thoughtFs);applyPrefs()}else{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()}};
 $("#th").onchange=e=>{st.set("vellora.theme",e.target.value);applyPrefs();setup()};
 $("#snd").onclick=()=>{sound=!sound;st.set("vellora.sound",sound);applyPrefs()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((innerWidth>=900)!==two||true)setup()},250)});
