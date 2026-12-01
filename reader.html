@@ -256,7 +256,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 </style>
 
 <link rel="stylesheet" href="book-quality.css?v=20261130-thought-centering-v1">
-<style id="thought-font-size-override">.pg.thought-page .thought-lines{font-size:var(--thought-fs,18px)!important;line-height:1.45!important}.pg.thought-page .thought-line,.pg.thought-page .thought-line p{font-size:inherit!important}</style>
+<style id="thought-font-size-override">.pg.thought-page > div:first-child > .thought-content .thought-lines{font-size:var(--thought-fs,16px)!important;line-height:1.4!important}.pg.thought-page > div:first-child > .thought-content .thought-line,.pg.thought-page > div:first-child > .thought-content .thought-line p{font-size:inherit!important}</style>
 </head>
 <body>
 <div id="top" class="ui">
@@ -438,8 +438,8 @@ $("#reviewForm").addEventListener("submit",async event=>{
 
 /* theme, font, sound */
 const root=document.documentElement;
-let fs=st.get("vellora.fs",18),thoughtFs=st.get("vellora.thought.fs",18),sound=st.get("vellora.sound",true);
-thoughtFs=Math.max(14,Math.min(32,Number(thoughtFs)||18));
+let fs=st.get("vellora.fs",18),thoughtFs=st.get("vellora.thought.fs.v2",16),sound=st.get("vellora.sound",true);
+thoughtFs=Math.max(12,Math.min(30,Number(thoughtFs)||16));
 function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}root.dataset.theme=savedTheme;$("#th").value=savedTheme;root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
 applyPrefs();
 
@@ -674,8 +674,8 @@ $("#rj").onclick=()=>{if(bm===null)return;const n=pageIndexForWord(bm);const d=n
 document.addEventListener("click",e=>{if(e.target.closest("button,a,select,[role=button]"))clickSound()});
 /* controls */
 const hasRenderedThoughtText=()=>isThoughtBook||!!document.querySelector(".pg.thought-page .thought-lines")||pages.some(page=>page.thoughtPage);
-$("#ap").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.min(32,thoughtFs+2);st.set("vellora.thought.fs",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()}};
-$("#am").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.max(14,thoughtFs-2);st.set("vellora.thought.fs",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()}};
+$("#ap").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.min(30,thoughtFs+2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()}};
+$("#am").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.max(12,thoughtFs-2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()}};
 $("#th").onchange=e=>{st.set("vellora.theme",e.target.value);applyPrefs();setup()};
 $("#snd").onclick=()=>{sound=!sound;st.set("vellora.sound",sound);applyPrefs()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((innerWidth>=900)!==two||true)setup()},250)});
