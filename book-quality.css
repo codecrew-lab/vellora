@@ -30,5 +30,3 @@
 .pg.thought-page .thought-lines{display:block;width:100%;max-width:100%;text-align:left;font-size:var(--thought-fs,16px)!important;line-height:1.4}
 .pg.thought-page .thought-line,.pg.thought-page .thought-line p{font-size:inherit!important;text-align:left!important}
 .pg.thought-page .thought-writer{text-align:right}
-  text-align:right;
-}
