@@ -24,8 +24,8 @@
 
 
 /* Thought pages: the reader renders thought-lines directly inside the page's first wrapper. */
-.pg.thought-page{display:flex;flex-direction:column;justify-content:stretch;align-items:stretch;text-align:left}
-.pg.thought-page > div:first-child{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;align-items:stretch;width:100%;min-height:0;text-align:left}
+.pg.thought-page{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left}
+.pg.thought-page > div:first-child{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;align-items:stretch;width:100%;min-height:0;text-align:left;position:relative}
 .pg.thought-page > div:first-child > .thought-lines{display:block;width:100%;max-width:100%;text-align:left;font-size:var(--thought-fs,16px)!important;line-height:1.4}
 .pg.thought-page > div:first-child > .thought-lines .thought-line,.pg.thought-page > div:first-child > .thought-lines .thought-line p{font-size:inherit!important;text-align:left!important}
-.pg.thought-page > div:first-child > .thought-writer{text-align:right;margin-top:12px}
+.pg.thought-page > div:first-child > .thought-writer{position:absolute;right:0;bottom:7%;text-align:right;margin:0}
