@@ -33,6 +33,9 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 .pg.thought-page .thought-lines{display:block;width:fit-content;max-width:100%;text-align:left}
 .pg.thought-page .thought-line{display:block!important;width:100%;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .pg.thought-page .thought-line p{display:inline;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:inherit!important}
+/* Thought books only: font size is set per rendered page by fitThoughtPageFonts(). */
+.pg.thought-page .thought-lines{font-size:var(--thought-font-size,18px);line-height:1.45}
+.pg.thought-page .thought-line{font-size:inherit!important;line-height:inherit!important}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg.thought-page .thought-review-trigger{position:absolute;z-index:6;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:12px 7px;border:1px solid var(--border);border-right:0;border-radius:10px 0 0 10px;background:var(--surface);color:var(--text);box-shadow:0 5px 16px rgba(25,17,10,.2);font:600 .66rem var(--ui);letter-spacing:.08em;text-transform:uppercase;writing-mode:vertical-rl;cursor:pointer}
 .pg.thought-page .thought-review-trigger span{font-size:.95rem;color:var(--accent)}
@@ -520,9 +523,29 @@ function pageEl(n){
   const on=bm!==null&&bm>=p.w&&bm<nxt;
   return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div>${p.h}</div>${p.thoughtPage&&!previewMode?`<button type="button" class="thought-review-trigger" aria-label="Write a review for this Thought book">Review <span aria-hidden="true">✎</span></button>`:""}<span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
 }
+function fitThoughtPageFonts(){
+  book.querySelectorAll(".pg.thought-page").forEach(page=>{
+    const content=page.querySelector(".thought-content");
+    const lines=page.querySelector(".thought-lines");
+    if(!content||!lines)return;
+    const writer=content.querySelector(".thought-writer");
+    const availableHeight=Math.max(40,content.clientHeight-(writer?writer.getBoundingClientRect().height+34:0));
+    const availableWidth=content.clientWidth;
+    let low=12,high=34,best=12;
+    while(high-low>.15){
+      const size=(low+high)/2;
+      lines.style.fontSize=size+"px";
+      const fits=lines.scrollHeight<=availableHeight+1&&lines.scrollWidth<=availableWidth+1;
+      if(fits){best=size;low=size}else high=size;
+    }
+    lines.style.fontSize=Math.floor(best*10)/10+"px";
+    lines.style.setProperty("--thought-font-size",Math.floor(best*10)/10+"px");
+  });
+}
 function render(){
   book.className="book"+(two?" two":"");
   book.innerHTML=pageEl(idx)+(two?pageEl(idx+1):"");
+  fitThoughtPageFonts();
   const last=pages.length-1;
   const visibleEnd=Math.min(pages.length,idx+(two&&pages[idx+1]?2:1));
   const pct=Math.max(0,Math.min(100,Math.round((visibleEnd/pages.length)*100)));
