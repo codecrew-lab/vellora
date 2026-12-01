@@ -23,10 +23,9 @@
 .vq-reader-reports{border-top:1px solid var(--border,#c9b99d);padding-top:14px;display:grid;gap:10px}.vq-reader-reports-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vq-reader-reports-head h3{font:600 1.1rem Georgia,serif;margin:0 0 4px}.vq-reader-reports-head button,.vq-reader-report-item button{border:1px solid var(--border,#c9b99d);border-radius:999px;padding:8px 12px;background:var(--bg,#ede3d0);color:var(--text,#45372b);font:600 .76rem system-ui,sans-serif}.vq-reader-report-list{display:grid;gap:8px}.vq-reader-report-item{display:grid;gap:7px;padding:11px;border:1px solid var(--border,#c9b99d);border-radius:10px;background:color-mix(in srgb,var(--bg,#ede3d0) 65%,transparent)}.vq-reader-report-item strong{font-size:.86rem}.vq-reader-report-item p{margin:0;font-size:.78rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.vq-reader-report-item footer{display:flex;align-items:center;justify-content:space-between;gap:8px}.vq-reader-report-item button{color:#9d342d;border-color:#c98b82;background:#fff7f4}.vq-reader-report-item button:disabled{opacity:.5}
 
 
-/* Thought pages: vertically centred content in the actual nested reader structure. */
-.pg.thought-page{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:left}
-.pg.thought-page > div:first-child{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:center;width:100%;min-height:0}
-.pg.thought-page > div:first-child > .thought-content{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-start;width:100%;max-width:100%;min-height:0;position:relative;text-align:left}
-.pg.thought-page .thought-lines{display:block;width:100%;max-width:100%;text-align:left;font-size:var(--thought-fs,16px)!important;line-height:1.4}
-.pg.thought-page .thought-line,.pg.thought-page .thought-line p{font-size:inherit!important;text-align:left!important}
-.pg.thought-page .thought-writer{text-align:right}
+/* Thought pages: the reader renders thought-lines directly inside the page's first wrapper. */
+.pg.thought-page{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left}
+.pg.thought-page > div:first-child{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;align-items:stretch;width:100%;min-height:0;text-align:left;position:relative}
+.pg.thought-page > div:first-child > .thought-lines{display:block;width:100%;max-width:100%;text-align:left;font-size:var(--thought-fs,16px)!important;line-height:1.4}
+.pg.thought-page > div:first-child > .thought-lines .thought-line,.pg.thought-page > div:first-child > .thought-lines .thought-line p{font-size:inherit!important;text-align:left!important}
+.pg.thought-page > div:first-child > .thought-writer{position:absolute;right:0;bottom:7%;text-align:right;margin:0}
