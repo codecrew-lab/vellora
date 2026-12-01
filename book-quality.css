@@ -23,29 +23,45 @@
 .vq-reader-reports{border-top:1px solid var(--border,#c9b99d);padding-top:14px;display:grid;gap:10px}.vq-reader-reports-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vq-reader-reports-head h3{font:600 1.1rem Georgia,serif;margin:0 0 4px}.vq-reader-reports-head button,.vq-reader-report-item button{border:1px solid var(--border,#c9b99d);border-radius:999px;padding:8px 12px;background:var(--bg,#ede3d0);color:var(--text,#45372b);font:600 .76rem system-ui,sans-serif}.vq-reader-report-list{display:grid;gap:8px}.vq-reader-report-item{display:grid;gap:7px;padding:11px;border:1px solid var(--border,#c9b99d);border-radius:10px;background:color-mix(in srgb,var(--bg,#ede3d0) 65%,transparent)}.vq-reader-report-item strong{font-size:.86rem}.vq-reader-report-item p{margin:0;font-size:.78rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.vq-reader-report-item footer{display:flex;align-items:center;justify-content:space-between;gap:8px}.vq-reader-report-item button{color:#9d342d;border-color:#c98b82;background:#fff7f4}.vq-reader-report-item button:disabled{opacity:.5}
 
 
-/* Thought pages: centre the complete thought block on the manuscript page. */
+/* Thought pages: vertically centred, left-aligned, with an independent reader font size. */
 .pg.thought-page{
+  display:flex;
+  flex-direction:column;
   justify-content:center;
-  align-items:center;
-  text-align:center;
+  align-items:stretch;
+  text-align:left;
 }
 .pg.thought-page > div:first-child{
   display:flex;
   flex:1 1 auto;
-  align-items:center;
-  justify-content:center;
+  align-items:stretch;
+  justify-content:flex-start;
   width:100%;
   min-height:0;
 }
-.pg.thought-page .thought-content{
+.pg.thought-page > div.thought-content{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  justify-content:flex-start;
   width:100%;
   max-width:100%;
-  text-align:center;
+  min-height:0;
+  position:relative;
+  text-align:left;
 }
-.pg.thought-page .thought-content p,
-.pg.thought-page .thought-content p+p{
-  margin:0 0 .9em;
-  text-align:center;
-  text-indent:0;
+.pg.thought-page .thought-lines{
+  display:block;
+  width:100%;
+  max-width:100%;
+  text-align:left;
+  font-size:var(--thought-fs,18px);
+  line-height:1.45;
 }
-.pg.thought-page .thought-content p:last-child{margin-bottom:0}
+.pg.thought-page .thought-line,
+.pg.thought-page .thought-line p{
+  text-align:left!important;
+}
+.pg.thought-page .thought-writer{
+  text-align:right;
+}
