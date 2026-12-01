@@ -13,7 +13,6 @@ const SESSION_MS=7*24*60*60*1000;
 const signingKey=(secret:string,serviceKey:string)=>secret+":"+serviceKey;
 async function issueToken(secret:string,serviceKey:string){const exp=Date.now()+SESSION_MS;const payload=b64url(encoder.encode(JSON.stringify({exp,scope:"vellora-admin"})));return {token:payload+"."+b64url(await hmac(signingKey(secret,serviceKey),payload)),expiresAt:exp};}
 async function validToken(token:string,secret:string,serviceKey:string){try{const [payload,sig]=token.split(".");if(!payload||!sig)return false;const expected=await hmac(signingKey(secret,serviceKey),payload);if(!equal(b64url(expected),sig))return false;const data=JSON.parse(new TextDecoder().decode(fromB64url(payload)));return data.scope==="vellora-admin"&&Number(data.exp)>Date.now();}catch{return false;}}
-async function sha(value:string){return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value))));}
 
 const VELLORA_VAPID_PUBLIC_KEY="BMP43Apish_UsJ34CYy2hiTgFx8LwzuDTeOL1_RSH_LSEGPiOkyGF0-BXNzsNwxzYXolJk-LAGCv1_gC-RQ3Ptw";
 async function notifyBookReaders(db:any,book:{id:string,title:string,description?:string}){
@@ -59,19 +58,12 @@ Deno.serve(async(req:Request)=>{
    action=String(actionBody.action||"");
    if(action==="login"){
      if(!secret||secret.length<6||secret.length>128||/\s/.test(secret))return json({error:"Admin access is not configured. Set VELLORA_ADMIN_SECRET_CODE to 6–128 characters with no spaces in Supabase Function Secrets."},503);
-     const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
-     const ipHash=await sha(secret+":"+ip), now=Date.now();
-     const {data:attempt}=await db.from("vellora_admin_login_attempts").select("*").eq("ip_hash",ipHash).maybeSingle();
-     if(attempt&&now-new Date(attempt.window_started_at).getTime()<15*60*1000&&attempt.failed_attempts>=5)return json({error:"Too many attempts. Try again in 15 minutes."},429);
-     const ok=equal(String(actionBody.loginCode||""),"123098")&&equal(String(actionBody.secretCode||""),secret);
-     if(!ok){
-       const fresh=!attempt||now-new Date(attempt.window_started_at).getTime()>=15*60*1000;
-       const count=fresh?1:Number(attempt.failed_attempts)+1;
-       const {error}=await db.from("vellora_admin_login_attempts").upsert({ip_hash:ipHash,window_started_at:fresh?new Date().toISOString():attempt.window_started_at,failed_attempts:count,updated_at:new Date().toISOString()});
-       if(error)return json({error:"Login service temporarily unavailable."},503);
-       return json({error:"The login code or secret access code is incorrect."},401);
-     }
-     await db.from("vellora_admin_login_attempts").delete().eq("ip_hash",ipHash);
+     // Normalize accidental whitespace in the submitted credentials. No temporary
+     // IP lockout is applied: valid credentials must remain usable after failed tries.
+     const loginCode=String(actionBody.loginCode||"").trim();
+     const secretCode=String(actionBody.secretCode||"").trim();
+     const ok=equal(loginCode,"123098")&&equal(secretCode,secret);
+     if(!ok)return json({error:"The login code or secret access code is incorrect. Check both codes and try again."},401);
      const issued=await issueToken(secret,serviceKey);
      return json({...issued,expiresIn:7*24*60*60});
    }
