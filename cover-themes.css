@@ -16,3 +16,7 @@
 .cover-art.cover-midnight{background:linear-gradient(145deg,#27334e,#141a2b)}
 .cover-art.cover-terracotta{background:linear-gradient(145deg,#a65e49,#713b2f)}
 .art.manuscript{background:linear-gradient(145deg,#f7efdf,#d8c6a4);color:#4b3827}
+
+/* Six selectable themes: balanced three-column selector on desktop and mobile. */
+.covers,.cover-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:420px){.covers,.cover-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
