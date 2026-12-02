@@ -30,7 +30,7 @@ footer{text-align:center;color:var(--muted);font:.72rem var(--ui);margin-top:28p
 <input type="hidden" name="manuscript_content" id="manuscriptContent">
 </section>
 <div><label>Choose a preferred VELLORA cover</label><div class="covers">
-<label><input type="radio" name="cover_style" value="nocturne" checked><span class="art nocturne">NOCTURNE</span>Nocturne</label><label><input type="radio" name="cover_style" value="botanical"><span class="art botanical">BOTANICA</span>Botanical</label><label><input type="radio" name="cover_style" value="gilded"><span class="art gilded">GILDED AGE</span>Gilded</label><label><input type="radio" name="cover_style" value="midnight"><span class="art midnight">MIDNIGHT</span>Midnight</label><label><input type="radio" name="cover_style" value="terracotta"><span class="art terracotta">ARCADIA</span>Terracotta</label>
+<label><input type="radio" name="cover_style" value="manuscript" checked><span class="art manuscript">VELLORA</span>Original Manuscript</label><label><input type="radio" name="cover_style" value="nocturne"><span class="art nocturne">NOCTURNE</span>Nocturne</label><label><input type="radio" name="cover_style" value="botanical"><span class="art botanical">BOTANICAL</span>Botanical</label><label><input type="radio" name="cover_style" value="gilded"><span class="art gilded">GILDED AGE</span>Gilded Age</label><label><input type="radio" name="cover_style" value="midnight"><span class="art midnight">MIDNIGHT</span>Midnight</label><label><input type="radio" name="cover_style" value="terracotta"><span class="art terracotta">TERRACOTTA</span>Terracotta</label>
 </div></div>
 <label class="honeypot">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="submit" id="send" type="submit">Send for admin review</button>
@@ -132,7 +132,7 @@ form.addEventListener("submit",async e=>{
   const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
   const {error}=await client.from("book_submissions").insert({title:String(f.get("title")||"").trim(),author:String(f.get("author")||"").trim(),genre:String(f.get("genre")||""),language:String(f.get("language")||"English").trim(),description:String(f.get("description")||"").trim(),manuscript_content:manuscript,cover_style:String(f.get("cover_style")||"nocturne")});
   if(error)throw error;
-  form.reset();parts=[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];renderParts();manuscriptFile.value="";uploadState.textContent="";form.querySelector('input[name="cover_style"][value="nocturne"]').checked=true;
+  form.reset();parts=[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];renderParts();manuscriptFile.value="";uploadState.textContent="";form.querySelector('input[name="cover_style"][value="manuscript"]').checked=true;
   status.textContent="Your story has been received. It is now pending private admin review and will not appear in VELLORA until approved.";status.className="success";
  }catch(err){status.textContent=err.message||"We couldn't send your submission. Please try again.";status.className="error"}
  finally{send.disabled=false;send.textContent="Send for admin review"}
