@@ -21,120 +21,47 @@ footer{text-align:center;color:var(--muted);font:.72rem var(--ui);margin-top:28p
 <form id="submissionForm">
 <div class="grid"><label>Book title<input name="title" required maxlength="180" autocomplete="off"></label><label>Author name<input name="author" required maxlength="160" autocomplete="name"></label></div>
 <div class="grid"><label>Genre<select name="genre" required><option value="" selected disabled>Choose a genre</option><option>Fantasy</option><option>Romance</option><option>Mystery</option><option>Thriller</option><option>Horror</option><option>Science Fiction</option><option>Adventure</option><option>Drama</option><option>Historical Fiction</option><option>Poetry</option><option>Children’s Fiction</option><option>Young Adult</option><option>Non-fiction</option></select></label><label>Language<input name="language" value="English" required maxlength="80"></label></div>
-<label>Short description<textarea name="description" maxlength="3000" placeholder="Tell readers what your story is about…"></textarea></label>
-<div class="upload-box"><strong>Upload your manuscript file</strong><input id="manuscriptFile" type="file" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"><span class="upload-help">Accepted formats: Word (.docx), plain text (.txt) and Markdown (.md). Maximum file size: 15 MB. Your file is read in your browser; only the extracted manuscript text is sent to VELLORA.</span><span id="uploadState" class="upload-state" role="status" aria-live="polite"></span></div>
-<section class="chapter-editor">
-<div class="chapter-heading"><div><strong>Organise your book</strong><p class="note">Create parts, then add chapters inside each part. This structure becomes your book's contents index.</p></div><button type="button" class="add-chapter" id="addPart">＋ Add part</button></div>
-<div id="partList" class="chapter-list"></div>
-<div class="index-preview"><strong>Contents index preview</strong><div id="indexPreview" class="note">Your parts and chapters will appear here with page numbers calculated in the VELLORA reader.</div></div>
-<input type="hidden" name="manuscript_content" id="manuscriptContent">
-</section>
+<label>Short description<textarea name="description" maxlength="3000" placeholder="Tell us what your book is about…"></textarea></label>
+<div class="upload-box"><strong>Upload your book as a PDF</strong><input id="manuscriptFile" name="manuscript_pdf" type="file" accept="application/pdf,.pdf" required><span class="upload-help">PDF files only · Maximum file size: 50 MB. VELLORA stores and sends your original PDF to the admin team. We do not extract, import, or convert its text.</span><span id="uploadState" class="upload-state" role="status" aria-live="polite"></span></div>
 <div><label>Choose a preferred VELLORA cover</label><div class="covers">
 <label><input type="radio" name="cover_style" value="manuscript" checked><span class="art manuscript">VELLORA</span>Original VELLORA Manuscript</label><label><input type="radio" name="cover_style" value="nocturne"><span class="art nocturne">NOCTURNE</span>Nocturne</label><label><input type="radio" name="cover_style" value="botanical"><span class="art botanical">BOTANICAL</span>Botanical</label><label><input type="radio" name="cover_style" value="gilded"><span class="art gilded">GILDED AGE</span>Gilded Age</label><label><input type="radio" name="cover_style" value="midnight"><span class="art midnight">MIDNIGHT</span>Midnight</label><label><input type="radio" name="cover_style" value="terracotta"><span class="art terracotta">TERRACOTTA</span>Terracotta</label>
 </div></div>
 <label class="honeypot">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-<button class="submit" id="send" type="submit">Send for admin review</button>
-<p id="status" role="status" aria-live="polite">Submissions are private until approved. Please submit only work you own or have permission to share.</p>
-</form><footer>© 2026 VELLORA · A world of stories.</footer></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+<button class="submit" id="send" type="submit" disabled>Send PDF for admin review</button>
+<p id="status" role="status" aria-live="polite">Your original PDF stays private until an admin reviews it. Please submit only work you own or have permission to share.</p>
+</form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
 const form=document.querySelector("#submissionForm"),status=document.querySelector("#status"),send=document.querySelector("#send");
-
-const manuscriptFile=document.querySelector("#manuscriptFile"),uploadState=document.querySelector("#uploadState"),manuscriptField=form.elements.manuscript_content;
-const partList=document.querySelector("#partList"),addPartButton=document.querySelector("#addPart"),indexPreview=document.querySelector("#indexPreview");
-let parts=[];
-function renderParts(){
- partList.innerHTML="";
- parts.forEach((part,pi)=>{
-  const card=document.createElement("section");card.className="part-card";
-  const head=document.createElement("div");head.className="part-card-head";
-  const label=document.createElement("span");label.className="part-label";label.textContent="PART "+(pi+1);
-  const actions=document.createElement("div");actions.className="part-actions";
-  [["↑",()=>movePart(pi,-1),pi===0],["↓",()=>movePart(pi,1),pi===parts.length-1],["Remove part",()=>removePart(pi),parts.length===1]].forEach(([txt,fn,disabled])=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.disabled=disabled;b.addEventListener("click",fn);actions.appendChild(b)});
-  head.append(label,actions);
-  const partTitle=document.createElement("input");partTitle.type="text";partTitle.maxLength=100;partTitle.placeholder="Part title (e.g. Part I — The Beginning)";partTitle.value=part.title;partTitle.setAttribute("aria-label","Part "+(pi+1)+" title");partTitle.addEventListener("input",()=>{parts[pi].title=partTitle.value;renderIndexPreview()});
-  const chapterHost=document.createElement("div");chapterHost.className="part-chapters";
-  part.chapters.forEach((chapter,ci)=>{
-   const ch=document.createElement("article");ch.className="chapter-card";
-   const top=document.createElement("div");top.className="chapter-card-top";
-   const n=document.createElement("span");n.className="chapter-number";n.textContent="CHAPTER "+(ci+1);
-   const ca=document.createElement("div");ca.className="chapter-actions";
-   [["↑",()=>moveChapter(pi,ci,-1),ci===0],["↓",()=>moveChapter(pi,ci,1),ci===part.chapters.length-1],["Remove",()=>removeChapter(pi,ci),part.chapters.length===1]].forEach(([txt,fn,disabled])=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.disabled=disabled;b.addEventListener("click",fn);ca.appendChild(b)});
-   top.append(n,ca);
-   const title=document.createElement("input");title.type="text";title.maxLength=180;title.placeholder="Chapter title";title.value=chapter.title;title.setAttribute("aria-label","Chapter "+(ci+1)+" title");title.addEventListener("input",()=>{parts[pi].chapters[ci].title=title.value;renderIndexPreview()});
-   const body=document.createElement("textarea");body.placeholder="Write this chapter here…";body.value=chapter.content;body.setAttribute("aria-label","Chapter "+(ci+1)+" content");body.addEventListener("input",()=>parts[pi].chapters[ci].content=body.value);
-   ch.append(top,title,body);chapterHost.appendChild(ch);
-  });
-  const add=document.createElement("button");add.type="button";add.className="part-add";add.textContent="＋ Add chapter to this part";add.addEventListener("click",()=>{parts[pi].chapters.push({title:"Chapter "+(parts[pi].chapters.length+1),content:""});renderParts()});
-  card.append(head,partTitle,chapterHost,add);partList.appendChild(card);
- });
- renderIndexPreview();
-}
-function renderIndexPreview(){
- const rows=parts.flatMap((part,pi)=>[{part:true,title:part.title||("Part "+(pi+1))},...part.chapters.map((ch,ci)=>({title:ch.title||("Chapter "+(ci+1))}))]);
- indexPreview.innerHTML="";const ol=document.createElement("ol");
- rows.forEach(row=>{const li=document.createElement("li");li.textContent=(row.part?"— ":"")+row.title+(row.part?"":" · page number set automatically in reader");ol.appendChild(li)});
- indexPreview.appendChild(ol);
-}
-function addPart(title,chapters){parts.push({title:title||("Part "+["I","II","III","IV","V","VI","VII","VIII","IX","X"][parts.length]||("Part "+(parts.length+1))),chapters:chapters?.length?chapters:[{title:"Chapter 1",content:""}]});renderParts()}
-function movePart(i,d){const t=i+d;if(t<0||t>=parts.length)return;[parts[i],parts[t]]=[parts[t],parts[i]];renderParts()}
-function removePart(i){if(parts.length<2||!confirm("Remove this part and all its chapters?"))return;parts.splice(i,1);renderParts()}
-function moveChapter(pi,ci,d){const t=ci+d;if(t<0||t>=parts[pi].chapters.length)return;[parts[pi].chapters[ci],parts[pi].chapters[t]]=[parts[pi].chapters[t],parts[pi].chapters[ci]];renderParts()}
-function removeChapter(pi,ci){if(parts[pi].chapters.length<2||!confirm("Remove this chapter?"))return;parts[pi].chapters.splice(ci,1);renderParts()}
-function compileChapters(){return parts.flatMap((part,pi)=>["## "+(part.title.trim()||("Part "+(pi+1))),...part.chapters.map((ch,ci)=>"# "+(ch.title.trim()||("Chapter "+(ci+1)))+"\n\n"+ch.content.trim())]).join("\n\n")}
-function importManuscript(text){
- const lines=text.replace(/\r\n?/g,"\n").split("\n"),parsed=[];let part={title:"Part I",chapters:[]},chapter=null,body=[];
- const flush=()=>{if(chapter){chapter.content=body.join("\n").trim();part.chapters.push(chapter);chapter=null;body=[]}};
- for(const line of lines){
-  const partMatch=line.trim().match(/^#{0,2}\s*(Part\s+[^:—-]+)(?:\s*[:—-]\s*(.*))?$/i);
-  const chMatch=line.trim().match(/^#{1,2}\s*(?!Part\s)(.+)$/i);
-  if(partMatch){flush();if(part.chapters.length)parsed.push(part);part={title:(partMatch[1].trim()+(partMatch[2]?" — "+partMatch[2].trim():"")).trim(),chapters:[]};continue}
-  if(chMatch){flush();chapter={title:(chMatch[1]+(chMatch[2]?" — "+chMatch[2]:"")).trim()};continue}
-  if(!chapter&&line.trim()&&!part.chapters.length)chapter={title:"Chapter 1"};
-  if(chapter)body.push(line);
- }
- flush();if(part.chapters.length)parsed.push(part);
- if(!parsed.length)parsed.push({title:"Part I",chapters:[{title:"Chapter 1",content:text.trim()}]});
- parts=parsed;renderParts();
-}
-addPartButton.addEventListener("click",()=>{addPart();partList.lastElementChild?.scrollIntoView({behavior:"smooth",block:"center"})});
-addPart();
+const manuscriptFile=document.querySelector("#manuscriptFile"),uploadState=document.querySelector("#uploadState");
+let validPdf=null;
 manuscriptFile.addEventListener("change",async()=>{
- const file=manuscriptFile.files&&manuscriptFile.files[0];if(!file)return;
- const ext=file.name.split(".").pop().toLowerCase();
- if(!["docx","txt","md"].includes(ext)){uploadState.textContent="Please choose a .docx, .txt or .md file.";manuscriptFile.value="";return}
- if(file.size>15*1024*1024){uploadState.textContent="This file is larger than 15 MB. Please choose a smaller file.";manuscriptFile.value="";return}
- uploadState.textContent="Reading "+file.name+"…";
- try{
-  let text="";
-  if(ext==="txt"||ext==="md"){text=await file.text()}
-  else if(ext==="docx"){
-   if(!window.mammoth)throw new Error("The Word document reader could not load. Please try again or paste your manuscript.");
-   const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||"";
-  }
-  text=text.replace(/\r\n?/g,"\n").trim();
-  if(text.length<20)throw new Error("No readable text was found. Please use a text-based document or paste the text.");
-  if(text.length>1500000)throw new Error("The extracted manuscript is over the 1,500,000-character limit. Please split it into smaller parts.");
-  importManuscript(text);
-  uploadState.textContent="✓ Imported "+file.name+". Please review the text below before submitting.";
-  partList.scrollIntoView({behavior:"smooth",block:"center"});
- }catch(err){uploadState.textContent=err.message||"Could not read this file. Please paste the manuscript instead.";manuscriptFile.value=""}
+ const file=manuscriptFile.files?.[0];validPdf=null;send.disabled=true;
+ if(!file){uploadState.textContent="";return}
+ if(file.type!=="application/pdf"&&!/\.pdf$/i.test(file.name)){uploadState.textContent="Please select a PDF file only.";manuscriptFile.value="";return}
+ if(file.size<8||file.size>50*1024*1024){uploadState.textContent="Choose a PDF between 8 bytes and 50 MB.";manuscriptFile.value="";return}
+ const header=new TextDecoder().decode(await file.slice(0,5).arrayBuffer());
+ if(header!=="%PDF-"){uploadState.textContent="This file does not appear to be a valid PDF. Please choose the original PDF.";manuscriptFile.value="";return}
+ validPdf=file;uploadState.textContent="✓ "+file.name+" is ready to submit ("+(file.size/1024/1024).toFixed(2)+" MB).";send.disabled=false;
 });
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(form.elements.website.value)return;
- const manuscript=compileChapters();manuscriptField.value=manuscript;const f=new FormData(form);
- if(manuscript.length<20||parts.some(part=>part.chapters.some(ch=>!ch.content.trim()))){status.textContent="Please add at least 20 characters of writing and make sure every chapter has content.";status.className="error";return}
+ const file=validPdf;if(!file){status.textContent="Please choose a valid PDF before sending your book.";status.className="error";return}
  const cfg=window.VELLORA_CONFIG||{};
  if(!window.supabase||!cfg.url||!cfg.publishableKey){status.textContent="The submission service is unavailable. Please try again later.";status.className="error";return}
- send.disabled=true;send.textContent="Sending for review…";status.textContent="Submitting your manuscript securely…";status.className="";
+ const values=new FormData(form),client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ send.disabled=true;send.textContent="Sending PDF…";status.textContent="Uploading your original PDF securely…";status.className="";
+ const path="incoming/"+crypto.randomUUID()+".pdf";
  try{
-  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
-  const {error}=await client.from("book_submissions").insert({title:String(f.get("title")||"").trim(),author:String(f.get("author")||"").trim(),genre:String(f.get("genre")||""),language:String(f.get("language")||"English").trim(),description:String(f.get("description")||"").trim(),manuscript_content:manuscript,cover_style:String(f.get("cover_style")||"nocturne")});
-  if(error)throw error;
-  form.reset();parts=[{title:"Part I",chapters:[{title:"Chapter 1",content:""}]}];renderParts();manuscriptFile.value="";uploadState.textContent="";form.querySelector('input[name="cover_style"][value="manuscript"]').checked=true;
-  status.textContent="Your story has been received. It is now pending private admin review and will not appear in VELLORA until approved.";status.className="success";
- }catch(err){status.textContent=err.message||"We couldn't send your submission. Please try again.";status.className="error"}
- finally{send.disabled=false;send.textContent="Send for admin review"}
+  const {error:uploadError}=await client.storage.from("submission-files").upload(path,file,{contentType:"application/pdf",upsert:false});
+  if(uploadError)throw uploadError;
+  const {error}=await client.from("book_submissions").insert({title:String(values.get("title")||"").trim(),author:String(values.get("author")||"").trim(),genre:String(values.get("genre")||""),language:String(values.get("language")||"English").trim(),description:String(values.get("description")||"").trim(),cover_style:String(values.get("cover_style")||"manuscript"),pdf_path:path,manuscript_content:null});
+  if(error){await client.storage.from("submission-files").remove([path]);throw error}
+  form.reset();validPdf=null;uploadState.textContent="";send.disabled=true;
+  document.querySelector('input[name="cover_style"][value="manuscript"]').checked=true;
+  status.textContent="Your original PDF has been received securely. It is now waiting for private admin review.";status.className="success";
+ }catch(err){status.textContent=err.message||"We couldn't send your PDF. Please try again.";status.className="error"}
+ finally{send.textContent="Send PDF for admin review";send.disabled=!validPdf}
 });
-</script><script src="vellora-motion.js?v=20261127-cinematic-safe"></script></body></html>
+</script>
+<footer>© 2026 VELLORA · A world of stories.</footer></div><script src="vellora-motion.js?v=20261127-cinematic-safe"></script></body></html>
