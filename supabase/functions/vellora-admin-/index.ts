@@ -103,8 +103,8 @@ Deno.serve(async(req:Request)=>{
      const pdfPath=base+"-"+crypto.randomUUID().slice(0,8)+".pdf";
      const upload=await db.storage.from("book-files").upload(pdfPath,new Uint8Array(await file.arrayBuffer()),{upsert:false,contentType:"application/pdf"});
      if(upload.error)return json({error:"Could not copy the submitted PDF into the published book library: "+upload.error.message},400);
-     const now=new Date().toISOString(),cover=String(actionBody.cover_style||s.cover_style||"manuscript");
-     if(!["manuscript","nocturne","botanical","gilded","midnight","terracotta"].includes(cover)){await db.storage.from("book-files").remove([pdfPath]);return json({error:"Invalid cover selection."},400);}
+     const now=new Date().toISOString(),requestedCover=String(actionBody.cover_style||s.cover_style||"nocturne"),cover=requestedCover==="manuscript"?"nocturne":requestedCover;
+     if(!["nocturne","botanical","gilded","midnight","terracotta"].includes(cover)){await db.storage.from("book-files").remove([pdfPath]);return json({error:"Invalid cover selection."},400);}
      const row={id:idBook,title:s.title,author:s.author,slug:base+"-"+idBook.slice(0,8),description:s.description||"",genre:s.genre,cover_url:"vellora-cover://"+cover,pdf_path:pdfPath,language:s.language||"English",manuscript_content:null,is_published:true,published_at:now,updated_at:now,is_featured:false,is_recommended:false,created_by:null};
      const saved=await db.from("books").insert(row);
      if(saved.error){await db.storage.from("book-files").remove([pdfPath]);return json({error:"Could not publish the submitted PDF: "+saved.error.message},400);}
@@ -122,7 +122,7 @@ Deno.serve(async(req:Request)=>{
  const formAction=String(form.get("action")||"");if(!["add-book","update-book","add-draft","update-draft","approve-submission"].includes(formAction))return json({error:"Unknown admin action."},400);const editId=String(form.get("id")||"");const submissionId=String(form.get("submission_id")||"");let existing:any=null,submission:any=null;if(formAction==="update-book"||formAction==="update-draft"){if(!editId)return json({error:"Book ID is required."},400);const found=await db.from("books").select("*").eq("id",editId).maybeSingle();if(found.error||!found.data)return json({error:"Book to edit was not found."},404);existing=found.data;}if(formAction==="approve-submission"){if(!submissionId)return json({error:"Submission ID is required."},400);const found=await db.from("book_submissions").select("id,status").eq("id",submissionId).maybeSingle();if(found.error||!found.data||found.data.status!=="pending")return json({error:"This reader submission is no longer pending."},409);submission=found.data;}
  const title=String(form.get("title")||"").trim(),author=String(form.get("author")||"").trim(),genre=String(form.get("genre")||"").trim(),language=String(form.get("language")||"English").trim();
  const coverStyle=String(form.get("cover_style")||"");
- const allowedCovers=new Set(["manuscript","nocturne","botanical","gilded","midnight","terracotta"]);
+ const allowedCovers=new Set(["nocturne","botanical","gilded","midnight","terracotta"]);
  const allowedGenres=new Set(["Fantasy","Romance","Mystery","Thriller","Horror","Science Fiction","Adventure","Drama","Historical Fiction","Poetry","Children’s Fiction","Young Adult","Non-fiction"]);
  const pdf=form.get("pdf");
  if(!title||title.length>180||!author||author.length>160||!genre||genre.length>80||!language||language.length>80||!allowedCovers.has(coverStyle)||!allowedGenres.has(genre))return json({error:"Complete required book details, choose an available genre and choose a VELLORA cover."},400);
