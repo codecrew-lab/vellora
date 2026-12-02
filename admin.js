@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin-", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
+const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
 let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[],bookReviewCache=[];
 /* Never leave the Admin Hub as an empty manuscript shell after a startup error. */
 function recoverAdminScreen(message){

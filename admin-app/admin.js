@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin-", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
+const API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-admin", $=s=>document.querySelector(s), SESSION_KEY="vellora.admin.session.v1";
 let sessionToken="",editingId=null,editingSubmissionId=null,bookCache=[],submissionCache=[];
 function makeBookPdf(title,author,genre,coverStyle,manuscript){
 const colors={nocturne:[39,31,26],botanical:[35,56,43],gilded:[91,65,40],midnight:[24,31,49],terracotta:[139,76,58]},bg=colors[coverStyle]||colors.nocturne;
