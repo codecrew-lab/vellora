@@ -1,0 +1,18 @@
+/* VELLORA signature cover palette. Theme names are picker labels only. */
+.cover-manuscript{background:linear-gradient(145deg,#f7efdf 0%,#e8dcc4 48%,#d8c6a4 100%);color:#4b3827;border:1px solid #b79b6d;box-shadow:0 12px 26px rgba(45,31,17,.24),inset 0 0 0 5px rgba(255,250,235,.48)}
+.cover-manuscript::after{border-color:rgba(137,105,61,.48)}
+.cover-manuscript::before{background:linear-gradient(90deg,rgba(91,65,36,.22),rgba(255,255,255,.42) 60%,transparent)}
+.cover-manuscript b,.cover-manuscript em,.cover-manuscript small{color:#4b3827;text-shadow:none}
+.cover-nocturne{background:linear-gradient(145deg,#30251f,#1d1713)}
+.cover-botanical{background:linear-gradient(145deg,#304a38,#1c3025)}
+.cover-gilded{background:linear-gradient(145deg,#765331,#49331f)}
+.cover-midnight{background:linear-gradient(145deg,#27334e,#141a2b)}
+.cover-terracotta{background:linear-gradient(145deg,#a65e49,#713b2f)}
+.cover-art.cover-manuscript{background:linear-gradient(145deg,#f7efdf,#d8c6a4);color:#4b3827}
+.cover-art.cover-manuscript b{color:#4b3827}
+.cover-art.cover-nocturne{background:linear-gradient(145deg,#30251f,#1d1713)}
+.cover-art.cover-botanical{background:linear-gradient(145deg,#304a38,#1c3025)}
+.cover-art.cover-gilded{background:linear-gradient(145deg,#765331,#49331f)}
+.cover-art.cover-midnight{background:linear-gradient(145deg,#27334e,#141a2b)}
+.cover-art.cover-terracotta{background:linear-gradient(145deg,#a65e49,#713b2f)}
+.art.manuscript{background:linear-gradient(145deg,#f7efdf,#d8c6a4);color:#4b3827}
