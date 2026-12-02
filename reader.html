@@ -34,6 +34,9 @@ button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0
 .pg.thought-page .thought-writer{position:absolute;right:0;bottom:18px;max-width:80%;text-align:right;font-family:var(--display);font-size:.78em;font-style:italic;color:var(--text2);line-height:1.3;overflow-wrap:anywhere}
 .pg.thought-page .thought-line{display:block!important;width:100%;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .pg.thought-page .thought-line p{display:inline;margin:0!important;padding:0!important;text-align:left!important;text-indent:0!important;line-height:inherit!important}
+/* Thought books only: fit each thought to its own reader page. */
+.pg.thought-page .thought-lines{font-size:var(--thought-font-size,18px);line-height:1.45}
+.pg.thought-page .thought-line{font-size:inherit!important;line-height:inherit!important}
 .pg.thought-page .wm,.pg.thought-page .pn,.pg.thought-page .rb{position:absolute}
 .pg{position:relative;width:min(440px,calc(100vw - 28px));height:min(640px,calc(100dvh - 130px));background:var(--surface);color:var(--text);padding:36px 38px 52px;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--body);
 background-image:radial-gradient(rgba(120,95,60,.1) 1px,transparent 1px);background-size:5px 5px;border:1px solid var(--border)}
@@ -517,11 +520,32 @@ function pageEl(n){
   }
   const nxt=pages[n+1]?pages[n+1].w:Infinity;
   const on=bm!==null&&bm>=p.w&&bm<nxt;
-  return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div>${p.h}</div><span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
+  return`<div class="pg ${p.thoughtPage?"thought-page":""}" data-n="${n}"><div class="${p.thoughtPage?"thought-content":""}">${p.h}</div><span class="wm">VELLORA</span><span class="pn">${n+1}</span><button class="rb ${on?"on":"off"}" data-n="${n}" aria-label="${on?"Remove ribbon":"Place ribbon"}">${RIB}</button></div>`;
+}
+function fitThoughtPageFonts(){
+  book.querySelectorAll(".pg.thought-page").forEach(page=>{
+    const content=page.querySelector(".thought-content");
+    const lines=content?.querySelector(".thought-lines");
+    if(!content||!lines)return;
+    const writer=content.querySelector(".thought-writer");
+    const availableHeight=Math.max(40,content.clientHeight-(writer?writer.getBoundingClientRect().height+34:0));
+    const availableWidth=content.clientWidth;
+    let low=12,high=34,best=12;
+    while(high-low>.15){
+      const size=(low+high)/2;
+      lines.style.fontSize=size+"px";
+      const fits=lines.scrollHeight<=availableHeight+1&&lines.scrollWidth<=availableWidth+1;
+      if(fits){best=size;low=size}else high=size;
+    }
+    const fitted=Math.floor(best*10)/10;
+    lines.style.fontSize=fitted+"px";
+    lines.style.setProperty("--thought-font-size",fitted+"px");
+  });
 }
 function render(){
   book.className="book"+(two?" two":"");
   book.innerHTML=pageEl(idx)+(two?pageEl(idx+1):"");
+  fitThoughtPageFonts();
   const last=pages.length-1;
   const visibleEnd=Math.min(pages.length,idx+(two&&pages[idx+1]?2:1));
   const pct=Math.max(0,Math.min(100,Math.round((visibleEnd/pages.length)*100)));
