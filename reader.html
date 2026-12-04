@@ -257,7 +257,41 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 
 <link rel="stylesheet" href="book-quality.css?v=20261201-thought-centering-v4">
 <style id="thought-font-size-override">.pg.thought-page > div:first-child > .thought-content .thought-lines{font-size:var(--thought-fs,16px)!important;line-height:1.4!important}.pg.thought-page > div:first-child > .thought-content .thought-lines .thought-line,.pg.thought-page > div:first-child > .thought-content .thought-lines .thought-line p{font-size:inherit!important}</style>
-<style>/* Arriving from the library: a plain cross-fade (the manuscript opening is untouched). */@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<style id="reader-motion-policy">
+/* Reader motion policy. The page-turn, the bookmark ribbon, the reading text
+   and the page layout are never animated here; only the panels around the
+   text. Arriving from the library is a plain cross-fade. Individual
+   translate/scale properties are used so the panels' own positioning
+   transforms are never overridden. */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){
+#contentsPanel.show{animation:rd-fade 240ms ease both}
+#contentsPanel.show .contents-card{animation:rd-slide 340ms cubic-bezier(.22,.75,.22,1) both}
+#contentsPanel.show #contentsList>*{animation:rd-rise 300ms cubic-bezier(.22,.75,.22,1) backwards}
+#contentsPanel.show #contentsList>:nth-child(2){animation-delay:30ms}#contentsPanel.show #contentsList>:nth-child(3){animation-delay:60ms}
+#contentsPanel.show #contentsList>:nth-child(4){animation-delay:90ms}#contentsPanel.show #contentsList>:nth-child(5){animation-delay:120ms}
+#contentsPanel.show #contentsList>:nth-child(6){animation-delay:150ms}#contentsPanel.show #contentsList>:nth-child(n+7){animation-delay:180ms}
+#contentsPanel.rd-closing{display:flex!important;pointer-events:none;animation:rd-fade-out 200ms ease both}
+#contentsPanel.rd-closing .contents-card{animation:rd-slide-out 220ms ease both}
+#reviewSheet:not([hidden]){animation:rd-sheet 320ms cubic-bezier(.22,.75,.22,1) both}
+#reviewStatus:not(:empty){animation:rd-fade 260ms ease both}
+.review-stars span{transition:scale 160ms ease,color 160ms ease}
+@media (hover:hover){.review-stars label:hover span{scale:1.12}}
+.review-stars input:checked+span{animation:rd-star 280ms cubic-bezier(.16,1,.3,1)}
+.review-stars input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+}
+@keyframes rd-fade{from{opacity:0}}
+@keyframes rd-fade-out{to{opacity:0}}
+@keyframes rd-slide{from{opacity:.4;translate:40px 0}}
+@keyframes rd-slide-out{to{opacity:0;translate:40px 0}}
+@keyframes rd-rise{from{opacity:0;translate:0 6px}}
+@keyframes rd-sheet{from{opacity:0;translate:0 14px}}
+@keyframes rd-star{0%{scale:.7}60%{scale:1.18}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+<script>/* Contents panel: play the closing transition before it disappears (presentation only). */
+document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('contentsPanel');if(!p||!window.MutationObserver)return;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)'),was=p.classList.contains('show'),t=0;
+new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!now&&!(reduce&&reduce.matches)){p.classList.add('rd-closing');clearTimeout(t);t=setTimeout(function(){p.classList.remove('rd-closing')},230)}if(now&&p.classList.contains('rd-closing')){clearTimeout(t);p.classList.remove('rd-closing')}was=now}).observe(p,{attributes:true,attributeFilter:['class']});});</script>
 </head>
 <body>
 <div id="top" class="ui">
