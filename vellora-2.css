@@ -86,8 +86,9 @@ main.wrap :is(.sec h2, .discovery-heading h2, .shelf-heading h2, #featured h2, .
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .card :is(.author, .card-author, .meta) { color: var(--text2, #776653); }
-.card-progress { border-radius: 999px; overflow: hidden; }
-.card-progress > div { background: var(--v2-olive) !important; transition: width 600ms cubic-bezier(.22, .75, .22, 1); }
+/* Reading progress: only the thin bar's fill takes the olive colour; the
+   label and "Page x of y" keep their original layout. */
+.card-progress > i > span { background: linear-gradient(90deg, var(--v2-olive), color-mix(in srgb, var(--v2-olive) 55%, #f3dfa8)); transition: width 600ms cubic-bezier(.22, .75, .22, 1); }
 
 /* ------------------------------------------------------------ featured book: editorial */
 #featured .featured { border-radius: var(--v2-radius); box-shadow: var(--v2-shadow-2); }
@@ -124,7 +125,7 @@ main.wrap :is(a, button, [role=button], select):focus-visible, body > .top :is(a
 
 @media (prefers-reduced-motion: reduce) {
   .v2-toast, .v2-toast.leaving { animation: none; }
-  .genre-tile, .card-progress > div { transition: none; }
+  .genre-tile, .card-progress > i > span { transition: none; }
 }
 
 /* ------------------------------------------------------------ admin hub
