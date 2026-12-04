@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261125-myshelf-shortcuts-v2">
 <link rel="stylesheet" href="cover-themes.css?v=20261202-original-manuscript">
-<link rel="stylesheet" href="vellora-motion.css?v=20261204-page-transitions">
+<link rel="stylesheet" href="vellora-motion.css?v=20261205-cinematic"><link rel="stylesheet" href="vellora-2.css?v=20261205-v2b"><link rel="stylesheet" href="vellora-opening.css?v=20261205-op2">
 <style>
 
 :root{--display:'Cormorant Garamond',Georgia,serif;--body:'Lora',Georgia,serif;--ui:'DM Sans',system-ui,sans-serif}
@@ -347,6 +347,8 @@ header.hero h1{font-size:clamp(2.4rem,6vw,4rem)}
 /* Hero buttons: one row, same height, spacing and look (Submit, My Shelf, Install). */
 header.hero > .btn, header.hero > #installApp{vertical-align:middle;margin:20px 5px 0;min-height:54px;box-sizing:border-box;text-decoration:none}
 header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0 8px 22px rgba(90,62,25,.18)}
+/* Manuscript opening: no centre hairline (the doors' gold inner edges met as a visible line). Nothing else about the opening changes. */
+#landing .door::before{display:none}
 /* Stacked on phones: one equal width. */
 @media (max-width:560px){header.hero > .btn, header.hero > #installApp:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;width:min(100%,290px);margin:12px auto 0}}
 </style>
@@ -444,9 +446,9 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
   <p id="notificationInviteStatus" role="status" aria-live="polite"></p>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
-<script src="app.js?v=20261129-book-share-v1"></script>
+<script src="app.js?v=20261205-v2"></script>
 <script src="book-quality.js?v=20261129-quality-v1"></script><link rel="stylesheet" href="author-letters.css?v=20261127-letters-visible"><script src="author-letters.js?v=20261127-letters-visible"></script>
 <script>
 /* Soft cinematic sliding-door sound, generated locally after the visitor's click. */
@@ -537,6 +539,6 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script src="reading-analytics.js?v=20261126-activity-order-v2"></script>
-<script src="vellora-motion.js?v=20261127-cinematic-safe"></script>
+<script src="vellora-motion.js?v=20261205-v2"></script>
 </body>
 </html>

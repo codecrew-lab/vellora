@@ -1,29 +1,73 @@
-/* VELLORA cinematic motion layer
+/* VELLORA motion system (styles). vellora-motion.js adds the classes.
    Shared by the library, admin hub and submission page.
-   Deliberately not loaded by reader.html; the manuscript opening and reader stay untouched. */
+   Not loaded by reader.html; the manuscript opening (#landing) and the reader
+   are excluded everywhere below. Only transform and opacity move; colours and
+   shadows ease. Everything stops under prefers-reduced-motion. */
 :root {
-  --vm-ease: cubic-bezier(.22,.75,.22,1);
-  --vm-duration: 720ms;
+  --vm-ease: cubic-bezier(.22, .75, .22, 1);      /* settle: reveals, lifts */
+  --vm-ease-out: cubic-bezier(.16, 1, .3, 1);      /* quick start, soft finish */
+  --vm-micro: 160ms;                                /* presses, toggles */
+  --vm-hover: 260ms;                                /* hover */
+  --vm-component: 320ms;                            /* panels, dialogs */
+  --vm-duration: 520ms;                             /* section reveals */
+  --vm-rise: 14px;                                  /* reveal distance */
 }
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+
+  /* ------------------------------------------------ section reveals
+     Hidden only once the script is running (body.vm-motion-ready), so the
+     page is never left blank if it does not load. */
+  /* Hiding is instant (so nothing fades out first); only the reveal moves. */
   body.vm-motion-ready .vm-reveal {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
-    transition: opacity var(--vm-duration) var(--vm-ease),
-                transform var(--vm-duration) var(--vm-ease);
-    will-change: opacity, transform;
+    transform: translate3d(0, var(--vm-rise), 0);
   }
   body.vm-motion-ready .vm-reveal.vm-visible {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
+    opacity: 1; transform: none;
+    transition: opacity var(--vm-duration) var(--vm-ease), transform var(--vm-duration) var(--vm-ease);
+    transition-delay: var(--vm-delay, 0ms);
   }
-  .vm-reveal.vm-delay-1 { transition-delay: 70ms; }
-  .vm-reveal.vm-delay-2 { transition-delay: 140ms; }
-  .vm-reveal.vm-delay-3 { transition-delay: 210ms; }
+  @media (max-width: 640px) { :root { --vm-rise: 10px; --vm-duration: 440ms; } }
 
-  /* Restrained cinematic depth: no layout, sizing, or content changes. */
+  /* Featured book: artwork, then author, title, description and action. */
+  .featured.vm-visible > .cover,
+  .featured.vm-visible > div > * { animation: vm-rise var(--vm-duration) var(--vm-ease) backwards; } /* backwards: the hover lift still works afterwards */
+  .featured.vm-visible > div > :nth-child(1) { animation-delay: calc(var(--vm-delay, 0ms) + 120ms); }
+  .featured.vm-visible > div > :nth-child(2) { animation-delay: calc(var(--vm-delay, 0ms) + 190ms); }
+  .featured.vm-visible > div > :nth-child(3) { animation-delay: calc(var(--vm-delay, 0ms) + 260ms); }
+  .featured.vm-visible > div > :nth-child(n+4) { animation-delay: calc(var(--vm-delay, 0ms) + 330ms); }
+  @keyframes vm-rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+
+  /* ------------------------------------------------ book covers: a physical object
+     Desktop: lift, a touch of perspective, a natural deeper shadow and a
+     light that travels across the cover. */
+  body:not(.vm-reader) :is(.card, .featured) .cover:not(#landing *) {
+    transition: transform var(--vm-hover) var(--vm-ease), box-shadow var(--vm-hover) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.vm-reader) .card:not(.reader *):hover .cover,
+    body:not(.vm-reader) .featured:not(.reader *) .cover:hover {
+      transform: perspective(900px) translate3d(0, -4px, 0) rotateY(-4deg);
+      box-shadow: 0 26px 44px rgba(27, 18, 12, .28), 0 6px 14px rgba(27, 18, 12, .14);
+    }
+  }
+  .vm-sheen {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 246, 222, .34) 49%, rgba(255, 246, 222, .08) 55%, transparent 64%) 160% 0 / 260% 100% no-repeat;
+  }
+  :is(.card:hover, .featured .cover:hover) .vm-sheen {
+    background-position: -60% 0;
+    transition: background-position 950ms cubic-bezier(.25, .6, .25, 1);
+  }
+  /* Touch: a short, gentle press instead of hover effects. */
+  @media (hover: none) {
+    body:not(.vm-reader) .card:not(.reader *):hover .cover { transform: none; } /* no sticky tilt after a tap */
+    body:not(.vm-reader) .card:not(.reader *):active .cover { transform: scale(.975); transition-duration: var(--vm-micro); }
+  }
+
+  /* ------------------------------------------------ cards and panels */
   body:not(.vm-reader) :is(.card, .featured, .admin-card, .submission-management,
     .admin-overview, .book-studio, .part-card, .chapter-card, .index-preview,
     .upload-box, form, dialog, .empty-state):not(.reader *):not(#landing *) {
@@ -32,39 +76,66 @@
       border-color 320ms ease,
       background-color 320ms ease;
   }
+  body:not(.vm-reader) .part-card:not(.reader *):not(#landing *):hover,
+  body:not(.vm-reader) .chapter-card:not(.reader *):not(#landing *):hover {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .16);
+  }
+
+  /* ------------------------------------------------ buttons, chips and links */
   body:not(.vm-reader) :is(button, .btn, .submit, a.back, .mi, .chip, .th,
     .reader-back, .page-arrow):not(.reader *):not(#landing *) {
-    transition: transform 260ms var(--vm-ease), box-shadow 260ms ease,
-      filter 260ms ease, background-color 260ms ease, color 260ms ease;
+    transition: transform var(--vm-hover) var(--vm-ease), box-shadow var(--vm-hover) ease,
+      filter var(--vm-hover) ease, background-color var(--vm-hover) ease, color var(--vm-hover) ease, border-color var(--vm-hover) ease;
   }
-  body:not(.vm-reader) :is(button, .btn, .submit, .mi, .chip, .th):not(:disabled):not(.reader *):not(#landing *):hover {
-    transform: translateY(-2px);
-    filter: brightness(1.045);
+  @media (hover: hover) {
+    body:not(.vm-reader) :is(button, .btn, .submit, .mi, .chip, .th):not(:disabled):not(.reader *):not(#landing *):hover {
+      transform: translateY(-2px);
+      filter: brightness(1.045);
+    }
   }
   body:not(.vm-reader) :is(button, .btn, .submit, .mi, .chip, .th):not(:disabled):not(.reader *):not(#landing *):active {
     transform: translateY(0) scale(.985);
+    transition-duration: var(--vm-micro);
   }
-  body:not(.vm-reader) .card:not(.reader *):not(#landing *):hover,
-  body:not(.vm-reader) .part-card:not(.reader *):not(#landing *):hover,
-  body:not(.vm-reader) .chapter-card:not(.reader *):not(#landing *):hover {
-    box-shadow: 0 18px 42px rgba(0,0,0,.16);
-  }
+  @keyframes vm-pop { from { transform: scale(.94); } to { transform: none; } }
+
+  /* ------------------------------------------------ fields */
   body:not(.vm-reader) :is(input, select, textarea):not(.reader *):not(#landing *) {
     transition: border-color 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
   }
   body:not(.vm-reader) :is(input, select, textarea):not(.reader *):not(#landing *):focus {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #c5a16b) 18%, transparent);
   }
+
+  /* ------------------------------------------------ dialogs and panels */
   body:not(.vm-reader) dialog[open]:not(.reader *):not(#landing *) {
     animation: vm-dialog-in 360ms var(--vm-ease) both;
   }
+  body:not(.vm-reader) dialog[open]:not(.reader *)::backdrop { animation: vm-fade 300ms ease both; }
   @keyframes vm-dialog-in {
     from { opacity: 0; transform: translateY(12px) scale(.985); }
     to { opacity: 1; transform: none; }
   }
+  @keyframes vm-fade { from { opacity: 0; } }
+  /* The advanced search panel and other revealed panels ease in. */
+  body:not(.vm-reader) #advp:not([hidden]) { animation: vm-rise var(--vm-component) var(--vm-ease) both; }
+
+  /* ------------------------------------------------ submit page */
+  .method-card { transition: border-color var(--vm-hover) ease, background-color var(--vm-hover) ease, box-shadow var(--vm-hover) ease, transform var(--vm-hover) var(--vm-ease); }
+  @media (hover: hover) { .method-option:hover .method-card { transform: translateY(-2px); } }
+  .method-option input:checked + .method-card { animation: vm-pop var(--vm-component) var(--vm-ease-out); }
+  .method-panel:not([hidden]) { animation: vm-rise var(--vm-component) var(--vm-ease) both; }
+  .upload-box { transition: border-color var(--vm-hover) ease, background-color var(--vm-hover) ease, box-shadow var(--vm-hover) ease; }
+  .upload-box.vm-drag, .upload-box:focus-within {
+    border-color: var(--gold, #c5a16b);
+    background-color: rgba(197, 161, 107, .12);
+    box-shadow: 0 0 0 3px rgba(197, 161, 107, .16);
+  }
+  .upload-state:not(:empty) { animation: vm-fade 260ms ease both; }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  body:not(.vm-reader) :is(.card, .featured, .admin-card, .submission-management, .admin-overview, .book-studio, .part-card, .chapter-card, .index-preview, .upload-box, form, dialog, .empty-state, button, .btn, .submit, .mi, .chip, .th, input, select, textarea):not(.reader *):not(#landing *),
+  body:not(.vm-reader) :is(.card, .featured, .admin-card, .submission-management, .admin-overview, .book-studio, .part-card, .chapter-card, .index-preview, .upload-box, form, dialog, .empty-state, button, .btn, .submit, .mi, .chip, .th, input, select, textarea, .cover, .method-card, .method-panel):not(.reader *):not(#landing *),
   body:not(.vm-reader) :is(.card, .featured, .admin-card, .submission-management, .admin-overview, .book-studio, .part-card, .chapter-card, .index-preview, .upload-box, form, dialog, .empty-state, button, .btn, .submit, .mi, .chip, .th, input, select, textarea):not(.reader *)::before,
   body:not(.vm-reader) :is(.card, .featured, .admin-card, .submission-management, .admin-overview, .book-studio, .part-card, .chapter-card, .index-preview, .upload-box, form, dialog, .empty-state, button, .btn, .submit, .mi, .chip, .th, input, select, textarea):not(.reader *)::after {
     scroll-behavior: auto !important;
@@ -72,11 +143,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .vm-sheen { display: none; }
 }
 
-/* Page to page (library, submit, admin, reader): the old page fades and the new
-   one rises in softly, instead of a hard cut. Browsers without View Transitions
-   simply load the page as before. */
+/* ------------------------------------------------ page to page
+   Library, submit and admin: the old page fades and the new one rises in
+   softly. The reader declares its own plain cross-fade (reader.html), so its
+   page-turn and layout are never affected. Browsers without View
+   Transitions simply load the page as before. */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vm-page-out 180ms ease both; }
 ::view-transition-new(root) { animation: vm-page-in 380ms var(--vm-ease) both; }

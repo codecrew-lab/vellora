@@ -1,0 +1,123 @@
+/* VELLORA opening: cinematic layer.
+   Loaded only by index.html, after every other stylesheet, and scoped to the
+   manuscript opening (#landing). The look stays the same (dark manuscript,
+   gold VELLORA); app.js still runs the opening (button, timing, split).
+   This adds: an ink-written logo, the pen-written sentence, light, depth and
+   rising dust. Only opacity, transform and masks animate; no JavaScript loop.
+
+   Sequence: manuscript arrives (0-1.2s) · VELLORA inks in (0.35-2.2s) ·
+   gold rule grows (existing, 1.2s) · sentence is written (1.9-4.1s) ·
+   a warm light crosses the page (3.9s) · "Open the World" splits the
+   manuscript at the exact centre. */
+
+#landing { --vo-ease: cubic-bezier(.2, .7, .2, 1); --vo-ink: cubic-bezier(.45, .05, .25, 1); container-type: inline-size; }
+
+/* Perfect centre: each door carries the full-width page, and both copies must
+   line up to the pixel. They were sized to 100vw, which on desktop includes
+   the scrollbar while the doors do not, so the halves were ~15px apart at the
+   centre. Size them to the opening itself instead. */
+@supports (width: 100cqw) { #landing .door-in { width: 100cqw; } }
+
+/* The sentence on every screen size (it was shown on phones only), in spaced
+   capitals. The words themselves are unchanged in the page. */
+#landing .door-in p {
+  display: block !important;
+  max-width: min(40ch, 86vw);
+  margin: 0 auto;
+  font-style: normal;
+  font-size: clamp(.74rem, 1.25vw, .95rem);
+  letter-spacing: .26em;
+  text-indent: .26em;
+  line-height: 1.9;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #d4bf98;
+}
+
+/* Depth: a soft vignette and a fine embossed edge around the manuscript.
+   Each door shows the full-width page, so the centre has no edge and no line. */
+#landing .door-in {
+  box-shadow: inset 0 0 0 1px rgba(217, 182, 115, .08), inset 0 0 0 14px rgba(0, 0, 0, .10), inset 0 0 160px rgba(0, 0, 0, .45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Arrival */
+  #landing:not([hidden]) .door-in { animation: vo-arrive 1.2s var(--vo-ease) both; }
+  #landing:not([hidden]) .glow { animation: vo-glow 2.6s ease .15s both; }
+
+  /* 2. VELLORA, drawn in like ink (the gold shimmer stays). */
+  #landing .door-in h1 {
+    -webkit-mask-image: linear-gradient(90deg, #000 0 40%, transparent 58% 100%);
+            mask-image: linear-gradient(90deg, #000 0 40%, transparent 58% 100%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: vo-ink-logo 1.9s var(--vo-ink) .35s both, vellora-metal 8s linear 2s infinite;
+  }
+
+  /* 3. The sentence, written as if by an invisible pen. */
+  #landing .door-in p {
+    -webkit-mask-image: linear-gradient(90deg, #000 0 40%, transparent 46% 100%);
+            mask-image: linear-gradient(90deg, #000 0 40%, transparent 46% 100%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: vo-write 2.2s cubic-bezier(.35, .1, .35, 1) 1.9s both;
+  }
+
+  /* 4. A warm light crosses the manuscript once (above the doors, below the button). */
+  #landing::before {
+    content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; /* over the button too, so the light crosses it evenly */
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 233, 186, .085) 48%, rgba(255, 233, 186, .03) 54%, transparent 62%) 140% 0 / 260% 100% no-repeat;
+    opacity: 0;
+    animation: vo-sweep 2s cubic-bezier(.3, .1, .3, 1) 3.9s both;
+  }
+
+  /* 5. The split. Same doors, same movement (app.js + the existing 2.1s
+     transition). As they part: shadows on the opening edges, a warm light
+     through the gap, the dust rising, and the library settling as the
+     camera eases back. Nothing is added while the doors are closed, so the
+     halves meet perfectly with no line. */
+  #landing .door { transition-property: transform, box-shadow; }
+  #landing.opening .door.l { box-shadow: 34px 0 70px -18px rgba(0, 0, 0, .6); }
+  #landing.opening .door.r { box-shadow: -34px 0 70px -18px rgba(0, 0, 0, .6); }
+  #landing::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 44vw; margin-left: -22vw; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 40% 60% at 50% 46%, rgba(255, 228, 176, .5), rgba(255, 228, 176, .12) 45%, transparent 72%);
+    opacity: 0; transform: scaleX(.2);
+  }
+  #landing.opening::after { animation: vo-beam 2.1s var(--vo-ease) both; }
+  #landing.opening .dust { transform: translate3d(0, -70px, 0); transition: transform 2.2s cubic-bezier(.16, 1, .3, 1), opacity 1.4s ease; }
+  #landing.opening ~ main.wrap, #landing.opening ~ .top {
+    animation: vo-camera 2.3s cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  #landing.opening ~ main.wrap { transform-origin: 50% 0; }
+
+  @keyframes vo-arrive { from { opacity: 0; } }
+  @keyframes vo-glow { from { opacity: 0; transform: scale(.88); } }
+  @keyframes vo-ink-logo {
+    from { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; letter-spacing: .34em; transform: translateY(6px); }
+    12% { opacity: 1; }
+    to { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 1; letter-spacing: .24em; transform: none; }
+  }
+  @keyframes vo-write {
+    from { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: .9; }
+    to { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 1; }
+  }
+  @keyframes vo-sweep {
+    0% { opacity: 0; background-position: 140% 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; background-position: -40% 0; }
+  }
+  @keyframes vo-beam {
+    0% { opacity: 0; transform: scaleX(.2); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: scaleX(1.6); }
+  }
+  @keyframes vo-camera { from { transform: scale(1.035); } }
+}
+
+/* Reduced motion: the same manuscript, fully drawn and still. */
+@media (prefers-reduced-motion: reduce) {
+  #landing .door-in h1, #landing .door-in p { -webkit-mask-image: none; mask-image: none; }
+  #landing::before, #landing::after { display: none; }
+}
