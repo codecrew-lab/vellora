@@ -47,6 +47,62 @@
     });
   }
 
+  /* ---------------------------------------------------------- header
+     A soft shadow under the header once the page has scrolled (vellora-2.css). */
+  const top = document.querySelector('body > .top');
+  if (top) {
+    let queued = false;
+    const update = () => { queued = false; top.classList.toggle('v2-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
+  /* ---------------------------------------------------------- notifications
+     VelloraToast('Saved', { error }) shows a short message (vellora-2.css).
+     Only called after the real operation has happened. */
+  const toast = (text, { error = false } = {}) => {
+    let box = document.querySelector('.v2-toasts');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'v2-toasts';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      document.body.appendChild(box);
+    }
+    const item = document.createElement('div');
+    item.className = 'v2-toast' + (error ? ' error' : '');
+    item.textContent = text;
+    box.appendChild(item);
+    while (box.children.length > 3) box.firstElementChild.remove();
+    setTimeout(() => { item.classList.add('leaving'); setTimeout(() => item.remove(), reduceMotion ? 0 : 230); }, 2600);
+  };
+  window.VelloraToast = toast;
+
+  // Saving a book to the shelf happens on this device at once (app.js stores
+  // it during the click); confirm what actually happened afterwards.
+  document.addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('[data-fav-id]');
+    if (!button) return;
+    const id = String(button.dataset.favId);
+    setTimeout(() => {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('vellora.favorites') || '[]').map(String).includes(id); } catch (_) {}
+      if (saved !== null) toast(saved ? 'Saved to your shelf' : 'Removed from your saved books');
+    }, 0);
+  });
+
+  /* ---------------------------------------------------------- app updates and connection
+     Real browser events only: a new version of VELLORA taking over (the
+     service worker activates it), and the connection dropping or returning. */
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    let told = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!told) { told = true; toast('VELLORA has been updated to the latest version.'); }
+    });
+  }
+  window.addEventListener('offline', () => toast('You are offline. Books saved for offline reading still open.', { error: true }));
+  window.addEventListener('online', () => toast('Back online.'));
+
   if (reduceMotion || !('IntersectionObserver' in window)) return;
 
   /* ---------------------------------------------------------- scroll reveals */
