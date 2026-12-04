@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="vellora-app-shell-v43",BASE="/vellora/";
-const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"1795184280354.png"];
+const CACHE="vellora-app-shell-v44",BASE="/vellora/";
+const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith("vellora-app-shell-")&&x!==CACHE).map(x=>caches.delete(x)));await self.clients.claim()})()));
@@ -11,7 +11,7 @@ self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;c
 self.addEventListener("push",event=>{
  let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
  const title=String(payload.title||"Your new book is ready! 📚");
- const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.svg",badge:"/vellora/icons/vellora-192.svg",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,data:{url:String(payload.url||"/vellora/")}};
+ const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,data:{url:String(payload.url||"/vellora/")}};
  event.waitUntil(self.registration.showNotification(title,options));
 });
 
