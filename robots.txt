@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 
-# Keep internal source and database implementation files out of search.
-Disallow: /supabase/
+# VELLORA is hosted as a GitHub Pages project site under /vellora/.
+# Keep database implementation files out of search crawls.
+Disallow: /vellora/supabase/
 
 Sitemap: https://codecrew-lab.github.io/vellora/sitemap.xml
