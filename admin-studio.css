@@ -242,3 +242,4 @@ body.av #bookForm > label:nth-child(-n+4) { grid-column: auto; }
   body.av-nav-open .av-side { box-shadow: 30px 0 80px rgba(0, 0, 0, .35); }
   body.av #bookForm { grid-template-columns: 1fr; }
 }
+.av-foot-link[hidden] { display: none !important; }
