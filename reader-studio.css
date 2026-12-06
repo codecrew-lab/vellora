@@ -1,0 +1,18 @@
+/* VELLORA 2.0 — Reader chrome polish.
+   Presentation only: toolbar, bottom controls, settings and contents panels.
+   Never touches .book, .pg, the page engine, sizes or display states. */
+#top{background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 0%,transparent));border-bottom:0}
+#top a,#top button,#top select{border-radius:999px;border-color:color-mix(in srgb,var(--border) 70%,transparent);background:color-mix(in srgb,var(--surface) 78%,transparent);font-family:var(--ui);font-size:.8rem;letter-spacing:.02em;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -10px rgba(0,0,0,.35)}
+#top a:hover,#top button:hover{border-color:var(--accent)}
+#top .back{font-weight:500}
+#top .sp{font-family:var(--display);font-weight:600;letter-spacing:.01em}
+#prog{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,transparent),var(--accent));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+#nav button{border-radius:999px;border-color:color-mix(in srgb,var(--border) 70%,transparent);background:color-mix(in srgb,var(--surface) 82%,transparent);font-family:var(--ui);font-size:.8rem;box-shadow:0 6px 14px -10px rgba(0,0,0,.35)}
+#nav #pl{font-family:var(--ui);font-size:.78rem;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--text2)}
+.quick-page-search input,.quick-page-search button{border-radius:999px!important;font-family:var(--ui)}
+#panel{border-radius:18px!important;border:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)!important}
+#contentsPanel .contents-card{border-radius:20px 0 0 20px}
+#top :focus-visible,#nav :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#top a,#top button,#nav button{transition:none!important}}
+/* keep the music button from covering the page controls on phones */
+@media (max-width:640px){#nav{padding-right:64px;padding-left:8px}}
