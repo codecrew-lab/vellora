@@ -201,7 +201,7 @@
 
   // Cover picker: new design names, and each option previews the real title,
   // author and genre being edited. The saved cover key is unchanged.
-  const coverNames = { nocturne: 'Leather & Gold', botanical: 'Emerald Arch', gilded: 'Art Deco', midnight: 'Midnight Moon', terracotta: 'Desert Sun' };
+  const coverNames = { nocturne: 'Leather & Gold', botanical: 'Emerald Arch', gilded: 'Royal Medallion', midnight: 'Midnight Moon', terracotta: 'Desert Sun' };
   const bookForm = document.getElementById('bookForm');
   const coverLabels = bookForm ? [...bookForm.querySelectorAll('.cover-options label')] : [];
   const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

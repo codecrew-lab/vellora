@@ -1,6 +1,6 @@
 /* VELLORA signature covers — six illustrated designs on the same stored keys.
    nocturne   → Leather & Gold     botanical → Emerald Arch
-   gilded     → Art Deco           midnight  → Midnight Moon
+   gilded     → Royal Medallion         midnight  → Midnight Moon
    terracotta → Desert Sun         manuscript→ Ivory Edition (older books)
    Presentation only: the cover key saved with each book never changes.
    Loaded last on every page that shows covers. The :not(#_) raises priority
@@ -192,53 +192,57 @@ html body :is(.cover, .cover-art).cover-botanical:not(#_) em { grid-row: 2; alig
 html body :is(.cover, .cover-art).cover-botanical:not(#_) b { grid-row: 3; -webkit-line-clamp: 3; font-style: italic !important; font-size: clamp(.68rem, calc(14cqi * var(--title-scale, 1)), 2.4rem) !important; }
 html body :is(.cover, .cover-art).cover-botanical:not(#_) small { grid-row: 4; margin-top: 7% !important; }
 
-/* ───────── Art Deco (gilded) — a fine gold fan over deep emerald-black ───────── */
+/* ───────── Royal Medallion (gilded) — gold lattice binding, oval medallion ───────── */
 html body :is(.cover, .cover-art).cover-gilded:not(#_) {
   --cv-title: #f3dfab;
-  --cv-acc: #cfae6a;
-  --cv-sub: #cfae6a;
-  grid-template-rows: auto minmax(0, 1fr) auto !important;
-  outline: 1px solid rgba(207, 174, 106, .7);
-  outline-offset: -7px;
+  --cv-acc: #e2c47f;
+  --cv-sub: #e2c47f;
+  --cv-gold: rgba(214, 178, 104, .9);
+  padding-top: 6.5% !important;
+  padding-bottom: 6% !important;
   background:
-    linear-gradient(rgba(207, 174, 106, .7), rgba(207, 174, 106, .7)) 56.5% 86% / 16% 1px no-repeat,
+    /* solid head and foot bands with a gold rule */
+    linear-gradient(var(--cv-gold), var(--cv-gold)) 0 11.6% / 100% 1px no-repeat,
+    linear-gradient(var(--cv-gold), var(--cv-gold)) 0 88.4% / 100% 1px no-repeat,
+    linear-gradient(#4b1822, #4b1822) 0 0 / 100% 11% no-repeat,
+    linear-gradient(#3d131c, #3d131c) 0 100% / 100% 11% no-repeat,
     var(--cv-grain) 0 0 / 180px 180px,
-    radial-gradient(80% 50% at 56% 30%, rgba(207, 174, 106, .1), rgba(0, 0, 0, 0) 70%),
-    linear-gradient(175deg, #1c1a17 0%, #121110 60%, #0b0a09 100%) !important;
+    /* diamond lattice with jewelled crossings */
+    radial-gradient(circle, rgba(226, 196, 127, .75) 0 1.3px, rgba(0, 0, 0, 0) 1.8px) 0 0 / 16px 16px,
+    repeating-linear-gradient(45deg, rgba(214, 178, 104, .32) 0 1px, rgba(0, 0, 0, 0) 1px 11.31px),
+    repeating-linear-gradient(-45deg, rgba(214, 178, 104, .32) 0 1px, rgba(0, 0, 0, 0) 1px 11.31px),
+    radial-gradient(90% 60% at 55% 45%, #6a2431, #4b1822 60%, #34101a) !important;
 }
-/* the fan: fine rays inside a half circle, with a small rising sun at its heart */
+/* the medallion */
 html body :is(.cover, .cover-art).cover-gilded:not(#_)::after {
   content: "" !important;
-  top: 17% !important;
-  left: 34.5% !important;
-  width: 44% !important;
-  height: auto !important;
-  aspect-ratio: 2 / 1;
-  border: 0 !important;
-  border-radius: 999px 999px 0 0 !important;
-  border-bottom: 1px solid rgba(207, 174, 106, .85) !important;
+  inset: 21% 12% 21% 17% !important;
+  border: 1px solid rgba(226, 196, 127, .95) !important;
+  border-radius: 50% !important;
   background:
-    radial-gradient(24% 48% at 50% 100%, #f1d695 0 92%, rgba(0, 0, 0, 0) 96%),
-    radial-gradient(34% 68% at 50% 100%, rgba(0, 0, 0, 0) 0 93%, rgba(207, 174, 106, .9) 94% 97%, rgba(0, 0, 0, 0) 98%),
-    radial-gradient(50% 100% at 50% 100%, rgba(0, 0, 0, 0) 0 96%, rgba(207, 174, 106, .9) 97% 100%),
-    repeating-conic-gradient(from -90deg at 50% 100%, rgba(207, 174, 106, .75) 0deg .5deg, rgba(0, 0, 0, 0) .5deg 7.5deg) !important;
+    radial-gradient(circle, #e2c47f 0 2px, rgba(0, 0, 0, 0) 2.6px) 50% 7% / 8px 8px no-repeat,
+    radial-gradient(circle, #e2c47f 0 2px, rgba(0, 0, 0, 0) 2.6px) 50% 93% / 8px 8px no-repeat,
+    radial-gradient(70% 60% at 50% 40%, #5e1f2b, #3f141d 75%, #33101a) !important;
+  box-shadow:
+    inset 0 0 0 4px #3f141d, inset 0 0 0 5px rgba(226, 196, 127, .7),
+    0 0 0 5px #4b1822, 0 0 0 6px rgba(226, 196, 127, .55),
+    0 10px 30px rgba(0, 0, 0, .45) !important;
 }
-html body :is(.cover, .cover-art).cover-gilded:not(#_) em { margin-top: -2% !important; }
+html body :is(.cover, .cover-art).cover-gilded:not(#_) em { color: #e2c47f !important; }
 html body :is(.cover, .cover-art).cover-gilded:not(#_) b {
-  align-self: center !important;
-  margin-top: 26% !important;
-  text-transform: uppercase;
-  letter-spacing: .09em !important;
+  padding: 0 15% !important;
+  -webkit-line-clamp: 4;
   font-weight: 600 !important;
-  font-size: clamp(.56rem, calc(11cqi * var(--title-scale, 1)), 1.9rem) !important;
-  line-height: 1.12 !important;
-  background: linear-gradient(180deg, #fbecc4 0%, #e0c07c 45%, #b68c47 65%, #efd597 100%) !important;
+  font-size: clamp(.6rem, calc(12.5cqi * var(--title-scale, 1)), 2.1rem) !important;
+  line-height: 1.08 !important;
+  background: linear-gradient(180deg, #fff0c8 0%, #e6c785 42%, #b88d46 64%, #f1d899 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)) !important;
 }
-html body :is(.cover, .cover-art).cover-gilded:not(#_) small { letter-spacing: .26em !important; margin-bottom: 2% !important; }
+html body :is(.cover, .cover-art).cover-gilded:not(#_) small { color: #e2c47f !important; }
 
 /* ───────── Midnight Moon (midnight) — full moon over dark hills ───────── */
 html body :is(.cover, .cover-art).cover-midnight:not(#_) {
