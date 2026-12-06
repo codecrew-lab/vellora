@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Keep internal source and database implementation files out of search.
+Disallow: /supabase/
+
+Sitemap: https://codecrew-lab.github.io/vellora/sitemap.xml
