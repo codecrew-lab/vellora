@@ -8,12 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cover-themes.css?v=20261202-original-manuscript">
-<link rel="stylesheet" href="author-studio.css?v=20261206-studio1">
+<link rel="stylesheet" href="author-studio.css?v=20261206-studio4">
+<link rel="stylesheet" href="vellora-covers.css?v=20261206-covers3">
 </head>
 <body>
 <a class="skip-link" href="#studio">Skip to the studio</a>
 <header class="as-top">
-  <a class="as-brand" href="index.html" aria-label="VELLORA library"><img src="icons/vellora-v.svg" alt="" width="30" height="30"><span>VELLORA</span></a>
+  <a class="as-brand" href="index.html" aria-label="VELLORA library"><img src="icons/vellora-mark.png" alt="" width="30" height="30"><span>VELLORA</span></a>
   <span class="as-top-label">Author Studio</span>
   <a class="as-back" href="index.html">Return to the Library</a>
 </header>
@@ -98,11 +99,11 @@
       <label>Language<input name="language" value="English" required maxlength="80"></label></div>
       <label>Short description<textarea name="description" maxlength="3000" rows="4" placeholder="What is your book about?"></textarea></label>
       <fieldset class="as-covers"><legend>Preferred cover</legend><div class="covers">
-        <label><input type="radio" name="cover_style" value="nocturne" checked><span class="art cover-art cover-nocturne"><b>Nocturne</b></span></label>
-        <label><input type="radio" name="cover_style" value="botanical"><span class="art cover-art cover-botanical"><b>Botanical</b></span></label>
-        <label><input type="radio" name="cover_style" value="gilded"><span class="art cover-art cover-gilded"><b>Gilded Age</b></span></label>
-        <label><input type="radio" name="cover_style" value="midnight"><span class="art cover-art cover-midnight"><b>Midnight</b></span></label>
-        <label><input type="radio" name="cover_style" value="terracotta"><span class="art cover-art cover-terracotta"><b>Terracotta</b></span></label>
+        <label><input type="radio" name="cover_style" value="nocturne" checked><span class="art cover-art cover-nocturne"><b>Leather &amp; Gold</b></span></label>
+        <label><input type="radio" name="cover_style" value="botanical"><span class="art cover-art cover-botanical"><b>Emerald Arch</b></span></label>
+        <label><input type="radio" name="cover_style" value="gilded"><span class="art cover-art cover-gilded"><b>Art Deco</b></span></label>
+        <label><input type="radio" name="cover_style" value="midnight"><span class="art cover-art cover-midnight"><b>Midnight Moon</b></span></label>
+        <label><input type="radio" name="cover_style" value="terracotta"><span class="art cover-art cover-terracotta"><b>Desert Sun</b></span></label>
       </div></fieldset>
       <label class="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
       <div class="as-actions">
@@ -145,6 +146,6 @@ pages.forEach((s,i)=>{let p=6+i*2,q=p+1;kids.push(p+" 0 R");o[p]="<< /Type /Page
 o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let out="%PDF-1.4\n",off=[0];for(let i=1;i<o.length;i++){off[i]=out.length;out+=i+" 0 obj\n"+o[i]+"\nendobj\n"}let x=out.length;out+="xref\n0 "+o.length+"\n0000000000 65535 f \n";for(let i=1;i<o.length;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";out+="trailer\n<< /Size "+o.length+" /Root 1 0 R /Info << /Title ("+esc(title)+") /Author ("+esc(author)+") /Creator (VELLORA Editions) >> >>\nstartxref\n"+x+"\n%%EOF";return new Blob([out],{type:"application/pdf"});
 }
 </script>
-<script src="author-studio.js?v=20261206-studio1"></script>
+<script src="author-studio.js?v=20261206-studio3"></script>
 </body>
 </html>

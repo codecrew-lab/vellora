@@ -28,7 +28,7 @@
   side.className = 'av-side';
   side.setAttribute('aria-label', 'Admin Hub');
   side.innerHTML =
-    '<div class="av-brand"><img src="icons/vellora-v.svg" alt="" width="36" height="36"><span><b>VELLORA</b><small>Publishing House</small></span></div>' +
+    '<div class="av-brand"><img src="icons/vellora-mark.png" alt="" width="36" height="36"><span><b>VELLORA</b><small>Publishing House</small></span></div>' +
     '<nav class="av-nav" aria-label="Admin sections">' + VIEWS.map(v => '<a href="#' + v.id + '" data-av-view="' + v.id + '">' + svg(v.icon) + '<span>' + v.label + '</span>' + (v.count ? '<em class="av-badge" data-av-badge="' + v.id + '" hidden></em>' : '') + '</a>').join('') + '</nav>' +
     '<div class="av-side-foot"><a href="index.html" class="av-foot-link">' + svg('M15 18l-6-6 6-6') + '<span>View the Library</span></a><button type="button" class="av-foot-link" data-av-lock>' + svg('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3') + '<span>Lock Admin Hub</span></button></div>';
   document.body.insertBefore(side, document.body.firstChild);
@@ -198,4 +198,40 @@
   menu.addEventListener('click', () => document.body.classList.toggle('av-nav-open'));
   head.insertBefore(menu, head.firstChild);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('av-nav-open'); });
+
+  // Cover picker: new design names, and each option previews the real title,
+  // author and genre being edited. The saved cover key is unchanged.
+  const coverNames = { nocturne: 'Leather & Gold', botanical: 'Emerald Arch', gilded: 'Art Deco', midnight: 'Midnight Moon', terracotta: 'Desert Sun' };
+  const bookForm = document.getElementById('bookForm');
+  const coverLabels = bookForm ? [...bookForm.querySelectorAll('.cover-options label')] : [];
+  const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const legendNote = bookForm && bookForm.querySelector('.cover-picker legend small');
+  if (legendNote) legendNote.textContent = 'Required · Five signature designs · Previews your book';
+  coverLabels.forEach(l => {
+    const r = l.querySelector('input'); const s = l.querySelector('strong');
+    if (r && s && coverNames[r.value]) s.textContent = coverNames[r.value];
+    const art = l.querySelector('.cover-art'); if (art) art.classList.add('cover-preview');
+  });
+  const drawCoverPreviews = () => {
+    if (!bookForm) return;
+    const val = n => { const el = bookForm.elements.namedItem(n); return el && el.value ? el.value.trim() : ''; };
+    const title = val('title') || 'Your book title';
+    const author = val('author') || 'Author name';
+    const genre = val('genre') || 'VELLORA Editions';
+    const n = title.length;
+    const scale = n > 42 ? .66 : n > 30 ? .76 : n > 22 ? .86 : n > 14 ? .94 : 1;
+    coverLabels.forEach(l => {
+      const art = l.querySelector('.cover-art'); if (!art) return;
+      art.style.setProperty('--title-scale', scale);
+      art.innerHTML = '<em>' + escHtml(genre) + '</em><b>' + escHtml(title) + '</b><small>' + escHtml(author) + '</small>';
+    });
+  };
+  if (bookForm) {
+    bookForm.addEventListener('input', drawCoverPreviews);
+    bookForm.addEventListener('change', drawCoverPreviews);
+    bookForm.addEventListener('reset', () => setTimeout(drawCoverPreviews, 0));
+    new MutationObserver(drawCoverPreviews).observe(bookForm, { attributes: true, attributeFilter: ['hidden'] });
+    document.addEventListener('click', e => { if (e.target.closest('[data-edit], [data-review-submission], #newBook, #resetBook')) setTimeout(drawCoverPreviews, 60); });
+    drawCoverPreviews();
+  }
 })();

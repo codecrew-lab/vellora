@@ -257,3 +257,42 @@
   if (hash === 'write' || hash === 'upload') openStudio(hash === 'write' ? 'chapters' : 'pdf', { focus: false });
   else if (hadDraft) $('.as-way[data-way="chapters"] em').textContent = 'Continue your draft →';
 })();
+
+/* Cover chooser: a large live preview of the author's own book, and each
+   design's name as a caption under its tile. The chosen value is unchanged. */
+(() => {
+  const form = document.getElementById('submissionForm');
+  const set = form && form.querySelector('.as-covers');
+  if (!set) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  set.querySelectorAll('label').forEach(label => {
+    const art = label.querySelector('.art');
+    const name = art && art.querySelector('b');
+    if (!art || !name) return;
+    const cap = document.createElement('span');
+    cap.className = 'as-cover-name';
+    cap.textContent = name.textContent;
+    art.textContent = '';
+    art.setAttribute('aria-hidden', 'true');
+    label.setAttribute('title', cap.textContent);
+    label.appendChild(cap);
+  });
+  const stage = document.createElement('div');
+  stage.className = 'as-cover-stage';
+  stage.innerHTML = '<div class="as-cover-live"></div><p><b>Live cover preview</b><span>Your title, name and genre on the design you choose. The editors make the final edition.</span></p>';
+  set.querySelector('legend').insertAdjacentElement('afterend', stage);
+  const live = stage.querySelector('.as-cover-live');
+  const draw = () => {
+    const v = n => { const el = form.elements.namedItem(n); return el && el.value ? el.value.trim() : ''; };
+    const picked = form.querySelector('input[name="cover_style"]:checked');
+    const key = picked ? picked.value : 'nocturne';
+    const title = v('title') || 'Your book title';
+    const n = title.length;
+    const scale = n > 42 ? .66 : n > 30 ? .76 : n > 22 ? .86 : n > 14 ? .94 : 1;
+    live.innerHTML = '<div class="cover cover-' + esc(key) + '" style="--title-scale:' + scale + '"><em>' + esc(v('genre') || 'Your genre') + '</em><b>' + esc(title) + '</b><small>' + esc(v('author') || 'Author name') + '</small></div>';
+  };
+  form.addEventListener('input', draw);
+  form.addEventListener('change', draw);
+  form.addEventListener('reset', () => setTimeout(draw, 0));
+  draw();
+})();

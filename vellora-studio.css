@@ -178,7 +178,7 @@ html[data-theme=heritage] .vh-v { opacity: .06; }
 body .vh-utility #installApp[hidden] { display: none !important; }
 
 .vh-stage { --tx: 0; --ty: 0; position: relative; height: min(600px, 62vh); min-height: 380px; perspective: 1600px; display: grid; place-items: center; }
-.vh-plinth { position: absolute; left: 10%; right: 10%; bottom: 4%; height: 18%; background: radial-gradient(closest-side, rgba(20, 12, 4, .32), transparent); filter: blur(10px); }
+.vh-plinth { position: absolute; left: 10%; right: 10%; bottom: 4%; height: 18%; background: radial-gradient(closest-side, rgba(20, 12, 4, .32), transparent); }
 html[data-theme=heritage] .vh-plinth { background: radial-gradient(closest-side, rgba(0, 0, 0, .8), transparent); }
 .vh-book { position: absolute; width: min(300px, 48%); padding: 0; border: 0; background: none; transform-style: preserve-3d; transition: transform .9s var(--vs-ease-cine); }
 .vh-book .cover { width: 100%; box-shadow: var(--vs-shadow-book) !important; }
@@ -346,7 +346,7 @@ main.wrap .card h3::after { display: none; }
 main.wrap .card .meta { font: .76rem/1.4 var(--ui) !important; color: var(--text2) !important; }
 main.wrap .card-rating { margin-top: 6px; }
 main.wrap .card-rating-stars { color: var(--vs-metal); }
-main.wrap .fav-toggle { border-radius: 50%; background: color-mix(in srgb, var(--surface) 90%, transparent) !important; border: 1px solid var(--vs-line) !important; color: var(--text) !important; backdrop-filter: blur(6px); box-shadow: var(--vs-shadow-1); }
+main.wrap .fav-toggle { border-radius: 50%; background: var(--surface) !important; border: 1px solid var(--vs-line) !important; color: var(--text) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--vs-shadow-1); }
 main.wrap .fav-toggle[aria-pressed=true] { color: #a2463a !important; }
 main.wrap .card-progress > i > span { background: var(--vs-olive) !important; }
 #library .library-pagination { display: flex; justify-content: center; gap: 10px; margin-top: clamp(30px, 5vw, 56px); }
@@ -487,8 +487,8 @@ body .vellora-music-play { background: var(--vs-on-ink); border-color: var(--vs-
   /* Scene 6 · the covers swing outward on their hinges while they slide,
      the pages fan open and the light pours through. */
   #landing.opening .door { transition: transform 2.1s cubic-bezier(.76, 0, .2, 1), rotate 2.1s cubic-bezier(.6, 0, .2, 1), box-shadow 2.1s, filter 2.1s; }
-  #landing.opening .door.l { rotate: y 32deg; filter: brightness(.7); }
-  #landing.opening .door.r { rotate: y -32deg; filter: brightness(.7); }
+  #landing.opening .door.l { rotate: y 32deg; }
+  #landing.opening .door.r { rotate: y -32deg; }
   #landing.opening .op-depth { animation: op-depth 2.25s var(--vs-ease-cine) both; }
   #landing.opening .op-leaf.l1 { animation: op-leaf-l 2.1s cubic-bezier(.6, 0, .2, 1) .05s both; --a: 62deg; }
   #landing.opening .op-leaf.l2 { animation: op-leaf-l 2.1s cubic-bezier(.6, 0, .2, 1) .15s both; --a: 40deg; }
@@ -499,11 +499,11 @@ body .vellora-music-play { background: var(--vs-on-ink); border-color: var(--vs-
   #landing.opening .op-light { animation: op-light 2.2s ease both; }
 
   @keyframes op-emerge {
-    0% { scale: .86; rotate: x 9deg; filter: brightness(.35); }
-    60% { filter: brightness(.95); }
-    100% { scale: 1; rotate: x 0deg; filter: none; }
+    0% { scale: .86; rotate: x 9deg; opacity: .35; }
+    60% { opacity: .95; }
+    100% { scale: 1; rotate: x 0deg; opacity: 1; }
   }
-  @keyframes op-seal { from { opacity: 0; transform: translateY(10px) scale(.86); filter: blur(4px); } }
+  @keyframes op-seal { from { opacity: 0; transform: translateY(10px) scale(.86); } }
   @keyframes op-breathe { 0%, 100% { box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9), 0 0 0 0 rgba(217, 182, 115, 0); } 50% { box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9), 0 0 0 6px rgba(217, 182, 115, .08); } }
   @keyframes op-depth { 0% { opacity: 0; transform: translateZ(-200px) scale(.9); } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateZ(420px) scale(1.25); } }
   @keyframes op-leaf-l { from { transform: rotateY(0deg); } to { transform: rotateY(var(--a)); } }
@@ -513,8 +513,8 @@ body .vellora-music-play { background: var(--vs-on-ink); border-color: var(--vs-
 @media (prefers-reduced-motion: reduce) { #landing .op-depth { display: none; } }
 /* The library enters as the camera moves through the opening. */
 @media (prefers-reduced-motion: no-preference) {
-  #landing.opening ~ main.wrap { animation: op-camera 2.4s var(--vs-ease-cine) .35s backwards !important; }
-  @keyframes op-camera { from { opacity: 0; transform: scale(1.06) translateY(16px); filter: blur(6px); } }
+  #landing.opening ~ main.wrap > #discover { animation: op-camera 1.5s var(--vs-ease-cine) .45s backwards; }
+  @keyframes op-camera { from { opacity: 0; transform: translateY(18px); } }
 }
 
 /* ------------------------------------------------------------ 22. responsive */
@@ -595,3 +595,13 @@ body > footer.vf.rv, .vrv-card footer.rv { opacity: 1 !important; transform: non
   :is(.vr-cover, .ve-cover) .cover em, :is(.vr-cover, .ve-cover) .cover small { font-size: .42rem !important; letter-spacing: .1em !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   :is(.vr-cover, .ve-cover) .cover b { font-size: .78rem !important; line-height: 1.15 !important; }
 }
+
+/* notices: solid, readable on both themes */
+.v2-toast { background: #1b1612 !important; color: #f4ead6 !important; border: 1px solid rgba(214, 180, 111, .35) !important; border-left: 3px solid #c9a45e !important; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6) !important; padding: 12px 16px !important; font: 500 .84rem/1.4 var(--ui, 'DM Sans', sans-serif) !important; backdrop-filter: none !important; }
+.v2-toast.error { border-left-color: #c0604f !important; }
+
+/* library rows always fill: 8 per page, "More books" adds 8 */
+@media (min-width: 760px) { #library .grid, .vl-skeleton { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+
+/* performance: sections below the first screen are painted only when near */
+main.wrap > :is(#editorsSelection, #recentlyPublished, #discoverStories, #recommendedShelf, #library, #myShelf, #activityMount, #readerReviews, #submitInvite), body > footer.vf { content-visibility: auto; contain-intrinsic-size: auto 900px; }

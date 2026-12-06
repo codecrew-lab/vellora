@@ -161,7 +161,7 @@ button { cursor: pointer; }
 /* ------------------------------------------------------------ confirmation */
 .as-done { max-width: 720px; margin: clamp(40px, 8vw, 100px) auto; padding: clamp(30px, 5vw, 56px); border-radius: 24px; background: var(--ink); color: var(--on-ink); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .7); outline: none; }
 .as-done .as-kicker { color: #c9b27f; }
-.as-done-seal { display: block; width: 64px; height: 64px; margin-bottom: 26px; border-radius: 22%; background: url("icons/vellora-v.svg") center / cover; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .8); }
+.as-done-seal { display: block; width: 64px; height: 64px; margin-bottom: 26px; border-radius: 22%; background: url("icons/vellora-mark.png") center / cover; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .8); }
 .as-done h2 { margin: 14px 0 12px; font: 500 clamp(2.2rem, 5vw, 3.4rem)/1 var(--display); }
 .as-done p { margin: 0; font: 1.02rem/1.7 var(--body); color: rgba(243, 236, 223, .75); }
 .as-done-meta { display: grid; gap: 8px; margin: 26px 0; padding: 18px 0; border-top: 1px solid rgba(243, 236, 223, .12); border-bottom: 1px solid rgba(243, 236, 223, .12); }
@@ -215,3 +215,13 @@ button { cursor: pointer; }
 .as-covers .art { overflow: hidden; }
 .as-covers .art b { font-size: .44rem; letter-spacing: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { #chapterKicker { letter-spacing: .14em; white-space: nowrap; } }
+
+/* live cover preview + captions */
+.as-cover-stage { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; margin: 2px 0 14px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink, #1b1612) 5%, transparent); }
+.as-cover-live .cover { width: 100%; border-radius: 2px 6px 6px 2px; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .6); }
+.as-cover-stage p { margin: 0; display: grid; gap: 4px; font: .78rem/1.45 var(--ui); color: var(--text2); }
+.as-cover-stage p b { font: 600 1rem var(--display); color: var(--ink); }
+.as-covers label { display: grid !important; gap: 6px; justify-items: center; }
+.as-cover-name { font: 500 .6rem/1.2 var(--ui); letter-spacing: .02em; text-align: center; color: var(--text2); }
+.as-covers input:checked ~ .as-cover-name { color: var(--ink); font-weight: 600; }
+.as-covers .art { width: 100% !important; }

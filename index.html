@@ -353,21 +353,22 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 @media (max-width:560px){header.hero > .btn, header.hero > #installApp:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;width:min(100%,290px);margin:12px auto 0}}
 </style>
 <link rel="stylesheet" href="book-quality.css?v=20261129-quality-v1">
-<link rel="stylesheet" href="vellora-studio.css?v=20261206-studio1">
+<link rel="stylesheet" href="vellora-studio.css?v=20261206-studio4">
+<link rel="stylesheet" href="vellora-covers.css?v=20261206-covers3">
 </head>
 <body>
 <div id="landing" hidden>
   <div class="glow"></div>
   <div class="dust" id="dust" aria-hidden="true"></div>
   <div class="op-depth" aria-hidden="true"><div class="op-leaf l1"></div><div class="op-leaf l2"></div><div class="op-leaf l3"></div><div class="op-leaf r1"></div><div class="op-leaf r2"></div><div class="op-leaf r3"></div><div class="op-light"></div></div>
-  <div class="door l"><div class="door-in"><img class="op-seal" src="icons/vellora-v.svg" alt="" width="64" height="64"><h1>VELLORA</h1><div class="rule"></div><p>A beautiful world where stories come to life.</p></div></div>
-  <div class="door r"><div class="door-in" aria-hidden="true"><img class="op-seal" src="icons/vellora-v.svg" alt="" width="64" height="64"><h1>VELLORA</h1><div class="rule"></div><p>A beautiful world where stories come to life.</p></div></div>
+  <div class="door l"><div class="door-in"><img class="op-seal" src="icons/vellora-mark.png" alt="" width="64" height="64"><h1>VELLORA</h1><div class="rule"></div><p>A beautiful world where stories come to life.</p></div></div>
+  <div class="door r"><div class="door-in" aria-hidden="true"><img class="op-seal" src="icons/vellora-mark.png" alt="" width="64" height="64"><h1>VELLORA</h1><div class="rule"></div><p>A beautiful world where stories come to life.</p></div></div>
   <button id="open"><span>Open the World</span></button>
 </div>
 
 <a class="skip-link" href="#main">Skip to the library</a>
 <div class="top" role="banner">
-  <a class="tlogo" href="#discover" aria-label="VELLORA home"><img src="icons/vellora-v.svg" alt="" width="30" height="30"><span>VELLORA</span></a>
+  <a class="tlogo" href="#discover" aria-label="VELLORA home"><img src="icons/vellora-mark.png" alt="" width="30" height="30"><span>VELLORA</span></a>
   <nav class="vn-links" aria-label="Main">
     <a class="tl" href="#discover" data-nav="discover">Discover</a>
     <a class="tl" href="#library" data-nav="library">Library</a>
@@ -386,7 +387,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <div id="vnDrawer" class="vn-drawer" hidden>
   <div class="vn-drawer-scrim" data-close-drawer></div>
   <div class="vn-drawer-sheet" role="dialog" aria-modal="true" aria-label="VELLORA menu">
-    <div class="vn-drawer-head"><span class="vn-drawer-brand"><img src="icons/vellora-v.svg" alt="" width="34" height="34">VELLORA</span><button type="button" class="vn-drawer-close" data-close-drawer aria-label="Close menu">×</button></div>
+    <div class="vn-drawer-head"><span class="vn-drawer-brand"><img src="icons/vellora-mark.png" alt="" width="34" height="34">VELLORA</span><button type="button" class="vn-drawer-close" data-close-drawer aria-label="Close menu">×</button></div>
     <a href="#discover" data-close-drawer><small>01</small>Discover</a>
     <a href="#library" data-close-drawer><small>02</small>Library</a>
     <a href="#myShelf" data-close-drawer><small>03</small>My Shelf</a>
@@ -479,7 +480,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 
 <footer class="vf">
   <div class="vf-inner">
-    <div class="vf-brand"><img src="icons/vellora-v.svg" alt="" width="44" height="44"><span class="logo">VELLORA</span><p>A beautiful world where stories come to life.</p></div>
+    <div class="vf-brand"><img src="icons/vellora-mark.png" alt="" width="44" height="44"><span class="logo">VELLORA</span><p>A beautiful world where stories come to life.</p></div>
     <nav class="vf-col" aria-label="Explore"><h3>Explore</h3><a href="#discover">Discover</a><a href="#library">Library</a><a href="#myShelf">My Shelf</a><a href="#readingActivity">Reading Activity</a></nav>
     <nav class="vf-col" aria-label="For authors"><h3>For authors</h3><a href="submit.html">Submit your book</a><a href="submit.html#upload">Upload a PDF</a><a href="submit.html#write">Write chapter by chapter</a></nav>
     <div class="vf-col"><h3>Reading</h3><p>Your shelf, progress and reading time stay privately on this device. No account needed.</p></div>
@@ -511,7 +512,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
 <script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
-<script src="app.js?v=20261206-studio1"></script>
+<script src="app.js?v=20261206-studio2"></script>
 <script src="book-quality.js?v=20261129-quality-v1"></script><link rel="stylesheet" href="author-letters.css?v=20261127-letters-visible"><script src="author-letters.js?v=20261127-letters-visible"></script>
 <script>
 /* Soft cinematic sliding-door sound, generated locally after the visitor's click. */
@@ -602,7 +603,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script src="reading-analytics.js?v=20261206-studio1"></script>
-<script src="vellora-home.js?v=20261206-studio1"></script>
+<script src="vellora-home.js?v=20261206-studio2"></script>
 <script src="vellora-motion.js?v=20261205-v2"></script>
 </body>
 </html>

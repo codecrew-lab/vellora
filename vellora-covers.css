@@ -1,0 +1,324 @@
+/* VELLORA signature covers — six illustrated designs on the same stored keys.
+   nocturne   → Leather & Gold     botanical → Emerald Arch
+   gilded     → Art Deco           midnight  → Midnight Moon
+   terracotta → Desert Sun         manuscript→ Ivory Edition (older books)
+   Presentation only: the cover key saved with each book never changes.
+   Loaded last on every page that shows covers. The :not(#_) raises priority
+   above the older cover rules without touching them. */
+
+html body :is(.cover, .cover-art):not(#_) {
+  --cv-title: #f3e6c8;
+  --cv-acc: #d3b06b;
+  --cv-sub: rgba(243, 230, 200, .8);
+  --cv-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cv-mark: url("icons/vellora-mark.png");
+  --cv-grain-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: relative;
+  box-sizing: border-box;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-items: center;
+  justify-items: center;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  padding: 11% 10% 10% 15% !important;
+  border: 0 !important;
+  text-align: center;
+  background-blend-mode: normal !important;
+}
+
+/* spine hinge + light across the board */
+html body :is(.cover, .cover-art):not(#_)::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .38) 0, rgba(0, 0, 0, .1) 2.2%, rgba(255, 255, 255, .16) 3.6%, rgba(0, 0, 0, .14) 5.4%, rgba(0, 0, 0, 0) 9%),
+    linear-gradient(112deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .14) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+  z-index: 4 !important;
+  pointer-events: none;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* each design draws its own illustration here */
+html body :is(.cover, .cover-art):not(#_)::after {
+  content: none !important;
+  position: absolute !important;
+  pointer-events: none;
+  z-index: 1 !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html body :is(.cover, .cover-art):not(#_) > :is(em, b, small) { position: relative; z-index: 2; filter: none; }
+html body :is(.cover, .cover-art):not(#_) > .vm-sheen { position: absolute !important; inset: 0; z-index: 5; }
+
+/* genre */
+html body :is(.cover, .cover-art):not(#_) em {
+  grid-row: 1;
+  align-self: start !important;
+  justify-self: center !important;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  font: 600 clamp(.34rem, 3.9cqi, .7rem)/1.2 var(--ui, 'DM Sans', system-ui, sans-serif) !important;
+  font-style: normal !important;
+  letter-spacing: .3em !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  color: var(--cv-acc) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  text-shadow: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1 !important;
+}
+/* title */
+html body :is(.cover, .cover-art):not(#_) b {
+  grid-row: 2;
+  align-self: center !important;
+  justify-self: center !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  font: 600 clamp(.72rem, calc(15.5cqi * var(--title-scale, 1)), 2.7rem)/1 var(--display, 'Cormorant Garamond', Georgia, serif) !important;
+  letter-spacing: -.012em !important;
+  text-align: center !important;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  color: var(--cv-title) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  text-shadow: none !important;
+  border: 0 !important;
+}
+/* author */
+html body :is(.cover, .cover-art):not(#_) small {
+  grid-row: 3;
+  align-self: end !important;
+  justify-self: center !important;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  font: 600 clamp(.36rem, 4.4cqi, .82rem)/1.2 var(--ui, 'DM Sans', system-ui, sans-serif) !important;
+  letter-spacing: .2em !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  color: var(--cv-sub) !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───────── Leather & Gold (nocturne) — the VELLORA house binding ───────── */
+html body :is(.cover, .cover-art).cover-nocturne:not(#_) {
+  --cv-acc: #cfa95f;
+  --cv-sub: #d9bd84;
+  grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, .8fr) !important;
+  background:
+    var(--cv-mark) 56.5% 92% / 9% auto no-repeat,
+    linear-gradient(#cfa95f, #cfa95f) 56.5% 26% / 14% 1px no-repeat,
+    var(--cv-grain) 0 0 / 180px 180px,
+    radial-gradient(90% 60% at 35% 25%, rgba(255, 210, 150, .12), rgba(0, 0, 0, 0) 65%),
+    radial-gradient(120% 90% at 60% 110%, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 60%),
+    linear-gradient(160deg, #3f2d22 0%, #2a1d16 50%, #170f0b 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-nocturne:not(#_)::after {
+  content: "" !important;
+  inset: 4.5% 5% 4.5% 11% !important;
+  border: 1px solid rgba(207, 169, 95, .7) !important;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0), inset 0 0 0 4px rgba(207, 169, 95, .35) !important;
+}
+html body :is(.cover, .cover-art).cover-nocturne:not(#_) b {
+  align-self: end !important;
+  background: linear-gradient(180deg, #fbebc0 0%, #e2c07a 38%, #b48a45 62%, #f0d699 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) !important;
+}
+html body :is(.cover, .cover-art).cover-nocturne:not(#_) small { grid-row: 4; align-self: start !important; margin-top: 9% !important; }
+
+/* ───────── Emerald Arch (botanical) — landscape seen through an arch ───────── */
+html body :is(.cover, .cover-art).cover-botanical:not(#_) {
+  --cv-title: #f6eed6;
+  --cv-acc: #d8c48d;
+  --cv-sub: rgba(246, 238, 214, .82);
+  grid-template-rows: minmax(0, 1fr) auto auto auto !important;
+  padding-top: 0 !important;
+  background:
+    var(--cv-grain) 0 0 / 180px 180px,
+    radial-gradient(100% 70% at 50% 0%, #2d5a44 0%, #173527 70%, #0f271c 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-botanical:not(#_)::after {
+  content: "" !important;
+  inset: 7% 15% 47% 21% !important;
+  border-radius: 50% 50% 2px 2px / 46% 46% 2px 2px !important;
+  border: 1px solid rgba(216, 196, 141, .75) !important;
+  background:
+    radial-gradient(70% 34% at 18% 104%, #1d4232 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(80% 38% at 92% 108%, #23503b 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(120% 40% at 50% 122%, #2f6248 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(26% 17% at 50% 60%, #f6e7b8 0 96%, rgba(246, 231, 184, 0) 100%),
+    radial-gradient(60% 40% at 50% 60%, rgba(246, 231, 184, .45), rgba(246, 231, 184, 0) 70%),
+    linear-gradient(180deg, #a9c2a0 0%, #dccf9f 62%, #e8d6a2 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-botanical:not(#_) em { grid-row: 2; align-self: end !important; margin-bottom: 5% !important; }
+html body :is(.cover, .cover-art).cover-botanical:not(#_) b { grid-row: 3; -webkit-line-clamp: 3; font-style: italic !important; font-size: clamp(.68rem, calc(14cqi * var(--title-scale, 1)), 2.4rem) !important; }
+html body :is(.cover, .cover-art).cover-botanical:not(#_) small { grid-row: 4; margin-top: 7% !important; }
+
+/* ───────── Art Deco (gilded) — a fine gold fan over deep emerald-black ───────── */
+html body :is(.cover, .cover-art).cover-gilded:not(#_) {
+  --cv-title: #f3dfab;
+  --cv-acc: #cfae6a;
+  --cv-sub: #cfae6a;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  outline: 1px solid rgba(207, 174, 106, .7);
+  outline-offset: -7px;
+  background:
+    linear-gradient(rgba(207, 174, 106, .7), rgba(207, 174, 106, .7)) 56.5% 86% / 16% 1px no-repeat,
+    var(--cv-grain) 0 0 / 180px 180px,
+    radial-gradient(80% 50% at 56% 30%, rgba(207, 174, 106, .1), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(175deg, #1c1a17 0%, #121110 60%, #0b0a09 100%) !important;
+}
+/* the fan: fine rays inside a half circle, with a small rising sun at its heart */
+html body :is(.cover, .cover-art).cover-gilded:not(#_)::after {
+  content: "" !important;
+  top: 17% !important;
+  left: 34.5% !important;
+  width: 44% !important;
+  height: auto !important;
+  aspect-ratio: 2 / 1;
+  border: 0 !important;
+  border-radius: 999px 999px 0 0 !important;
+  border-bottom: 1px solid rgba(207, 174, 106, .85) !important;
+  background:
+    radial-gradient(24% 48% at 50% 100%, #f1d695 0 92%, rgba(0, 0, 0, 0) 96%),
+    radial-gradient(34% 68% at 50% 100%, rgba(0, 0, 0, 0) 0 93%, rgba(207, 174, 106, .9) 94% 97%, rgba(0, 0, 0, 0) 98%),
+    radial-gradient(50% 100% at 50% 100%, rgba(0, 0, 0, 0) 0 96%, rgba(207, 174, 106, .9) 97% 100%),
+    repeating-conic-gradient(from -90deg at 50% 100%, rgba(207, 174, 106, .75) 0deg .5deg, rgba(0, 0, 0, 0) .5deg 7.5deg) !important;
+}
+html body :is(.cover, .cover-art).cover-gilded:not(#_) em { margin-top: -2% !important; }
+html body :is(.cover, .cover-art).cover-gilded:not(#_) b {
+  align-self: center !important;
+  margin-top: 26% !important;
+  text-transform: uppercase;
+  letter-spacing: .09em !important;
+  font-weight: 600 !important;
+  font-size: clamp(.56rem, calc(11cqi * var(--title-scale, 1)), 1.9rem) !important;
+  line-height: 1.12 !important;
+  background: linear-gradient(180deg, #fbecc4 0%, #e0c07c 45%, #b68c47 65%, #efd597 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+html body :is(.cover, .cover-art).cover-gilded:not(#_) small { letter-spacing: .26em !important; margin-bottom: 2% !important; }
+
+/* ───────── Midnight Moon (midnight) — full moon over dark hills ───────── */
+html body :is(.cover, .cover-art).cover-midnight:not(#_) {
+  --cv-title: #f2f1ec;
+  --cv-acc: #c9d1e8;
+  --cv-sub: rgba(226, 230, 244, .78);
+  background:
+    radial-gradient(5% 3.3% at 50% 25%, rgba(160, 150, 130, .45) 0 90%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(3.4% 2.3% at 63% 33%, rgba(160, 150, 130, .4) 0 90%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(2.6% 1.7% at 55% 37%, rgba(160, 150, 130, .35) 0 90%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(23% 15.4% at 57% 30%, #fbf7ea 0 30%, #ece3c8 72%, #d6ccae 96%, rgba(214, 204, 174, 0) 100%),
+    radial-gradient(45% 30% at 57% 30%, rgba(244, 238, 220, .26), rgba(244, 238, 220, 0) 70%),
+    radial-gradient(90% 22% at 20% 104%, #070b16 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(80% 18% at 95% 102%, #0b1121 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(1px 1px at 22% 14%, #fff, rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 84% 10%, #fffde8, rgba(0, 0, 0, 0)),
+    radial-gradient(1.3px 1.3px at 30% 46%, rgba(255, 255, 255, .7), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 88% 52%, #fff, rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 18% 30%, rgba(255, 255, 255, .8), rgba(0, 0, 0, 0)),
+    radial-gradient(1.2px 1.2px at 76% 22%, #fff, rgba(0, 0, 0, 0)),
+    var(--cv-grain) 0 0 / 180px 180px,
+    linear-gradient(180deg, #121a33 0%, #1d2a4f 55%, #28365e 80%, #121a33 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-midnight:not(#_) b { align-self: end !important; margin-bottom: 7% !important; }
+
+/* ───────── Desert Sun (terracotta) — modern editorial, sun off the edge ───────── */
+html body :is(.cover, .cover-art).cover-terracotta:not(#_) {
+  --cv-title: #fcf2df;
+  --cv-acc: #fbe3c4;
+  --cv-sub: rgba(252, 242, 223, .88);
+  justify-items: start;
+  text-align: left;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 5.6%, #b85a3e 5.6% 6.6%) 0 13% / 100% 26% no-repeat,
+    radial-gradient(42% 28% at 92% 26%, #f4d9a8 0 97%, rgba(244, 217, 168, 0) 100%),
+    radial-gradient(110% 26% at 10% 108%, #7d3524 0 98%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(90% 22% at 100% 100%, #94442e 0 98%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(175deg, #c4633f 0%, #b5573a 55%, #a24b33 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-terracotta:not(#_) em { justify-self: start !important; text-align: left !important; }
+html body :is(.cover, .cover-art).cover-terracotta:not(#_) b {
+  justify-self: start !important;
+  align-self: end !important;
+  text-align: left !important;
+  margin-bottom: 18% !important;
+  font-weight: 700 !important;
+  font-size: clamp(.74rem, calc(16.5cqi * var(--title-scale, 1)), 2.8rem) !important;
+  line-height: .96 !important;
+}
+html body :is(.cover, .cover-art).cover-terracotta:not(#_) small { justify-self: start !important; text-align: left !important; }
+
+/* ───────── Ivory Edition (manuscript) — clothbound literary edition ───────── */
+html body :is(.cover, .cover-art).cover-manuscript:not(#_) {
+  --cv-title: #221911;
+  --cv-acc: #8c2f23;
+  --cv-sub: #5c4a38;
+  padding-bottom: 21% !important;
+  color: #221911 !important;
+  background:
+    var(--cv-mark) 56.5% 92.5% / 9% auto no-repeat,
+    linear-gradient(#8c2f23, #8c2f23) 56.5% 23% / 12% 2px no-repeat,
+    var(--cv-grain-l) 0 0 / 180px 180px,
+    repeating-linear-gradient(0deg, rgba(120, 90, 50, .04) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+    radial-gradient(130% 90% at 50% 38%, #fbf5e7, #efe3c8 70%, #e0cfac) !important;
+}
+html body :is(.cover, .cover-art).cover-manuscript:not(#_)::after {
+  content: "" !important;
+  inset: 4.5% 5% 4.5% 11% !important;
+  border: 1px solid rgba(110, 80, 45, .45) !important;
+}
+html body :is(.cover, .cover-art).cover-manuscript:not(#_)::before {
+  background:
+    linear-gradient(90deg, rgba(80, 55, 30, .28) 0, rgba(80, 55, 30, .06) 2.2%, rgba(255, 255, 255, .55) 3.6%, rgba(80, 55, 30, .1) 5.4%, rgba(0, 0, 0, 0) 9%),
+    linear-gradient(112deg, rgba(255, 255, 255, .25) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0) 70%, rgba(80, 55, 30, .1) 100%) !important;
+}
+html body :is(.cover, .cover-art).cover-manuscript:not(#_) b { font-style: italic !important; font-weight: 500 !important; }
+
+/* tiny shelf thumbnails: the illustration stays, unreadable text is hidden */
+html body :is(.vr-mini, .vp-cover, .vrv-cover) .cover:not(#_) { padding: 0 !important; }
+
+/* picker tiles */
+html body .as-covers .cover-art:not(#_) b { font-size: clamp(.42rem, 13cqi, .8rem) !important; }
+html body .as-covers .cover-art.cover-gilded:not(#_) b { font-size: clamp(.36rem, 10cqi, .7rem) !important; }
