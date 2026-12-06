@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-
-# VELLORA is hosted as a GitHub Pages project site under /vellora/.
-# Keep database implementation files out of search crawls.
-Disallow: /vellora/supabase/
-
-Sitemap: https://codecrew-lab.github.io/vellora/sitemap.xml
