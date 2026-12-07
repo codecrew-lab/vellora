@@ -130,6 +130,7 @@ export default {
     return {
       books: mapList(pick(b, 'books', 'top_books', 'topBooks'), (r) => ({ id: String(pick(r, 'id', 'book_id', 'bookId') ?? ''), title: String(pick(r, 'title', 'book_title', 'bookTitle', 'name') ?? ''), opens: n(pick(r, 'opens', 'book_opens', 'count')), completions: n(pick(r, 'completions', 'finishes', 'completed')) })),
       categories: mapList(pick(b, 'categories', 'genres'), (r) => { const x = named(['opens', 'count', 'book_opens'])(r); return { name: x.name, opens: x.value }; }),
+      bookTime: mapList(pick(b, 'bookTime', 'book_time'), (r) => ({ id: String(pick(r, 'id', 'book_id') ?? ''), title: String(pick(r, 'title', 'book_title') ?? 'Untitled book'), sessions: n(pick(r, 'sessions')), totalMs: n(pick(r, 'totalMs', 'total_ms')) })),
       sessionsDaily: mapList(pick(b, 'sessionsDaily', 'sessions_daily', 'daily', 'timeline'), (r) => ({ date: day(pick(r, 'date', 'day')), sessions: n(pick(r, 'sessions', 'reading_sessions')), totalMs: n(pick(r, 'totalMs', 'total_ms')) })),
       sessions: mapList(pick(b, 'sessions', 'readingSessions', 'reading_sessions'), (r) => ({ bookId: String(pick(r, 'bookId', 'book_id') ?? ''), bookTitle: String(pick(r, 'bookTitle', 'book_title') ?? 'Untitled book'), startedAt: pick(r, 'startedAt', 'session_started_at'), endedAt: pick(r, 'endedAt', 'session_ended_at'), durationMs: n(pick(r, 'durationMs', 'duration_ms')) })),
       completionRate: (() => { const v = n(pick(b, 'completionRate', 'completion_rate')); return v == null ? null : v > 1 && v <= 100 ? v / 100 : v; })()
