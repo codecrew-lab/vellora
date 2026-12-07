@@ -27,7 +27,7 @@ export default {
   },
 
   /** @returns {{ current: Totals, previous: Totals | null }}
-   *  Totals = { pageViews, visitors, returning, readingSessions, avgReadingSeconds } (numbers or null).
+   *  Totals = { pageViews, visitors, returning, readingSessions, totalReadingMs } (numbers or null).
    *  previous covers the same number of days immediately before range.from. */
   async getOverview(range) { return null; },
 
@@ -36,7 +36,7 @@ export default {
   async getTraffic(range) { return null; },
 
   /** @returns {{ books: {id, title, opens, completions|null}[] | null, categories: {name, opens}[] | null,
-   *              sessionsDaily: {date, sessions, avgSeconds|null}[] | null, completionRate: number(0..1) | null }} */
+   *              sessionsDaily: {date, sessions, totalMs|null}[] | null, sessions: {bookId, bookTitle, startedAt, endedAt, durationMs}[] | null, completionRate: number(0..1) | null }} */
   async getReading(range) { return null; },
 
   /** @returns {{ devices: {name, visitors}[] | null, browsers: {name, visitors}[] | null,
