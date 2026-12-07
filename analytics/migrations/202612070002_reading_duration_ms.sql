@@ -36,13 +36,15 @@ begin
       select count(*) filter (where event_type='page_view') page_views,
              count(distinct visitor_key) visitors,
              count(*) filter (where event_type='reading_session') sessions,
-             coalesce(sum(duration_seconds) filter (where event_type='reading_session'),0) total_seconds,\n             coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)) filter (where event_type='reading_session'),0)::bigint total_ms
+             coalesce(sum(duration_seconds) filter (where event_type='reading_session'),0) total_seconds,
+             coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)) filter (where event_type='reading_session'),0)::bigint total_ms
       from public.analytics_events where occurred_at >= v_start and occurred_at < v_end
     ), prev as (
       select count(*) filter (where event_type='page_view') page_views,
              count(distinct visitor_key) visitors,
              count(*) filter (where event_type='reading_session') sessions,
-             coalesce(sum(duration_seconds) filter (where event_type='reading_session'),0) total_seconds,\n             coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)) filter (where event_type='reading_session'),0)::bigint total_ms
+             coalesce(sum(duration_seconds) filter (where event_type='reading_session'),0) total_seconds,
+             coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)) filter (where event_type='reading_session'),0)::bigint total_ms
       from public.analytics_events where occurred_at >= v_prev_start and occurred_at < v_prev_end
     )
     select jsonb_build_object(
@@ -75,7 +77,8 @@ begin
           and category is not null group by category order by 2 desc limit 15) x),'[]'::jsonb),
       'sessionsDaily',coalesce((select jsonb_agg(jsonb_build_object('date',x.event_date::text,'sessions',x.sessions,'totalSeconds',x.total_seconds,'totalMs',x.total_ms) order by x.event_date)
         from (select (occurred_at at time zone 'Asia/Kolkata')::date event_date,count(*) sessions,
-          coalesce(sum(duration_seconds),0)::bigint total_seconds,\n          coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)),0)::bigint total_ms
+          coalesce(sum(duration_seconds),0)::bigint total_seconds,
+          coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)),0)::bigint total_ms
           from public.analytics_events where event_type='reading_session' and occurred_at>=v_start and occurred_at<v_end group by 1) x),'[]'::jsonb),
       'sessions',coalesce((select jsonb_agg(jsonb_build_object(
           'id',x.id,'bookTitle',coalesce(x.book_title,'Untitled book'),
