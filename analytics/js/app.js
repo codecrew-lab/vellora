@@ -302,6 +302,11 @@ function reading(grid) {
     top.body.appendChild(tiles);
   }
   const bk = card('Most opened books', 'Book opens in this period'); grid.appendChild(bk.el); booksList(bk.body);
+  const bt = card('Reading time by book', 'Exact accumulated reading duration per book'); grid.appendChild(bt.el);
+  if (blk('Reading time by book')) bt.body.appendChild(blk('Reading time by book'));
+  else if (!r.data.bookTime) bt.body.appendChild(empty('Not collected', 'Per-book reading time is not available yet.'));
+  else if (!r.data.bookTime.length) bt.body.appendChild(empty('No reading time yet', 'Open a book and read to record its exact time.'));
+  else barList(bt.body, { rows: r.data.bookTime.map((x) => ({ name: x.title, value: x.totalMs, sub: x.sessions + ' reading sessions' })), label: 'Exact reading time by book', format: fmt.durationMs, nameLabel: 'Book', valueLabel: 'Total reading time' });
   const cat = card('Popular categories', 'Book opens by genre'); grid.appendChild(cat.el);
   const b1 = blk('Categories'); if (b1) cat.body.appendChild(b1); else if (!r.data.categories) cat.body.appendChild(empty('Not collected')); else if (!r.data.categories.length) cat.body.appendChild(empty('No books opened yet')); else barList(cat.body, { rows: r.data.categories.map((x) => ({ name: x.name, value: x.opens })), label: 'Popular categories', nameLabel: 'Category', valueLabel: 'Opens', tone: 's2' });
 
@@ -393,6 +398,7 @@ function exportsList() {
     ['Books', 'Opens and completions by book', ok(d.reading) && d.reading.data.books, () => download('books', ['Book', 'Opens', 'Completions'], d.reading.data.books.map((r) => [r.title, r.opens, r.completions]))],
     ['Categories', 'Book opens by genre', ok(d.reading) && d.reading.data.categories, () => download('categories', ['Category', 'Opens'], d.reading.data.categories.map((r) => [r.name, r.opens]))],
     ['Exact reading sessions', 'Individual start, end and duration in IST', ok(d.reading) && d.reading.data.sessions, () => download('reading-sessions', ['Book', 'Started (IST)', 'Ended (IST)', 'Duration (ms)'], d.reading.data.sessions.map((r) => [r.bookTitle, r.startedAt, r.endedAt, r.durationMs]))],
+    ['Reading time by book', 'Exact total reading duration for each book', ok(d.reading) && d.reading.data.bookTime, () => download('reading-time-by-book', ['Book', 'Sessions', 'Total duration (ms)'], d.reading.data.bookTime.map((r) => [r.title, r.sessions, r.totalMs]))],
     ['Devices and browsers', 'Visitors by device and browser', ok(d.audience) && (d.audience.data.devices || d.audience.data.browsers), () => download('devices-browsers', ['Type', 'Name', 'Visitors'], [...(d.audience.data.devices || []).map((r) => ['Device', r.name, r.visitors]), ...(d.audience.data.browsers || []).map((r) => ['Browser', r.name, r.visitors])])]
   ];
 }
