@@ -15,7 +15,7 @@
   const cfg=window.VELLORA_CONFIG||{},ingest=cfg.analyticsIngest||{};
   const ingestReady=/^https:\/\//.test(String(ingest.url||""))&&!!ingest.key;
   const optedOut=navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1";
-  const trackingEnabled=()=>{try{const choice=localStorage.getItem("vellora.analytics.consent");return !optedOut&&choice!=="denied"}catch(_){return !optedOut}};
+  const trackingEnabled=()=>{try{const choice=localStorage.getItem("vellora.analytics.consent");return choice==="granted"||(choice!=="denied"&&!optedOut)}catch(_){return !optedOut}};
   const uuid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
   const stableKey=(key)=>{try{let value=localStorage.getItem(key);if(!value){value=uuid();localStorage.setItem(key,value)}return value}catch(_){return uuid()}};
   const visitorKey=()=>stableKey("vellora.visitor.v1");
