@@ -13,6 +13,7 @@
 
   const VIEWS = [
     { id: 'overview', label: 'Overview', icon: 'M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z', title: 'Publishing overview', note: 'Live totals from your catalogue and the queues that need you.' },
+    { id: 'series', label: 'Series', icon: 'M4 5h16M4 12h16M4 19h16M8 5v14', title: 'Series management', note: 'Create connected book collections and set their reading order.' },
     { id: 'published', label: 'Published Books', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', title: 'Published books', note: 'Every edition readers can open in the Library.' },
     { id: 'drafts', label: 'Draft Studio', icon: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', title: 'Draft Studio', note: 'Private editions in progress. Nothing here is public until you publish it.' },
     { id: 'compose', label: 'Add New Book', icon: 'M12 5v14M5 12h14', title: 'Publishing Studio', note: 'Create a new VELLORA edition, or finish the one you are editing.' },
@@ -58,6 +59,7 @@
   /* ------------------------------------------------------------ views */
   const sections = {
     overview: ['.admin-overview', '.av-glance'],
+    series: ['#seriesManagement'],
     published: ['#bookManagement'],
     drafts: ['#bookManagement'],
     compose: ['.creation-type-chooser', '#bookForm', '#adminStatus', '#dashboard > .admin-top'],
