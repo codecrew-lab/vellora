@@ -53,6 +53,7 @@ const shapes = {
     return {
       books: rows(o.books, (r) => (r && str(r.title).trim() && num(r.opens) !== null ? { id: str(r.id, 80), title: str(r.title, 160), opens: num(r.opens), completions: num(r.completions) } : null)),
       categories: rows(o.categories, named('opens')),
+      bookTime: rows(o.bookTime, (r) => (r && str(r.title).trim() && num(r.totalMs) !== null ? { id: str(r.id, 100), title: str(r.title, 200), sessions: num(r.sessions), totalMs: num(r.totalMs) } : null)),
       sessionsDaily: rows(o.sessionsDaily, daily(['sessions', 'totalMs'])),
       sessions: rows(o.sessions, (r) => (r && str(r.bookTitle).trim() && Number.isFinite(Number(r.durationMs)) ? { bookId: str(r.bookId, 100), bookTitle: str(r.bookTitle, 200), startedAt: str(r.startedAt, 64), endedAt: str(r.endedAt, 64), durationMs: num(Number(r.durationMs)) } : null)),
       completionRate: (() => { const v = num(o.completionRate); return v !== null && v <= 1 ? v : null; })()
