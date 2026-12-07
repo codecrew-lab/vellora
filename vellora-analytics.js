@@ -76,6 +76,8 @@
   function sendPageView() {
     if (!hasIngest || sent || !enabled()) return; sent = true;
     var body = {
+      client_event_id: uuid(),
+      occurred_at: new Date().toISOString(),
       event_type: 'page_view',
       visitor_key: visitorKey(),
       session_key: sessionKey(),
@@ -85,6 +87,10 @@
       device_type: deviceType(),
       browser: browserName()
     };
+    if (window.VELLORA_ANALYTICS_QUEUE) {
+      window.VELLORA_ANALYTICS_QUEUE.enqueue(body);
+      return;
+    }
     try {
       fetch(ING.url, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ING.key }, body: JSON.stringify(body), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' })
         .catch(function () {});
@@ -95,7 +101,7 @@
     var go = function () { setTimeout(sendPageView, 1200); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
-  function forget() { try { localStorage.removeItem(VISITOR); localStorage.removeItem(SESSION); } catch (_) {} }
+  function forget() { try { localStorage.removeItem(VISITOR); localStorage.removeItem(SESSION); } catch (_) {} if (window.VELLORA_ANALYTICS_QUEUE) window.VELLORA_ANALYTICS_QUEUE.clear(); }
 
   /* Footer link so anyone can switch counting off (or back on) for their own browser. */
   function footerLink() {
