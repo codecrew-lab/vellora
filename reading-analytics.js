@@ -10,7 +10,7 @@
  if(isReader){
   const params=new URLSearchParams(location.search),id=params.get("id");
   if(!id||params.get("preview")==="1")return;
-  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),pendingCentralMs=0,bookOpenSent=false,completionSent=false;
+  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),lastTickMono=performance.now(),activeSessionStartedAt=null,activeSessionEventId=null,activeSessionMs=0,bookOpenSent=false,completionSent=false;
   const IDLE_LIMIT=5*60*1000,MAX_TICK=20*1000;
   const cfg=window.VELLORA_CONFIG||{},ingest=cfg.analyticsIngest||{};
   const ingestReady=/^https:\/\//.test(String(ingest.url||""))&&!!ingest.key;
@@ -26,20 +26,20 @@
    s.last=now;try{localStorage.setItem("vellora.session.v1",JSON.stringify(s))}catch(_){}
    return s.key;
   };
-  const sendEvent=(eventType,extra)=>{
+  const sendEvent=(eventType,extra,eventId)=>{
    if(!ingestReady||!trackingEnabled())return;
-   const payload=Object.assign({event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200)},extra||{});
+   const payload=Object.assign({client_event_id:eventId||uuid(),occurred_at:new Date().toISOString(),event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200)},extra||{});
+   if(window.VELLORA_ANALYTICS_QUEUE){window.VELLORA_ANALYTICS_QUEUE.enqueue(payload);return;}
    try{fetch(ingest.url,{method:"POST",headers:{"Content-Type":"application/json",apikey:ingest.key},body:JSON.stringify(payload),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{})}catch(_){}
   };
   const sendBookOpen=()=>{
    if(bookOpenSent||!title||title==="Loading story…")return;
-   bookOpenSent=true;sendEvent("book_open");
+   bookOpenSent=true;sendEvent("book_open",{},uuid());
   };
   const sendReadingSession=()=>{
-   const seconds=Math.min(86400,Math.floor(pendingCentralMs/1000));
-   if(seconds<1)return;
-   pendingCentralMs=Math.max(0,pendingCentralMs-seconds*1000);
-   sendEvent("reading_session",{duration_seconds:seconds});
+   if(!activeSessionEventId||!activeSessionStartedAt||activeSessionMs<1)return;
+   const endedAt=new Date().toISOString();
+   sendEvent("reading_session",{session_started_at:activeSessionStartedAt,session_ended_at:endedAt,duration_ms:Math.min(86400000,Math.round(activeSessionMs))},activeSessionEventId);
   };
   const checkCompletion=()=>{
    if(completionSent||!bookOpenSent)return;
@@ -47,7 +47,7 @@
    const range=text.match(/Pages?\s+(\d+)(?:\s*[-–]\s*(\d+))?\s+of\s+(\d+)/i);
    if(!range)return;
    const visibleEnd=Number(range[2]||range[1]),total=Number(range[3]);
-   if(total>0&&visibleEnd>=total){completionSent=true;sendEvent("reading_complete")}
+   if(total>0&&visibleEnd>=total){completionSent=true;sendEvent("reading_complete",{},uuid())}
   };
   const refreshTitle=()=>{
    const el=document.getElementById("ttl"),value=(el?.textContent||"").split(" · ")[0].trim();
@@ -57,18 +57,19 @@
   const start=()=>{
    refreshTitle();
    if(!title||document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT)return;
-   active=true;lastTick=Date.now();
+   active=true;lastTick=Date.now();lastTickMono=performance.now();activeSessionStartedAt=new Date(lastTick).toISOString();activeSessionEventId=uuid();activeSessionMs=0;
   };
   const tick=()=>{
    if(!active)return;
-   const now=Date.now(),elapsed=Math.max(0,Math.min(MAX_TICK,now-lastTick));lastTick=now;
+   const now=Date.now(),mono=performance.now(),elapsed=Math.max(0,Math.min(MAX_TICK,mono-lastTickMono));lastTick=now;lastTickMono=mono;
    if(!elapsed)return;
-   pendingCentralMs+=elapsed;
+   activeSessionMs+=elapsed;
    const data=read(),entry=data.books[String(id)]||{title:title||"Untitled book",totalMs:0,lastReadAt:null};
    entry.title=title||entry.title;entry.totalMs=Math.max(0,Number(entry.totalMs)||0)+elapsed;entry.lastReadAt=new Date(now).toISOString();
    data.books[String(id)]=entry;const day=dayKey(now);data.days[day]=(Number(data.days[day])||0)+elapsed;write(data);
+   sendReadingSession();
   };
-  const pause=()=>{if(!active)return;tick();active=false;sendReadingSession()};
+  const pause=()=>{if(!active)return;tick();active=false;sendReadingSession();activeSessionStartedAt=null;activeSessionEventId=null;activeSessionMs=0};
   const activity=()=>{lastActivity=Date.now();if(document.visibilityState==="visible"&&!active)start()};
   ["pointerdown","pointermove","keydown","touchstart","wheel","scroll"].forEach(name=>addEventListener(name,activity,{passive:true}));
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pause();else activity()});
