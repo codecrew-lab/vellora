@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211a16">
 <meta name="description" content="Read beautiful stories in the VELLORA digital library.">
-<link rel="canonical" href="https://codecrew-lab.github.io/vellora/reader.html">
+<!-- canonical is set per book by vellora-seo.js (reader.html?id=...) -->
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VELLORA">
@@ -385,6 +385,8 @@ new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!no
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="vellora-seo.js?v=20261207-seo1"></script>
+<script src="vellora-analytics.js?v=20261207-seo1" defer></script>
 <script src="author-letters.js?v=20261127-letters2"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script>
@@ -481,7 +483,7 @@ function buildKeepsake(){
   return {opening,reflection,signoff,ending,time,date,stamp,house:/vellora/i.test(String(author||""))};
 }
 function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML=isThoughtBook?'Review <span aria-hidden="true">✎</span>':'Write a review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
- $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
+ $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";if(!previewMode&&window.VELLORA_SEO)window.VELLORA_SEO.book({id,title,author,genre:data.genre||"",cover:coverUrl,description:data.description,language:data.language});markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
 async function loadStory(){
  try{
   if(!navigator.onLine){const cached=await offlineStory(id);if(cached&&String(cached.manuscript_content||"").trim()){await applyStoryData(cached);return}}
@@ -490,14 +492,14 @@ async function loadStory(){
   if(!window.supabase||!cfg.url||!cfg.publishableKey)throw new Error("The VELLORA library connection is unavailable.");
   const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
   reviewDb=client;
-  const {data,error}=await client.from("books").select("id,title,author,genre,cover_url,manuscript_content,is_published").eq("id",id).eq("is_published",true).maybeSingle();
+  const {data,error}=await client.from("books").select("id,title,author,genre,cover_url,manuscript_content,is_published,description,language").eq("id",id).eq("is_published",true).maybeSingle();
   if(error)throw error;
   if(!data)throw new Error("This story is unavailable or is no longer published.");
   if(!String(data.manuscript_content||"").trim())throw new Error("This story does not have manuscript text yet.");
   await applyStoryData(data);
  }catch(error){
   try{const cached=await offlineStory(id);if(cached&&String(cached.manuscript_content||"").trim()){await applyStoryData(cached);return}}catch(cacheError){console.warn("VELLORA offline story:",cacheError)}
-  $("#ttl").textContent="Story unavailable";document.title="Story unavailable – VELLORA";$("#book").className="book";$("#book").innerHTML='<div class="pg" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><h2>Unable to open this story</h2><p>'+safeText(error.message||"Please return to the Library and try again.")+'</p><p><a href="index.html">Return to VELLORA Library</a></p></div>';$("#pl").textContent="";$("#pv").disabled=true;$("#nx").disabled=true;console.error("VELLORA reader:",error);
+  $("#ttl").textContent="Story unavailable";document.title="Story unavailable – VELLORA";if(window.VELLORA_SEO)window.VELLORA_SEO.hide();$("#book").className="book";$("#book").innerHTML='<div class="pg" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><h2>Unable to open this story</h2><p>'+safeText(error.message||"Please return to the Library and try again.")+'</p><p><a href="index.html">Return to VELLORA Library</a></p></div>';$("#pl").textContent="";$("#pv").disabled=true;$("#nx").disabled=true;console.error("VELLORA reader:",error);
  }
 }
 
@@ -822,6 +824,7 @@ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((in
 
 
 if(previewMode){
+  if(window.VELLORA_SEO)window.VELLORA_SEO.hide();
   const back=$(".back");back.href="admin.html";back.textContent="‹ Return to Admin Hub";
   back.addEventListener("click",event=>{
     if(window.opener&&!window.opener.closed){

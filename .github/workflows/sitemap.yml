@@ -1,0 +1,23 @@
+name: Refresh sitemap
+# Keeps sitemap.xml in step with the published library so Google finds new books.
+# Read-only against Supabase (public GET with the publishable key from config.js).
+on:
+  schedule:
+    - cron: "30 0 * * *"   # daily, 06:00 India time
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/build-sitemap.sh
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- sitemap.xml; then echo "No change"; exit 0; fi
+          git config user.name "vellora-sitemap-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git commit -m "Refresh sitemap with published books"
+          git push
