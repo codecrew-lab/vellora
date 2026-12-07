@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>VELLORA Analytics</title>
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="../icons/vellora-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<link rel="stylesheet" href="analytics.css?v=1">
+<script src="config.js?v=1"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</head>
+<body>
+<a class="vxa-skip" href="#vxaMain">Skip to content</a>
+
+<!-- Sign-in. Real protection is enforced by the analytics backend, not by this screen. -->
+<div id="vxaLogin" class="vxa-login" hidden>
+  <div class="vxa-login-card">
+    <div class="vxa-brand"><span class="vxa-v" aria-hidden="true">V</span><span><b>VELLORA</b><small>Analytics</small></span></div>
+    <h1>The reading room, in numbers.</h1>
+    <p class="vxa-lede">Private insights for the VELLORA library. Sign in with your analytics account.</p>
+    <p id="vxaLoginNote" class="vxa-notice" hidden></p>
+    <form id="vxaLoginForm" novalidate>
+      <label>Email<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="vxa-btn wide" type="submit">Sign in</button>
+      <p id="vxaLoginStatus" class="vxa-status" role="status" aria-live="polite"></p>
+    </form>
+    <button id="vxaPreviewShell" class="vxa-linkbtn" type="button">View the dashboard layout (no data)</button>
+    <p class="vxa-fine">A beautiful world where stories come to life.</p>
+  </div>
+</div>
+
+<div id="vxaApp" class="vxa-app" hidden>
+  <aside class="vxa-side">
+    <a class="vxa-brand" href="../index.html" title="Back to the VELLORA library"><span class="vxa-v" aria-hidden="true">V</span><span><b>VELLORA</b><small>Analytics</small></span></a>
+    <nav id="vxaNav" class="vxa-nav" aria-label="Dashboard sections"></nav>
+    <div class="vxa-side-foot"><span id="vxaSource" class="vxa-pill"></span></div>
+  </aside>
+  <div class="vxa-body">
+    <header class="vxa-top">
+      <div><p class="vxa-eyebrow">VELLORA Analytics</p><h1 id="vxaTitle">Overview</h1></div>
+      <div class="vxa-top-actions">
+        <button id="vxaTheme" class="vxa-icon" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button id="vxaSignOut" class="vxa-btn ghost small" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+    <div id="vxaSampleBanner" class="vxa-banner sample" role="note" hidden><b>Sample data, not real.</b> Generated numbers for previewing the layout on this computer only. They never appear on the live site.</div>
+    <div id="vxaConnectBanner" class="vxa-banner" role="note" hidden><b>Analytics backend not connected.</b> Every section shows an empty state until the separate VELLORA Analytics backend is set up. No numbers are estimated or invented.</div>
+    <div class="vxa-filters" role="group" aria-label="Date range">
+      <label class="vxa-field"><span>Dates</span>
+        <select id="vxaPreset">
+          <option value="7d">Last 7 days</option>
+          <option value="28d" selected>Last 28 days</option>
+          <option value="90d">Last 90 days</option>
+          <option value="mtd">This month</option>
+          <option value="custom">Custom range…</option>
+        </select>
+      </label>
+      <span id="vxaCustom" class="vxa-custom" hidden>
+        <label class="vxa-field"><span>From</span><input id="vxaFrom" type="date"></label>
+        <label class="vxa-field"><span>To</span><input id="vxaTo" type="date"></label>
+      </span>
+      <label class="vxa-check"><input id="vxaCompare" type="checkbox" checked> Compare with previous period</label>
+      <span class="vxa-filters-end">
+        <span id="vxaUpdated" class="vxa-muted"></span>
+        <button id="vxaRefresh" class="vxa-icon" type="button" aria-label="Refresh data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </span>
+      <p id="vxaRangeText" class="vxa-range"></p>
+      <p id="vxaRangeError" class="vxa-status error" role="alert"></p>
+    </div>
+    <main id="vxaMain" class="vxa-main" tabindex="-1"></main>
+    <footer class="vxa-foot">VELLORA · A beautiful world where stories come to life · Times in India Standard Time</footer>
+  </div>
+</div>
+</body>
+</html>

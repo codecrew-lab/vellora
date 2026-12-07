@@ -1,0 +1,59 @@
+# VELLORA Analytics dashboard
+
+A private analytics dashboard for the owner of VELLORA, at `/vellora/analytics/`. It is frontend only and fully separate from the library, the reader and the landing page. It changes none of their files.
+
+## Current state
+
+- **Not connected.** `config.js` sets `adapter: 'none'`. Every section shows an honest empty state. No requests are made, and no number is estimated or invented.
+- **Sign-in screen is ready** but tells visitors that sign-in is not connected yet.
+- **Sample preview, local only.** On `localhost` or `127.0.0.1`, open `analytics/?sample=1` to see the design with generated numbers. A "Sample data, not real" banner is shown, CSV files are prefixed `SAMPLE-`, and book names are placeholders. On the live site `?sample=1` is ignored.
+- The page has `noindex`, is not in the sitemap, and is not linked from the public site.
+
+> Hiding the page is **not** security. The dashboard holds no data. Real protection must come from the analytics backend, which must refuse every request that is not from an approved, signed-in viewer.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page shell, sign-in screen, strict Content Security Policy |
+| `analytics.css` | Ivory and charcoal theme with olive accents, light and dark, responsive, print styles |
+| `config.js` | Picks the adapter: `'none'` (default) or `'live'` |
+| `js/service.js` | The only data layer. Checks every backend response against the contract below. Dates are handled in India time. |
+| `js/charts.js` | Dependency-free SVG charts: line chart with crosshair, bar list, segmented bar, sparkline, table view |
+| `js/app.js` | Dashboard UI: navigation, date filter, sections, empty, error and retry states, CSV export |
+| `adapters/none.js` | Default "not connected" adapter |
+| `adapters/sample.js` | Local-only layout preview |
+| `adapters/TEMPLATE.js` | Starting point for the real adapter. Not loaded. |
+
+## Connecting the real backend (later, once approved)
+
+1. Build the separate analytics backend and agree on its API. Do not reuse VELLORA's main Supabase project or its key.
+2. Copy `adapters/TEMPLATE.js` to `adapters/live.js` and implement it against that API. Use only the analytics project's **public** URL and publishable key. Never a service-role key or any other secret.
+3. Turn on only the `capabilities` the backend really supports. Anything turned off shows "Not measured".
+4. Set `adapter: 'live'` in `config.js`.
+5. If the backend is not on `*.supabase.co`, add its origin to `connect-src` in the CSP in `index.html`.
+
+### Contract
+
+Each range is `{ from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', timeZone: 'Asia/Kolkata' }`, and both ends are inclusive. Every number is a non-negative count or `null`, where `null` means not measured. A list may be `null` if it is not supported.
+
+| Method | Returns |
+|---|---|
+| `getOverview(range)` | `{ current: Totals, previous: Totals \| null }`. `Totals = { pageViews, visitors, returning, readingSessions, avgReadingSeconds }`. `previous` is the same number of days just before `from`. |
+| `getTraffic(range)` | `{ daily: [{ date, visitors, pageViews }], sources: [{ name, visitors }], pages: [{ path, title, pageViews }] }` |
+| `getReading(range)` | `{ books: [{ id, title, opens, completions }], categories: [{ name, opens }], sessionsDaily: [{ date, sessions, avgSeconds }], completionRate: 0..1 }` |
+| `getAudience(range)` | `{ devices: [{ name, visitors }], browsers: [...], countries: [...] \| null, newReturningDaily: [{ date, new, returning }] }` |
+| `getActivity({ limit })` | Newest first: `[{ at: ISO time, type: 'page_view' \| 'book_open' \| …, label, detail }]` |
+| `auth.getSession()`, `auth.signIn({ email, password })`, `auth.signOut()` | Session or `null`. `signIn` throws an `Error` with a message that is safe to show. |
+
+Mark `capabilities.realtime: true` only if activity is truly live. The section is then titled "Live activity" and refreshes every 30 seconds. Otherwise it reads "Recent activity".
+
+Errors with `status` 401 or 403 show "Please sign in again". Any other error shows a retry button. A slow backend times out after 20 seconds.
+
+### Data available today
+
+VELLORA's public site sends **page views only** to Google Analytics 4 (`G-KKV5TFYVRM`). Countries are not shown, which is the owner's choice. Reading figures, book opens and completions are not collected anywhere yet, so those sections stay "Not measured" until the backend provides them. Reading GA4 data in the browser needs a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
+
+## Chart colours
+
+Validated for colour-blind readers on every pair of colours, in both modes. Light: olive `#6b7f1a`, slate `#3d73b0`, plum `#a24d86` on `#fbf8f1`. Dark: olive `#8a9e30`, slate `#4f8ee0`, plum `#c9679c` on `#1f1c17`. The previous period is drawn in neutral grey. Every chart has a "View as table" option, and text never takes a series colour.
