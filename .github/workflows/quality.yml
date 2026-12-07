@@ -41,7 +41,7 @@ jobs:
 
       - name: Browser smoke test
         run: |
-          npm i --no-save --no-audit --no-fund puppeteer@23 >/dev/null
+          npm i --no-save --no-audit --no-fund puppeteer@24 >/dev/null
           node tests/smoke.mjs http://127.0.0.1:8080/vellora/
 
       - name: Lighthouse scores
