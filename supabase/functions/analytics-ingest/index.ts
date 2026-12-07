@@ -46,6 +46,8 @@ Deno.serve(async (req: Request) => {
   const eventType = clean(body.event_type, 32);
   const allowedTypes = new Set(["page_view", "book_open", "reading_session", "reading_complete"]);
   if (!eventType || !allowedTypes.has(eventType)) return json({ error: "Unsupported event type" }, 400);
+  const sessionKey = clean(body.session_key, 128);
+  if (body.session_key != null && (!sessionKey || sessionKey.length < 16)) return json({ error: "Invalid session key" }, 400);
 
   const duration = body.duration_seconds == null ? null : Number(body.duration_seconds);
   if (eventType === "reading_session" && (!Number.isInteger(duration) || duration! < 1 || duration! > 86400)) {
@@ -61,7 +63,7 @@ Deno.serve(async (req: Request) => {
   const event = {
     event_type: eventType,
     visitor_key: visitorKey,
-    session_key: clean(body.session_key, 128),
+    session_key: sessionKey,
     page_path: clean(body.page_path, 300),
     page_title: clean(body.page_title, 200),
     referrer_host: clean(body.referrer_host, 200),
