@@ -10,7 +10,7 @@
  if(isReader){
   const params=new URLSearchParams(location.search),id=params.get("id");
   if(!id||params.get("preview")==="1")return;
-  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),pendingCentralMs=0,bookOpenSent=false,completionSent=false;
+  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),pendingCentralMs=0,pendingCentralStart=0,pendingCentralEnd=0,bookOpenSent=false,completionSent=false;
   const IDLE_LIMIT=5*60*1000,MAX_TICK=20*1000;
   const cfg=window.VELLORA_CONFIG||{},ingest=cfg.analyticsIngest||{};
   const ingestReady=/^https:\/\//.test(String(ingest.url||""))&&!!ingest.key;
@@ -28,7 +28,8 @@
   };
   const sendEvent=(eventType,extra)=>{
    if(!ingestReady||!trackingEnabled())return;
-   const payload=Object.assign({event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200)},extra||{});
+   const payload=Object.assign({event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200),occurred_at:new Date().toISOString()},extra||{});
+   if(window.VelloraAnalyticsQueue){window.VelloraAnalyticsQueue.enqueue(payload,ingest.url,ingest.key).catch(e=>console.warn("VELLORA analytics queue:",e));return}
    try{fetch(ingest.url,{method:"POST",headers:{"Content-Type":"application/json",apikey:ingest.key},body:JSON.stringify(payload),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{})}catch(_){}
   };
   const sendBookOpen=()=>{
@@ -36,10 +37,11 @@
    bookOpenSent=true;sendEvent("book_open");
   };
   const sendReadingSession=()=>{
-   const seconds=Math.min(86400,Math.floor(pendingCentralMs/1000));
-   if(seconds<1)return;
-   pendingCentralMs=Math.max(0,pendingCentralMs-seconds*1000);
-   sendEvent("reading_session",{duration_seconds:seconds});
+   const seconds=Math.min(86400,Math.round(pendingCentralMs/1000));
+   if(seconds<1||!pendingCentralStart||!pendingCentralEnd)return;
+   const startedAt=new Date(pendingCentralStart).toISOString(),endedAt=new Date(pendingCentralEnd).toISOString();
+   pendingCentralMs=0;pendingCentralStart=0;pendingCentralEnd=0;
+   sendEvent("reading_session",{duration_seconds:seconds,started_at:startedAt,ended_at:endedAt});
   };
   const checkCompletion=()=>{
    if(completionSent||!bookOpenSent)return;
@@ -61,8 +63,10 @@
   };
   const tick=()=>{
    if(!active)return;
-   const now=Date.now(),elapsed=Math.max(0,Math.min(MAX_TICK,now-lastTick));lastTick=now;
+   const now=Date.now(),previousTick=lastTick,elapsed=Math.max(0,Math.min(MAX_TICK,now-lastTick));lastTick=now;
    if(!elapsed)return;
+   if(!pendingCentralStart)pendingCentralStart=previousTick;
+   pendingCentralEnd=previousTick+elapsed;
    pendingCentralMs+=elapsed;
    const data=read(),entry=data.books[String(id)]||{title:title||"Untitled book",totalMs:0,lastReadAt:null};
    entry.title=title||entry.title;entry.totalMs=Math.max(0,Number(entry.totalMs)||0)+elapsed;entry.lastReadAt=new Date(now).toISOString();
