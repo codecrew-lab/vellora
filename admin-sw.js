@@ -4,9 +4,9 @@
    only same-origin GET requests for the hub's files are handled, always
    network-first, so the newest version wins whenever there is a connection. */
 "use strict";
-const CACHE = "vellora-admin-app-v1";
+const CACHE = "vellora-admin-app-v2";
 const BASE = "/vellora/";
-const SHELL = ["admin.html", "admin.css", "admin.js", "admin-studio.css", "admin-studio.js", "cover-themes.css", "vellora-covers.css", "vellora-motion.css", "vellora-2.css", "book-quality.css", "admin-app/manifest.webmanifest", "icons/vellora-mark.png", "icons/vellora-192.png", "icons/vellora-64.png"].map(p => BASE + p);
+const SHELL = ["admin.html", "admin.css", "admin.js", "admin-studio.css", "admin-studio.js", "cover-themes.css", "vellora-covers.css", "vellora-motion.css", "vellora-2.css", "book-quality.css", "admin-app/manifest.webmanifest", "icons/vellora-mark-64.png", "icons/vellora-mark-128.png", "icons/vellora-192.png", "icons/vellora-64.png"].map(p => BASE + p);
 self.addEventListener("install", e => e.waitUntil((async () => { const c = await caches.open(CACHE); await Promise.allSettled(SHELL.map(u => c.add(u))); await self.skipWaiting(); })()));
 self.addEventListener("activate", e => e.waitUntil((async () => {
   const keys = await caches.keys();

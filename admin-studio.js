@@ -28,7 +28,7 @@
   side.className = 'av-side';
   side.setAttribute('aria-label', 'Admin Hub');
   side.innerHTML =
-    '<div class="av-brand"><img src="icons/vellora-mark.png" alt="" width="36" height="36"><span><b>VELLORA</b><small>Publishing House</small></span></div>' +
+    '<div class="av-brand"><img src="icons/vellora-mark-64.png" alt="" width="36" height="36"><span><b>VELLORA</b><small>Publishing House</small></span></div>' +
     '<nav class="av-nav" aria-label="Admin sections">' + VIEWS.map(v => '<a href="#' + v.id + '" data-av-view="' + v.id + '">' + svg(v.icon) + '<span>' + v.label + '</span>' + (v.count ? '<em class="av-badge" data-av-badge="' + v.id + '" hidden></em>' : '') + '</a>').join('') + '</nav>' +
     '<div class="av-side-foot"><button type="button" class="av-foot-link av-install" data-av-install hidden>' + svg('M12 4v11M7 10l5 5 5-5M5 20h14') + '<span>Install Admin app</span></button><a href="index.html" class="av-foot-link">' + svg('M15 18l-6-6 6-6') + '<span>View the Library</span></a><button type="button" class="av-foot-link" data-av-lock>' + svg('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3') + '<span>Lock Admin Hub</span></button></div>';
   document.body.insertBefore(side, document.body.firstChild);

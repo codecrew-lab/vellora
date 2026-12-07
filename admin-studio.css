@@ -26,7 +26,7 @@ body.av-locked .admin-card {
 body.av-locked .admin-card::before {
   content: "Publishing House"; position: relative; inset: auto; grid-row: 1 / span 3; display: flex; align-items: flex-end; min-height: 540px; padding: 48px;
   border: 0; border-radius: 0; color: var(--av-on-ink); font: 500 clamp(2.4rem, 4vw, 3.4rem)/1 var(--display); letter-spacing: -.01em;
-  background: radial-gradient(80% 60% at 20% 110%, rgba(196, 166, 108, .3), transparent 70%), url("icons/vellora-mark.png") 48px 48px / 64px no-repeat, linear-gradient(160deg, #241e17, #0f0d0a);
+  background: radial-gradient(80% 60% at 20% 110%, rgba(196, 166, 108, .3), transparent 70%), url("icons/vellora-mark-128.png") 48px 48px / 64px no-repeat, linear-gradient(160deg, #241e17, #0f0d0a);
 }
 body.av-locked .admin-card > .admin-top { grid-column: 2; margin: 0; padding: 40px 48px 0; border: 0; }
 body.av-locked .admin-card > #loginPanel { grid-column: 2; padding: 24px 48px 48px; align-self: center; }

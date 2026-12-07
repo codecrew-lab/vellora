@@ -605,3 +605,51 @@ body > footer.vf.rv, .vrv-card footer.rv { opacity: 1 !important; transform: non
 
 /* performance: sections below the first screen are painted only when near */
 main.wrap > :is(#editorsSelection, #recentlyPublished, #discoverStories, #recommendedShelf, #library, #myShelf, #activityMount, #readerReviews, #submitInvite), body > footer.vf { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* ------------------------------------------------ opening: smooth on every device
+   Only transform and opacity move during the split, so the work stays on the
+   graphics chip. Nothing large is repainted frame by frame. */
+#landing #open { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(14, 10, 7, .9) !important; }
+#landing .door, #landing.opening .door.l, #landing.opening .door.r { box-shadow: none !important; }
+#landing .door { transition-property: transform, rotate !important; }
+#landing.opening ~ main.wrap, #landing.opening ~ .top { animation: none !important; }
+#landing.opening .door, #landing.opening .op-leaf, #landing.opening .op-depth, #landing.opening .op-light { will-change: transform, opacity; }
+#landing .door-in h1 { filter: none !important; text-shadow: 0 4px 22px rgba(177, 138, 85, .22); }
+@media (prefers-reduced-motion: no-preference) {
+  /* the warm light crossing the cover: moved, not repainted */
+  #landing::before { inset: 0 -60% !important; background-size: 100% 100% !important; background-position: 0 0 !important; animation-name: vs-sweep !important; will-change: transform, opacity; }
+  @keyframes vs-sweep { 0% { opacity: 0; transform: translateX(28%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-28%); } }
+  /* the button's breathing glow: an opacity pulse instead of a repainted shadow */
+  #landing:not(.opening) #open { animation: fadeo 1.2s ease 2.6s backwards !important; }
+  #landing #open { position: relative; }
+  #landing #open::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(236, 214, 160, .7); opacity: 0; pointer-events: none; animation: vs-breathe 4.5s ease-in-out 4.2s infinite; }
+  @keyframes vs-breathe { 0%, 100% { opacity: 0; transform: scale(.97); } 50% { opacity: 1; transform: scale(1); } }
+  #landing.opening #open::before { animation: none; }
+}
+
+/* ------------------------------------------------ writers: submit, up front */
+.vh-write { display: grid; grid-template-columns: 46px minmax(0, 1fr) 36px; gap: 16px; align-items: center; max-width: 520px; margin-top: 30px; padding: 16px 16px 16px 18px; border: 1px solid var(--vs-line-strong); border-radius: 18px; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text); text-decoration: none; box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 18px 40px -30px rgba(20, 12, 4, .5); transition: transform .35s var(--vs-ease), border-color .35s, box-shadow .35s; }
+.vh-write:hover { transform: translateY(-2px); border-color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 24px 44px -28px rgba(20, 12, 4, .55); }
+.vh-write:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.vh-write-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--text); color: var(--bg); }
+.vh-write-copy { display: grid; gap: 2px; min-width: 0; }
+.vh-write-copy small { font: 600 .62rem var(--ui); letter-spacing: .24em; text-transform: uppercase; color: var(--vs-olive, var(--text2)); }
+.vh-write-copy b { font: 600 1.32rem/1.1 var(--display); letter-spacing: -.005em; }
+.vh-write-copy em { font: 400 .8rem/1.45 var(--ui); font-style: normal; color: var(--text2); }
+.vh-write-go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--vs-line-strong); transition: transform .35s var(--vs-ease), background .35s, color .35s; }
+.vh-write:hover .vh-write-go { transform: translateX(3px); background: var(--text); color: var(--bg); }
+@media (prefers-reduced-motion: no-preference) { .vh-write { animation: vh-copy 1.1s var(--vs-ease-cine) .5s both; } }
+.vn-submit-m { display: none; }
+@media (max-width: 920px) {
+  .vn-submit-m { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-right: 2px; border-radius: 999px; background: var(--text); color: var(--bg) !important; font: 600 .66rem var(--ui); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .vh-write { margin-top: 24px; }
+}
+@media (max-width: 380px) { .vn-submit-m { padding: 0 10px; letter-spacing: .1em; } .vh-write { grid-template-columns: 40px minmax(0, 1fr) 30px; gap: 12px; } .vh-write-mark { width: 40px; height: 40px; } }
+@media (max-width: 480px) {
+  .top .tlogo { gap: 9px; }
+  .top .tlogo span { letter-spacing: .24em !important; font-size: .9rem !important; }
+  .top .tb.ic { width: 40px !important; height: 40px !important; }
+  .vn-actions { gap: 0; }
+  .vn-submit-m { height: 32px; padding: 0 12px; letter-spacing: .12em; }
+}
+@media (max-width: 359px) { .top .tlogo span { display: none; } }
