@@ -621,7 +621,6 @@ main.wrap > :is(#editorsSelection, #recentlyPublished, #discoverStories, #recomm
   @keyframes vs-sweep { 0% { opacity: 0; transform: translateX(28%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-28%); } }
   /* the button's breathing glow: an opacity pulse instead of a repainted shadow */
   #landing:not(.opening) #open { animation: fadeo 1.2s ease 2.6s backwards !important; }
-  #landing #open { position: relative; }
   #landing #open::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(236, 214, 160, .7); opacity: 0; pointer-events: none; animation: vs-breathe 4.5s ease-in-out 4.2s infinite; }
   @keyframes vs-breathe { 0%, 100% { opacity: 0; transform: scale(.97); } 50% { opacity: 1; transform: scale(1); } }
   #landing.opening #open::before { animation: none; }
