@@ -77,7 +77,11 @@
     })().finally(() => { flushing = null; });
     return flushing;
   }
-  window.VelloraAnalyticsQueue = { enqueue, flush, pendingCount: async () => (await all()).length };
+  async function clear() {
+    try { const d = await db(); await new Promise((ok, no) => { const tx = d.transaction(STORE, "readwrite"); tx.objectStore(STORE).clear(); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); } catch (_) {}
+    try { localStorage.removeItem(FALLBACK); } catch (_) {}
+  }
+  window.VelloraAnalyticsQueue = { enqueue, flush, clear, pendingCount: async () => (await all()).length };
   addEventListener("online", () => { setTimeout(flush, 500); registerBackgroundSync(); });
   addEventListener("pageshow", () => { if (navigator.onLine) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) flush(); });
