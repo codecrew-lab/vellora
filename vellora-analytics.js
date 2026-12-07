@@ -85,6 +85,11 @@
       device_type: deviceType(),
       browser: browserName()
     };
+    body.occurred_at = new Date().toISOString();
+    if (window.VelloraAnalyticsQueue) {
+      window.VelloraAnalyticsQueue.enqueue(body, ING.url, ING.key).catch(function (e) { console.warn('VELLORA analytics queue:', e); });
+      return;
+    }
     try {
       fetch(ING.url, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ING.key }, body: JSON.stringify(body), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' })
         .catch(function () {});
@@ -107,8 +112,9 @@
     b.addEventListener('click', function () {
       if (enabled()) {
         setChoice('denied'); forget();
+        var clearQueue = window.VelloraAnalyticsQueue ? window.VelloraAnalyticsQueue.clear() : Promise.resolve();
         try { document.cookie.split(';').forEach(function (c) { var n = c.split('=')[0].trim(); if (/^_ga/.test(n)) document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname; }); } catch (_) {}
-        location.reload();
+        Promise.resolve(clearQueue).finally(function () { location.reload(); });
       } else { setChoice('granted'); loadGA(); sendPageView(); b.textContent = 'Turn off visitor counting'; }
     });
     p.appendChild(b); f.appendChild(p);
