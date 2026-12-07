@@ -55,7 +55,7 @@ Errors with `status` 401 or 403 show "Please sign in again". Any other error sho
 
 ### Data available today
 
-VELLORA's public site sends **page views only** to Google Analytics 4 (`G-KKV5TFYVRM`). Countries are not shown, which is the owner's choice. Reading figures, book opens and completions are not collected anywhere yet, so those sections stay "Not measured" until the backend provides them. Reading GA4 data in the browser needs a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
+VELLORA sends page views to Google Analytics 4 (`G-KKV5TFYVRM`) and to the separate VELLORA Analytics project. The reader sends privacy-minimised `book_open`, `reading_session` (active seconds, flushed at most every five minutes and on pause), and `reading_complete` events through `analytics-ingest`. It never sends manuscript text, search terms, review content, names, emails, or form values. Countries are not collected, which is the owner's choice. The central reading charts become populated after the updated `analytics-ingest` Edge Function is deployed to the separate analytics project; the function source is in `supabase/functions/analytics-ingest/index.ts`. Deploy that function to project `ossyryzkucqgybztuecj` before expecting new reading events. The existing `analytics_events` table already supports these event types and fields, so this change does not require a database migration. Reading GA4 data in the browser would still need a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
 
 ## Chart colours
 
