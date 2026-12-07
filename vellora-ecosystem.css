@@ -209,3 +209,10 @@ main.wrap .vx-list-btn.on{color:#8a5a22;border-color:#b8893f}
 .vx-nt-foot,.vx-nt-head{text-align:left}
 @media (max-width:400px){.vn-actions .tb.ic{width:36px!important;min-width:36px!important;padding:0!important}.vn-actions .vn-submit-m{padding-inline:11px!important}.vx-bell-n{right:0}}
 @media (max-width:379px){.top .tlogo span{display:none}}
+
+/* Author submission tracking */
+.vx-tracking{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:8px;font-family:var(--ui,system-ui,sans-serif)}
+.vx-tracking small{width:100%;color:var(--text2);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+.vx-tracking code{font-size:.78rem;letter-spacing:.08em;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface);overflow-wrap:anywhere}
+.vx-tracking button{font:inherit;font-size:.76rem;padding:5px 9px;border:1px solid var(--border);border-radius:5px}
+.vx-author-feedback{margin:9px 0 0;padding:9px 12px;border-left:2px solid var(--accent);background:var(--surface);font-size:.86rem;color:var(--text)}
