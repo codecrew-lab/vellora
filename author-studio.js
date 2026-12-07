@@ -231,7 +231,7 @@
       const { error: uploadError } = await client.storage.from('submission-files').upload(path, f, { contentType: 'application/pdf', upsert: false });
       if (uploadError) throw uploadError;
       const trackingCode = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase().match(/.{1,8}/g).join('-');
-       const trackingDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(trackingCode.toLowerCase()));
+       const trackingDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(trackingCode));
        const trackingHash = Array.from(new Uint8Array(trackingDigest), b => b.toString(16).padStart(2, '0')).join('');
        const { error } = await client.from('book_submissions').insert({ title: String(values.get('title') || '').trim(), author: String(values.get('author') || '').trim(), genre: String(values.get('genre') || ''), language: String(values.get('language') || 'English').trim(), description: String(values.get('description') || '').trim(), cover_style: String(values.get('cover_style') || 'nocturne'), pdf_path: path, manuscript_content: null, tracking_hash: trackingHash });
       if (error) { await client.storage.from('submission-files').remove([path]); throw error; }
