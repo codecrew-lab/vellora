@@ -41,6 +41,7 @@ export default {
     return {
       books,
       categories: share(opens, [['Drama', 31], ['Romance', 24], ['Mystery', 18], ['Poetry', 15], ['Fantasy', 12]]).map((x) => ({ name: x.name, opens: x.value })),
+      bookTime: books.map((b) => ({ id: b.id, title: b.title, sessions: Math.max(0, Math.round(b.opens * 0.7)), totalMs: Math.max(0, Math.round(b.opens * 0.7)) * (360 + Math.round(r() * 900)) * 1000 })),
       sessionsDaily: d.map((x) => { const sessions = Math.round(x.visitors * 0.58), seconds = 420 + Math.round(rand(seedOf(x.date + 's'))() * 360); return { date: x.date, sessions, totalMs: sessions * seconds * 1000 }; }),\n      sessions: [],
       completionRate: sum(books, 'completions') / Math.max(1, sum(books, 'opens'))
     };
