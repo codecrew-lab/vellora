@@ -7,8 +7,7 @@ alter table public.analytics_events
   add column if not exists duration_ms bigint;
 
 create unique index if not exists analytics_events_client_event_id_uidx
-  on public.analytics_events (client_event_id)
-  where client_event_id is not null;
+  on public.analytics_events (client_event_id);
 
 alter table public.analytics_events
   drop constraint if exists analytics_events_duration_ms_range_check;
