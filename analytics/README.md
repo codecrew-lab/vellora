@@ -44,7 +44,7 @@ Each range is `{ from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', timeZone: 'Asia/Kolkata' 
 |---|---|
 | `getOverview(range)` | `{ current: Totals, previous: Totals \| null }`. `Totals = { pageViews, visitors, returning, readingSessions, totalReadingMs }`. `previous` is the same number of days just before `from`. |
 | `getTraffic(range)` | `{ daily: [{ date, visitors, pageViews }], sources: [{ name, visitors }], pages: [{ path, title, pageViews }] }` |
-| `getReading(range)` | `{ books: [{ id, title, opens, completions }], categories: [{ name, opens }], sessionsDaily: [{ date, sessions, totalMs }], sessions: [{ bookId, bookTitle, startedAt, endedAt, durationMs }], completionRate: 0..1 }` |
+| `getReading(range)` | `{ books: [{ id, title, opens, completions }], categories: [{ name, opens }], sessionsDaily: [{ date, sessions, totalMs }], bookTime: [{ id, title, sessions, totalMs }], sessions: [{ bookId, bookTitle, startedAt, endedAt, durationMs }], completionRate: 0..1 }` |
 | `getAudience(range)` | `{ devices: [{ name, visitors }], browsers: [...], countries: [...] \| null, newReturningDaily: [{ date, new, returning }] }` |
 | `getActivity({ limit })` | Newest first: `[{ at: ISO time, type: 'page_view' \| 'book_open' \| …, label, detail }]` |
 | `auth.getSession()`, `auth.signIn({ email, password })`, `auth.signOut()` | Session or `null`. `signIn` throws an `Error` with a message that is safe to show. |
