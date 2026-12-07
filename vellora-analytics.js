@@ -1,5 +1,5 @@
 /* VELLORA visitor counting.
-   Owner's choice (2026-12-07): on automatically, no consent box; only visitor and page counts.
+   Owner's choice (2026-12-07): on automatically, no consent box; limited visitor, page and reading metrics.
    Two destinations: Google Analytics receives page views; VELLORA Analytics receives page views and reader events:
    1. Google Analytics 4 (gaId in config.js). Google Signals and ad personalisation are off.
    2. VELLORA Analytics ingestion API (analyticsIngest in config.js): page_view per page load, plus book_open, reading_session and reading_complete from the reader
