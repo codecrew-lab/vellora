@@ -21,7 +21,7 @@ export default {
     await wait();
     const n = days(range).length, prevTo = new Date(Date.parse(range.from + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
     const prevFrom = new Date(Date.parse(prevTo + 'T00:00:00Z') - (n - 1) * 864e5).toISOString().slice(0, 10);
-    const tot = (r) => { const d = dailyRows(r), v = sum(d, 'visitors'); return { pageViews: sum(d, 'pageViews'), visitors: Math.round(v * 0.72), returning: Math.round(v * 0.31), readingSessions: Math.round(v * 0.58), avgReadingSeconds: 540 + Math.round(rand(seedOf(r.from))() * 160) }; };
+    const tot = (r) => { const d = dailyRows(r), v = sum(d, 'visitors'); return { pageViews: sum(d, 'pageViews'), visitors: Math.round(v * 0.72), returning: Math.round(v * 0.31), readingSessions: Math.round(v * 0.58), totalReadingMs: Math.round(Math.round(v * 0.58) * (540 + Math.round(rand(seedOf(r.from))() * 160)) * 1000) }; };
     return { current: tot(range), previous: tot({ from: prevFrom, to: prevTo }) };
   },
   async getTraffic(range) {
@@ -41,7 +41,7 @@ export default {
     return {
       books,
       categories: share(opens, [['Drama', 31], ['Romance', 24], ['Mystery', 18], ['Poetry', 15], ['Fantasy', 12]]).map((x) => ({ name: x.name, opens: x.value })),
-      sessionsDaily: d.map((x) => ({ date: x.date, sessions: Math.round(x.visitors * 0.58), avgSeconds: 420 + Math.round(rand(seedOf(x.date + 's'))() * 360) })),
+      sessionsDaily: d.map((x) => { const sessions = Math.round(x.visitors * 0.58), seconds = 420 + Math.round(rand(seedOf(x.date + 's'))() * 360); return { date: x.date, sessions, totalSeconds: sessions * seconds, totalMs: sessions * seconds * 1000 }; }),\n      sessions: [],
       completionRate: sum(books, 'completions') / Math.max(1, sum(books, 'opens'))
     };
   },
