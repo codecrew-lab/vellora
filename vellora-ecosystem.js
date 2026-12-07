@@ -385,6 +385,76 @@
     });
   }
 
-  function init() { initLists(); initReader(); initSubmit(); }
+  /* ---------- Today's reading card (home) ----------
+     Reads only what this browser already records: reading-analytics.js time per day and per
+     book, and the reader's saved page progress. Nothing new is stored or sent. */
+  var RA_KEY = 'vellora.reading-analytics.v1';
+  function dayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtMin(ms) { var m = Math.floor(Math.max(0, ms) / 60000), h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m + 'm'; }
+  function todayStats() {
+    var ra = read(RA_KEY, null) || {}, days = ra.days || {}, books = ra.books || {}, now = new Date();
+    var week = [], i, d;
+    for (i = 6; i >= 0; i--) { d = new Date(now); d.setDate(now.getDate() - i); week.push({ d: d, ms: Number(days[dayKey(d)]) || 0 }); }
+    var MIN = 60000, streak = 0, start = (Number(days[dayKey(now)]) || 0) >= MIN ? 0 : 1;
+    for (i = start; i < 3650; i++) { d = new Date(now); d.setDate(now.getDate() - i); if ((Number(days[dayKey(d)]) || 0) >= MIN) streak++; else break; }
+    var recent = read('vellora.recent', []), cur = null;
+    var ids = Object.keys(books).sort(function (a, b) { return String(books[b].lastReadAt || '').localeCompare(String(books[a].lastReadAt || '')); });
+    (Array.isArray(recent) ? recent : []).concat(ids).some(function (id) {
+      var p = read('vellora.progress.' + id, null); if (!p) return false;
+      var page = Math.max(1, Number(p.page) || 1), total = Math.max(1, Number(p.totalPages) || Number(p.total) || 1), raw = Number(p.percent);
+      var pct = Math.round(Number.isFinite(raw) && raw > 0 ? raw : page / total * 100);
+      if (!(pct > 0 && pct < 100)) return false;
+      cur = { id: String(id), pct: Math.min(99, pct), page: page, total: total, ms: Number((books[id] || {}).totalMs) || 0, title: (books[id] || {}).title || '' };
+      return true;
+    });
+    return { today: week[6].ms, weekMs: week.reduce(function (a, x) { return a + x.ms; }, 0), week: week, streak: streak, readToday: start === 0, cur: cur };
+  }
+  var todayHtml = '';
+  function renderToday() {
+    var host = $('#vxToday'); if (!host) return;
+    var s = todayStats(), peak = Math.max(60000, Math.max.apply(null, s.week.map(function (x) { return x.ms; })));
+    var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var bars = s.week.map(function (x, i) {
+      var h = x.ms ? Math.max(8, Math.round(x.ms / peak * 100)) : 0;
+      return '<li' + (i === 6 ? ' class="is-today"' : '') + '><i style="height:' + h + '%"></i><span aria-hidden="true">' + names[x.d.getDay()] + '</span><b class="vx-sr">' + esc(x.d.toLocaleDateString(undefined, { weekday: 'long' })) + ': ' + fmtMin(x.ms) + '</b></li>';
+    }).join('');
+    var streakNote = s.streak ? (s.readToday ? 'Kept today' : 'Read today to keep it') : 'Read a minute to start one';
+    var book;
+    if (s.cur) {
+      var c = s.cur, card = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(c.id) : c.id) + '"]');
+      var title = c.title || (card && (card.querySelector('h3') || {}).textContent) || 'Your current book';
+      var cv = card && card.querySelector('.cover');
+      var left = c.pct >= 5 && c.ms >= 120000 ? Math.max(1, Math.round(c.ms * (100 - c.pct) / c.pct / 60000)) : 0;
+      var leftTxt = left ? (left >= 60 ? 'about ' + Math.floor(left / 60) + 'h ' + (left % 60) + 'm left at your pace' : 'about ' + left + ' min left at your pace') : 'page ' + c.page + ' of ' + c.total;
+      book = '<div class="vx-td-book">' + (cv ? '<span class="vx-td-cover" aria-hidden="true">' + cv.outerHTML + '</span>' : '') +
+        '<div class="vx-td-bk"><small>Now reading</small><b>' + esc(title) + '</b><span class="vx-td-bar" aria-hidden="true"><i style="width:' + c.pct + '%"></i></span><em>' + c.pct + '% · ' + esc(leftTxt) + '</em></div>' +
+        '<a class="vx-td-go" href="reader.html?id=' + encodeURIComponent(c.id) + '" aria-label="Continue reading ' + esc(title) + '">Continue</a></div>';
+    } else {
+      book = '<div class="vx-td-book vx-td-none"><div class="vx-td-bk"><small>Now reading</small><b>Nothing open yet</b><em>Open any book and your progress shows here.</em></div><a class="vx-td-go" href="#library">Browse</a></div>';
+    }
+    var html = '<div class="vx-td-head"><div><small>Your reading · on this device</small><h2>Today’s reading</h2></div><time>' + esc(new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })) + '</time></div>' +
+      '<div class="vx-td-grid">' +
+      '<div class="vx-td-tile vx-td-main"><span>Today</span><strong>' + fmtMin(s.today) + '</strong><ol class="vx-td-week" aria-label="Reading time, last 7 days">' + bars + '</ol></div>' +
+      '<div class="vx-td-tile"><span>Streak</span><strong>' + s.streak + '<small>' + (s.streak === 1 ? ' day' : ' days') + '</small></strong><em>' + streakNote + '</em></div>' +
+      '<div class="vx-td-tile"><span>This week</span><strong>' + fmtMin(s.weekMs) + '</strong><em>Last 7 days</em></div>' +
+      book + '</div>';
+    if (html === todayHtml) return;
+    todayHtml = html; host.innerHTML = html;
+  }
+  function initToday() {
+    var discover = $('#discover'), lib = $('#library'); if (!discover || !lib) return;
+    var sec = document.createElement('section');
+    sec.id = 'vxToday'; sec.className = 'vx-today'; sec.setAttribute('aria-label', 'Today’s reading');
+    discover.parentNode.insertBefore(sec, discover.nextSibling);
+    renderToday();
+    var t = null, soon = function () { clearTimeout(t); t = setTimeout(renderToday, 250); };
+    window.addEventListener('storage', function (e) { if (!e.key || e.key === RA_KEY || e.key === 'vellora.recent' || e.key.indexOf('vellora.progress.') === 0) soon(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') soon(); });
+    window.addEventListener('pageshow', soon);
+    setInterval(function () { if (document.visibilityState === 'visible') renderToday(); }, 60000);
+    new MutationObserver(soon).observe(lib, { childList: true, subtree: true });
+  }
+
+  function init() { initLists(); initToday(); initReader(); initSubmit(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
