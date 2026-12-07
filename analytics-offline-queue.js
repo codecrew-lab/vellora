@@ -64,11 +64,25 @@
     });
   }
   function retry(record) {
-    record.attempts = (record.attempts || 0) + 1;
-    var delay = Math.min(60 * 60 * 1000, 2000 * Math.pow(2, Math.min(record.attempts, 10)));
-    record.nextAttemptAt = Date.now() + delay;
-    record.updatedAt = Date.now();
-    return put(record);
+    return transaction('readwrite', function (store) {
+      var req = store.get(record.id);
+      req.onsuccess = function () {
+        var current = req.result;
+        if (!current || current.updatedAt !== record.updatedAt) return;
+        current.attempts = (current.attempts || 0) + 1;
+        var delay = Math.min(60 * 60 * 1000, 2000 * Math.pow(2, Math.min(current.attempts, 10)));
+        current.nextAttemptAt = Date.now() + delay;
+        current.updatedAt = Date.now();
+        store.put(current);
+      };
+    }).catch(function () {
+      var rows = fallbackRead(), current = rows.find(function (x) { return x.id === record.id; });
+      if (!current || current.updatedAt !== record.updatedAt) return;
+      current.attempts = (current.attempts || 0) + 1;
+      current.nextAttemptAt = Date.now() + Math.min(60 * 60 * 1000, 2000 * Math.pow(2, Math.min(current.attempts, 10)));
+      current.updatedAt = Date.now();
+      fallbackWrite(rows);
+    });
   }
   function enqueue(payload) {
     if (!payload || !payload.client_event_id || !config()) return Promise.resolve(false);
