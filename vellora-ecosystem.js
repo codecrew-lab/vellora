@@ -37,7 +37,7 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    requestAnimationFrame(function () { wrap.classList.add('show'); var f = wrap.querySelector('[data-vx-autofocus]') || wrap.querySelector('.vx-sheet button,.vx-sheet input,.vx-sheet textarea'); if (f) f.focus(); });
+    setTimeout(function () { wrap.classList.add('show'); var f = wrap.querySelector('[data-vx-autofocus]') || wrap.querySelector('.vx-sheet button,.vx-sheet input,.vx-sheet textarea'); if (f) f.focus(); }, 16);
     return wrap;
   }
   function closeSheet() {
@@ -163,8 +163,13 @@
       var b = bookFromCard(btn.closest('.book-card')); if (b) listPicker(b);
     }, true);
     refreshCardButtons();
-    var pending = false;
-    new MutationObserver(function () { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; refreshCardButtons(); }); }).observe(document.body, { childList: true, subtree: true });
+    /* re-add list buttons whenever the library re-renders its cards. A timer, not
+       requestAnimationFrame: a paused frame (background tab, dialog) must never block later updates. */
+    var pending = null;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () { pending = null; refreshCardButtons(); }, 60);
+    }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('storage', function (e) { if (e.key === LISTS_KEY) { renderListsSection(); refreshCardButtons(); } });
   }
 
@@ -298,6 +303,14 @@
     tools.insertBefore(qb, $('#reportBookProblem') || $('#gear'));
     qb.addEventListener('click', function () { var s = selectionInBook(); openQuoteSheet(s ? s.text : '', s ? s.page : null); });
 
+    /* Escape closes the reader's open panels, topmost first (keyboard accessibility) */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || $('.vx-sheet-wrap')) return;
+      var cp = $('#contentsPanel'), rs = $('#reviewSheet'), gear = $('#gear');
+      if (cp && cp.classList.contains('show') && $('#contentsClose')) { $('#contentsClose').click(); return; }
+      if (rs && !rs.hidden && $('#reviewClose')) { $('#reviewClose').click(); return; }
+      if (gear && gear.getAttribute('aria-expanded') === 'true') { gear.click(); gear.focus(); }
+    });
     var panel = $('#panel');
     if (panel) {
       var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'mi'; lb.id = 'vxReaderList'; lb.textContent = 'Add this book to a reading list';
@@ -643,7 +656,7 @@
       '<div class="vx-nt-foot"><div class="vx-nt-pushbox"></div><label class="vx-nt-switch"><input type="checkbox" data-nt-remind><span><b>Reading reminders</b><small>Show a nudge here when you haven’t opened your current book for a day.</small></span></label><p class="vx-note">Your notification list is kept on this device.</p></div>';
     document.body.appendChild(p);
     var scrim = document.createElement('div'); scrim.className = 'vx-nt-scrim'; scrim.hidden = true; document.body.appendChild(scrim);
-    function open() { p.hidden = false; scrim.hidden = false; bell.setAttribute('aria-expanded', 'true'); renderPanel(); requestAnimationFrame(function () { p.classList.add('show'); var f = p.querySelector('.vx-nt-item') || p.querySelector('[data-nt-close]'); if (f) f.focus(); }); refreshNotifs(); }
+    function open() { p.hidden = false; scrim.hidden = false; bell.setAttribute('aria-expanded', 'true'); renderPanel(); setTimeout(function () { p.classList.add('show'); var f = p.querySelector('.vx-nt-item') || p.querySelector('[data-nt-close]'); if (f) f.focus(); }, 16); refreshNotifs(); }
     function close(focusBell) { if (p.hidden) return; p.classList.remove('show'); p.hidden = true; scrim.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (focusBell) bell.focus(); }
     bell.addEventListener('click', function () { if (p.hidden) open(); else close(false); });
     scrim.addEventListener('click', function () { close(false); });
