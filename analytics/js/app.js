@@ -235,7 +235,7 @@ function overview(grid) {
       tile('Page views', cur.pageViews, fmt.int, prev.pageViews, byDate(daily, 'pageViews', dates)),
       tile('Returning visitors', cur.returning, fmt.int, prev.returning),
       tile('Reading sessions', cur.readingSessions, fmt.int, prev.readingSessions),
-      tile('Total reading time', cur.totalReadingSeconds, fmt.duration, prev.totalReadingSeconds)
+      tile('Total reading time', cur.totalReadingMs, fmt.durationMs, prev.totalReadingMs)
     );
     hero.body.appendChild(tiles);
   }
@@ -296,7 +296,7 @@ function reading(grid) {
     const tiles = h('div', 'vxa-tiles');
     tiles.append(
       tile('Reading sessions', o.current && o.current.readingSessions, fmt.int, o.previous && o.previous.readingSessions),
-      tile('Total reading time', o.current && o.current.totalReadingSeconds, fmt.duration, o.previous && o.previous.totalReadingSeconds),
+      tile('Total reading time', o.current && o.current.totalReadingMs, fmt.durationMs, o.previous && o.previous.totalReadingMs),
       tile('Completion rate', r.data.completionRate, fmt.pct, null)
     );
     top.body.appendChild(tiles);
@@ -310,8 +310,8 @@ function reading(grid) {
   else { const dates = datesOf(state.range); lineChart(tl.body, { dates, series: [{ key: 'sessions', label: 'Reading sessions', tone: 's1', values: byDate(r.data.sessionsDaily, 'sessions', dates) }], label: 'Reading sessions per day' }); }
   const du = card('Total reading time', 'Sum of recorded reading-session durations', { wide: true }); grid.appendChild(du.el);
   const b3 = blk('Reading duration');
-  if (b3) du.body.appendChild(b3); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.some((x) => x.totalSeconds != null)) du.body.appendChild(empty('Not collected', 'Reading time is not collected yet.'));
-  else { const dates = datesOf(state.range); lineChart(du.body, { dates, series: [{ key: 'total', label: 'Total reading time', tone: 's2', values: byDate(r.data.sessionsDaily, 'totalSeconds', dates) }], label: 'Total reading time per day', format: fmt.duration, area: false }); }
+  if (b3) du.body.appendChild(b3); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.some((x) => x.totalMs != null)) du.body.appendChild(empty('Not collected', 'Reading time is not collected yet.'));
+  else { const dates = datesOf(state.range); lineChart(du.body, { dates, series: [{ key: 'total', label: 'Total reading time', tone: 's2', values: byDate(r.data.sessionsDaily, 'totalMs', dates) }], label: 'Total reading time per day', format: fmt.durationMs, area: false }); }
 
   const exact = card('Exact reading sessions', 'Each recorded session, with its actual start, end and duration in India time', { wide: true }); grid.appendChild(exact.el);
   const sessionBlock = blk('Exact reading sessions');
@@ -325,7 +325,7 @@ function reading(grid) {
         book: x.bookTitle,
         started: dateTime(x.startedAt),
         ended: dateTime(x.endedAt),
-        duration: x.durationSeconds == null ? '—' : fmt.duration(x.durationSeconds)
+        duration: x.durationMs == null ? (x.durationSeconds == null ? '—' : fmt.duration(x.durationSeconds)) : fmt.durationMs(x.durationMs)
       }));
       exact.body.appendChild(tableView([
         { key: 'book', label: 'Book' },
@@ -388,13 +388,13 @@ function download(name, header, rows) {
 function exportsList() {
   const d = state.data, ok = (x) => x && x.status === 'ok';
   return [
-    ['Summary', 'Totals for the period and the one before it', ok(d.overview), () => { const c = d.overview.data.current || {}, p = d.overview.data.previous || {}; download('summary', ['Metric', 'This period', 'Previous period'], [['Period', state.range.from + ' to ' + state.range.to, previousRange(state.range).from + ' to ' + previousRange(state.range).to], ['Visitors', c.visitors, p.visitors], ['Page views', c.pageViews, p.pageViews], ['Returning visitors', c.returning, p.returning], ['Reading sessions', c.readingSessions, p.readingSessions], ['Total reading seconds', c.totalReadingSeconds, p.totalReadingSeconds]]); }],
+    ['Summary', 'Totals for the period and the one before it', ok(d.overview), () => { const c = d.overview.data.current || {}, p = d.overview.data.previous || {}; download('summary', ['Metric', 'This period', 'Previous period'], [['Period', state.range.from + ' to ' + state.range.to, previousRange(state.range).from + ' to ' + previousRange(state.range).to], ['Visitors', c.visitors, p.visitors], ['Page views', c.pageViews, p.pageViews], ['Returning visitors', c.returning, p.returning], ['Reading sessions', c.readingSessions, p.readingSessions], ['Total reading milliseconds', c.totalReadingMs, p.totalReadingMs]]); }],
     ['Daily traffic', 'Visitors and page views per day', ok(d.traffic) && d.traffic.data.daily, () => download('daily-traffic', ['Date', 'Visitors', 'Page views'], d.traffic.data.daily.map((r) => [r.date, r.visitors, r.pageViews]))],
     ['Traffic sources', 'Visitors by source', ok(d.traffic) && d.traffic.data.sources, () => download('sources', ['Source', 'Visitors'], d.traffic.data.sources.map((r) => [r.name, r.visitors]))],
     ['Pages', 'Page views by page', ok(d.traffic) && d.traffic.data.pages, () => download('pages', ['Page', 'Path', 'Page views'], d.traffic.data.pages.map((r) => [r.title, r.path, r.pageViews]))],
     ['Books', 'Opens and completions by book', ok(d.reading) && d.reading.data.books, () => download('books', ['Book', 'Opens', 'Completions'], d.reading.data.books.map((r) => [r.title, r.opens, r.completions]))],
     ['Categories', 'Book opens by genre', ok(d.reading) && d.reading.data.categories, () => download('categories', ['Category', 'Opens'], d.reading.data.categories.map((r) => [r.name, r.opens]))],
-    ['Exact reading sessions', 'Individual session start, end and duration in India time', ok(d.reading) && d.reading.data.sessions, () => download('exact-reading-sessions', ['Book', 'Started (IST)', 'Ended (IST)', 'Duration seconds'], (d.reading.data.sessions || []).map((r) => [r.bookTitle, r.startedAt ? new Date(r.startedAt).toLocaleString('en-IN', { timeZone: TZ }) : '', r.endedAt ? new Date(r.endedAt).toLocaleString('en-IN', { timeZone: TZ }) : '', r.durationSeconds]))],
+    ['Exact reading sessions', 'Individual session start, end and duration in India time', ok(d.reading) && d.reading.data.sessions, () => download('exact-reading-sessions', ['Book', 'Started (IST)', 'Ended (IST)', 'Duration milliseconds'], (d.reading.data.sessions || []).map((r) => [r.bookTitle, r.startedAt ? new Date(r.startedAt).toLocaleString('en-IN', { timeZone: TZ }) : '', r.endedAt ? new Date(r.endedAt).toLocaleString('en-IN', { timeZone: TZ }) : '', r.durationMs ?? (r.durationSeconds == null ? '' : r.durationSeconds * 1000)]))],
     ['Devices and browsers', 'Visitors by device and browser', ok(d.audience) && (d.audience.data.devices || d.audience.data.browsers), () => download('devices-browsers', ['Type', 'Name', 'Visitors'], [...(d.audience.data.devices || []).map((r) => ['Device', r.name, r.visitors]), ...(d.audience.data.browsers || []).map((r) => ['Browser', r.name, r.visitors])])]
   ];
 }
