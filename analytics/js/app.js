@@ -296,7 +296,7 @@ function reading(grid) {
     const tiles = h('div', 'vxa-tiles');
     tiles.append(
       tile('Reading sessions', o.current && o.current.readingSessions, fmt.int, o.previous && o.previous.readingSessions),
-      tile('Average reading time', o.current && o.current.avgReadingSeconds, fmt.duration, o.previous && o.previous.avgReadingSeconds),
+      tile('Total reading time', o.current && o.current.totalReadingSeconds, fmt.duration, o.previous && o.previous.totalReadingSeconds),
       tile('Completion rate', r.data.completionRate, fmt.pct, null)
     );
     top.body.appendChild(tiles);
