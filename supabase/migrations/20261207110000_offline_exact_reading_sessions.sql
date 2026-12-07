@@ -151,6 +151,11 @@ begin
         from (select book_id,max(book_title) book_title,count(*) filter(where event_type='book_open') opens,
           count(*) filter(where event_type='reading_complete') completions from public.analytics_events
           where occurred_at>=v_start and occurred_at<v_end and book_id is not null group by book_id) x),'[]'::jsonb),
+      'bookTime',coalesce((select jsonb_agg(jsonb_build_object('id',x.book_id,'title',coalesce(x.book_title,x.book_id),'sessions',x.sessions,'totalMs',x.total_ms) order by x.total_ms desc)
+        from (select book_id,max(book_title) book_title,count(*) sessions,
+          coalesce(sum(coalesce(duration_ms, duration_seconds::bigint * 1000)),0) total_ms
+          from public.analytics_events where event_type='reading_session' and occurred_at>=v_start and occurred_at<v_end
+            and book_id is not null group by book_id) x),'[]'::jsonb),
       'categories',coalesce((select jsonb_agg(jsonb_build_object('name',x.category,'opens',x.opens) order by x.opens desc)
         from (select category,count(*) opens from public.analytics_events where event_type='book_open' and occurred_at>=v_start and occurred_at<v_end
           and category is not null group by category order by 2 desc limit 15) x),'[]'::jsonb),
