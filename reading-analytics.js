@@ -67,8 +67,8 @@
    const now=Date.now(),previousTick=lastTick,mono=performance.now(),elapsed=Math.max(0,Math.min(MAX_TICK,Math.round(mono-lastTickMono)));lastTick=now;lastTickMono=mono;
    if(!elapsed)return;
    if(!pendingCentralStart)pendingCentralStart=previousTick;
-   pendingCentralEnd=previousTick+elapsed;
    pendingCentralMs+=elapsed;
+   pendingCentralEnd=pendingCentralStart+pendingCentralMs;
    const data=read(),entry=data.books[String(id)]||{title:title||"Untitled book",totalMs:0,lastReadAt:null};
    entry.title=title||entry.title;entry.totalMs=Math.max(0,Number(entry.totalMs)||0)+elapsed;entry.lastReadAt=new Date(now).toISOString();
    data.books[String(id)]=entry;const day=dayKey(now);data.days[day]=(Number(data.days[day])||0)+elapsed;write(data);sendReadingSession(false);
