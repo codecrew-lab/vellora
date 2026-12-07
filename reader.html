@@ -232,36 +232,69 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .vellora-music-player{position:fixed;right:16px;bottom:16px;z-index:95;width:min(310px,calc(100vw - 24px));padding:13px 15px 12px;background:rgba(28,21,17,.96);color:#ead9b8;border:1px solid rgba(205,169,105,.5);border-radius:13px;box-shadow:0 12px 38px rgba(0,0,0,.3);font-family:var(--ui,Arial,sans-serif);backdrop-filter:blur(12px);display:none}.vellora-music-player.active{display:block}.vellora-music-close{width:27px;height:27px;flex:0 0 27px;border:1px solid rgba(205,169,105,.45);border-radius:50%;background:transparent;color:#ead9b8;font-size:18px;line-height:1;cursor:pointer}.vellora-music-fab{position:fixed;right:16px;bottom:18px;z-index:120;width:54px;height:54px;border:1px solid #b99a65;border-radius:50%;background:#241a12;color:#e3c486;box-shadow:0 8px 25px rgba(0,0,0,.35);font-size:25px;display:none;align-items:center;justify-content:center;cursor:pointer}.vellora-music-fab.show{display:flex}.vellora-music-player{max-height:min(46vh,360px);overflow:auto}.vellora-music-heading{display:flex;align-items:center;gap:10px}.vellora-music-note{font-size:25px;color:#d7b77c}.vellora-music-heading div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.vellora-music-heading strong{font-size:10px;letter-spacing:.19em}.vellora-music-heading small{font-size:11px;color:#c6b69d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vellora-music-play{width:35px;height:35px;border:1px solid #b99a65;border-radius:50%;background:#d5b77d;color:#241a12;font-size:14px;cursor:pointer}.vellora-music-track-label,.vellora-music-volume label{display:block;margin:12px 0 5px;font-size:9px;letter-spacing:.16em;color:#c6b69d}.vellora-music-track{width:100%;padding:8px 9px;border:1px solid rgba(205,169,105,.35);border-radius:7px;background:#211812;color:#f0e4cd;font-size:12px}.vellora-music-volume{display:flex;align-items:center;gap:9px}.vellora-music-volume label{margin:0;white-space:nowrap}.vellora-music-volume input{min-width:0;flex:1;accent-color:#d5b77d}.vellora-music-volume span{width:34px;text-align:right;font-size:10px;font-variant-numeric:tabular-nums}@media(max-width:520px){.vellora-music-player{right:10px;bottom:10px;width:min(285px,calc(100vw - 20px));padding:10px 12px}.vellora-music-track-label,.vellora-music-volume label{margin-top:8px}}
 
 
-/* Premium HTML Author's Note page: separate from story text. */
-.va-author-note-page{display:flex;align-items:center;justify-content:center;text-align:center;overflow:auto!important;background:radial-gradient(ellipse at 50% 35%,rgba(120,131,90,.10),transparent 58%),linear-gradient(145deg,#fffef8,#f3f3e9)!important;color:#596342!important;padding:18px!important}
+/* Final keepsake page: a sealed letter from VELLORA (separate from story text). */
+.va-author-note-page{display:flex;align-items:flex-start;justify-content:center;text-align:center;overflow:auto!important;background:radial-gradient(ellipse at 50% 30%,rgba(190,150,90,.14),transparent 60%),linear-gradient(160deg,#fdf9ef,#f1e8d6)!important;color:#3b2a1d!important;padding:18px!important;scrollbar-width:thin}
 .va-author-note-page:before,.va-author-note-page:after{display:none!important}
-.va-note-wrap{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:22px 12px}
-.va-note-kicker{font:600 .55rem var(--ui);letter-spacing:.2em;color:#78835a}
-.va-note-eyebrow{font:italic .9rem var(--display);color:#68764d;margin:18px 0 4px!important;text-indent:0!important;text-align:center!important}
-.va-note-wrap h2{font:500 clamp(2rem,6vw,3rem)/.98 var(--display)!important;color:#596342!important;margin:0 0 8px!important;text-align:center!important}
-.va-note-hint{font:italic .8rem var(--body);color:#806849;margin:8px 0 22px!important;text-indent:0!important;text-align:center!important}
-.va-envelope{position:relative;flex:none;width:min(250px,68vw);height:158px;border:0!important;background:transparent!important;perspective:900px;cursor:pointer;filter:drop-shadow(0 16px 16px rgba(65,43,20,.2));transition:transform .35s}
-.va-envelope:hover{transform:translateY(-4px)}
-.va-envelope-back,.va-envelope-front,.va-envelope-flap{position:absolute;inset:0;border:1px solid #b69a6d;border-radius:4px;background:#ead9b8}
-.va-envelope-back{background:linear-gradient(145deg,#f8efdd,#dfc9a2)}
-.va-envelope-letter{position:absolute;left:9%;right:9%;top:10%;height:78%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fffef8;border:1px solid #c9cdb7;color:#596342;font:600 .58rem var(--ui);letter-spacing:.14em;transition:transform .9s cubic-bezier(.2,.8,.2,1);z-index:1}
-.va-envelope-letter span{font-size:1.5rem}
-.va-envelope-flap{z-index:4;clip-path:polygon(0 0,100% 0,50% 58%);background:linear-gradient(145deg,#dfc69b,#c9aa76);transform-origin:top;transition:transform .75s cubic-bezier(.2,.8,.2,1);backface-visibility:hidden}
-.va-envelope-front{z-index:3;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background:linear-gradient(145deg,#f0dfbd,#d9c095)}
-.va-envelope-seal{position:absolute;z-index:5;left:50%;top:54%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#a64b3c,#69251f);color:#f4dfb4;border:2px solid #d4b47a;font:600 1rem var(--display);box-shadow:0 3px 8px #68402b66;transition:opacity .25s,transform .45s}
+.va-note-wrap{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:22px 12px 28px}
+.va-note-kicker{font:600 .56rem var(--ui);letter-spacing:.24em;color:#9a7440}
+.va-note-eyebrow{font:italic .95rem var(--display);color:#7a6550;margin:16px 0 6px!important;text-indent:0!important;text-align:center!important}
+.va-note-wrap h2{font:500 clamp(2rem,6vw,2.9rem)/1 var(--display)!important;color:#2b1d14!important;margin:0 0 10px!important;text-align:center!important;letter-spacing:-.005em}
+.va-note-hint{font:.8rem/1.5 var(--body);color:#7a6550;margin:4px 0 26px!important;text-indent:0!important;text-align:center!important}
+.va-note-hint i{color:#5a3a1c}
+/* envelope */
+.va-envelope{position:relative;flex:none;width:min(300px,76vw);aspect-ratio:1.6;height:auto;padding:0;border:0!important;background:transparent!important;perspective:1100px;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+.va-envelope::after{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(70,45,20,.28),transparent 70%);z-index:-1}
+.va-envelope:hover{transform:translateY(-4px) rotate(-.6deg)}
+.va-envelope:focus-visible{outline:2px solid #9a7440;outline-offset:8px;border-radius:6px}
+.va-envelope-back,.va-envelope-front,.va-envelope-flap{position:absolute;inset:0;border-radius:5px}
+.va-envelope-back{background:linear-gradient(160deg,#efe1c4,#dcc49b);border:1px solid #c3a77a}
+.va-envelope-letter{position:absolute;left:7%;right:7%;top:8%;height:80%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9%;gap:6px;background:repeating-linear-gradient(180deg,#fffdf6 0 13px,#f1eadb 13px 14px);border:1px solid #d9ccb2;color:#7a5a32;font:600 .54rem var(--ui);letter-spacing:.2em;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s;z-index:1}
+.va-envelope-letter span{font-size:1.3rem;color:#9a7440;letter-spacing:0}
+.va-envelope-front{z-index:3;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(165deg,#f6ead2,#e2cba3);border:1px solid #c3a77a}
+.va-envelope-front::before{content:"";position:absolute;inset:0;background:linear-gradient(28deg,transparent 49.6%,rgba(150,110,60,.22) 50%,transparent 50.6%),linear-gradient(-28deg,transparent 49.6%,rgba(150,110,60,.22) 50%,transparent 50.6%);background-size:50% 100%;background-repeat:no-repeat;background-position:0 0,100% 0;opacity:.8}
+.va-env-to{position:absolute;left:9%;bottom:12%;text-align:left;font:italic .74rem/1.25 var(--display);color:#4a3423;max-width:52%}
+.va-env-to small{display:block;font:600 .42rem var(--ui);letter-spacing:.2em;font-style:normal;color:#9a7440;margin-bottom:2px}
+.va-env-to b{font:600 .8rem/1.15 var(--display);font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.va-postmark{position:absolute;right:21%;bottom:12%;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(122,43,34,.55);display:grid;place-content:center;text-align:center;transform:rotate(-14deg);color:rgba(122,43,34,.7);font:600 .36rem/1.3 var(--ui);letter-spacing:.12em}
+.va-postmark b{display:block;font-size:.4rem;letter-spacing:.16em}
+.va-postmark i{font-style:normal;display:block}
+.va-stamp{position:absolute;right:7%;bottom:12%;width:28px;height:34px;display:grid;place-items:center;background:#7a2b22;color:#f3e2bd;font:600 .9rem var(--display);outline:2px dotted #f6ead2;outline-offset:-4px;box-shadow:0 1px 2px rgba(60,30,10,.3)}
+.va-envelope-flap{z-index:4;clip-path:polygon(0 0,100% 0,50% 58%);background:linear-gradient(170deg,#e8d3ab,#cfb07c);transform-origin:top;transition:transform .8s cubic-bezier(.4,.1,.2,1) .15s;backface-visibility:hidden;border:0}
+.va-envelope-seal{position:absolute;z-index:5;left:50%;top:56%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:47% 53% 50% 50% / 52% 48% 52% 48%;display:grid;place-items:center;background:radial-gradient(circle at 34% 30%,#b4553f,#7a2b22 55%,#561a16);box-shadow:0 3px 8px rgba(80,30,15,.45),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 2px rgba(255,200,170,.25);transition:opacity .3s,transform .45s cubic-bezier(.4,0,.2,1)}
+.va-envelope-seal span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(240,200,150,.45);color:#f3d9a8;font:600 1.05rem/1 var(--display);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.va-envelope.opened .va-envelope-seal{opacity:0;transform:scale(.4) rotate(-25deg)}
 .va-envelope.opened .va-envelope-flap{transform:rotateX(180deg);z-index:0}
-.va-envelope.opened .va-envelope-seal{opacity:0;transform:translate(-50%,-50%) scale(.3)}
-.va-envelope.opened .va-envelope-letter{transform:translateY(-78px);z-index:6}
-.va-note-tap{font:600 .55rem var(--ui);letter-spacing:.18em;color:#8b704b;margin:18px 0 0!important;text-indent:0!important;text-align:center!important}
-.va-note-letter{width:min(100%,430px);margin:14px 0 0;padding:22px;text-align:left;background:linear-gradient(145deg,#fffef8,#f5f4e9);border:1px solid #c9cdb7;box-shadow:0 12px 32px #4c57301a;color:#596342;animation:va-letter-rise .8s .25s both}
+.va-envelope.opened .va-envelope-letter{transform:translateY(-62%);z-index:2}
+.va-envelope.opened{cursor:default}
+.va-envelope.opened:hover{transform:none}
+.va-note-tap{font:600 .56rem var(--ui);letter-spacing:.2em;color:#8a6a42;margin:26px 0 0!important;text-indent:0!important;text-align:center!important;animation:va-tap 2.6s ease-in-out infinite}
+.va-note-tap[hidden]{display:none!important}
+@keyframes va-tap{0%,100%{opacity:.55}50%{opacity:1}}
+/* the letter */
+.va-note-letter{position:relative;width:min(100%,440px);margin:22px 0 0;padding:30px 28px 24px;text-align:left;background:linear-gradient(180deg,#fffdf7,#fbf5e8);border:1px solid #e0d3b9;border-radius:2px;box-shadow:0 1px 0 #fff inset,0 18px 40px -18px rgba(70,45,20,.35),0 2px 0 -1px #f3ead7,0 4px 0 -2px #e6dbc3;color:#3b2a1d;animation:va-letter-rise .9s cubic-bezier(.2,.8,.2,1) .5s both}
 .va-note-letter[hidden]{display:none!important}
-.va-letter-rule{text-align:center;color:#78835a;font:600 .55rem var(--ui);letter-spacing:.15em}
-.va-note-letter h3{text-align:center;font:600 1.5rem var(--display);margin:14px 0 18px;color:#493a2b}
-.va-note-letter p{font:italic .78rem/1.75 var(--body);margin:10px 0;text-align:left;text-indent:0!important;color:#596342!important}
-.va-note-letter .va-letter-signature{text-align:right;color:#65734a!important}
-@keyframes va-letter-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media(max-width:639px){.va-author-note-page{padding:12px!important}.va-note-wrap{padding:14px 4px}.va-envelope{height:140px}.va-note-letter{padding:17px}}
-@media(prefers-reduced-motion:reduce){.va-envelope,.va-envelope *,.va-note-letter{transition:none!important;animation:none!important}}
+.va-note-letter:focus{outline:none}
+.va-letter-rule{text-align:center;color:#9a7440;font:600 .52rem var(--ui);letter-spacing:.18em}
+.va-letter-date{text-align:right!important;font:italic .74rem var(--display)!important;color:#8a6a42!important;margin:14px 0 0!important}
+.va-note-letter h3{text-align:center;font:500 1.45rem/1.2 var(--display);margin:10px 0 18px;color:#2b1d14}
+.va-note-letter h3 i{color:#5a3a1c}
+.va-note-letter p{font:.86rem/1.75 var(--body);margin:0 0 12px!important;text-align:left;text-indent:0!important;color:#3b2a1d!important;hyphens:auto}
+.va-note-letter .va-letter-salutation{font:italic 1rem var(--display)!important;margin-top:0!important}
+.va-letter-quote{margin:14px 0 16px;padding:12px 16px;border-left:2px solid #9a7440;background:rgba(154,116,64,.07)}
+.va-letter-quote p{font:italic 1.02rem/1.55 var(--display)!important;margin:0!important;color:#2b1d14!important}
+.va-letter-quote cite{display:block;margin-top:8px;font:normal 600 .58rem var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#8a6a42}
+.va-note-letter .va-letter-signature{text-align:right!important;margin-top:18px!important;font:italic 1.15rem/1.3 var(--display)!important;color:#5a3a1c!important}
+.va-letter-signature span{display:block;font:italic .82rem var(--body);color:#7a6550}
+.va-letter-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px;padding-top:16px;border-top:1px solid #eadfca}
+.va-letter-actions :is(button,a){padding:9px 14px;border-radius:999px;border:1px solid #c9ad80;background:#fffdf7;color:#4a3423;font:600 .72rem var(--ui);letter-spacing:.03em;text-decoration:none;cursor:pointer}
+.va-letter-actions :is(button,a):hover{border-color:#9a7440;background:#fbf3e2}
+.va-letter-actions .va-act-main{background:#2b1d14;border-color:#2b1d14;color:#f6ecd6}
+.va-letter-actions .va-act-main:hover{background:#4a3423}
+.va-letter-actions :focus-visible{outline:2px solid #9a7440;outline-offset:2px}
+.va-note-letter .va-letter-note{margin:14px 0 0!important;text-align:center!important;font:.66rem/1.5 var(--ui)!important;color:#8a7560!important}
+@keyframes va-letter-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(max-width:639px){.va-author-note-page{padding:10px!important}.va-note-wrap{padding:16px 2px 24px}.va-note-letter{padding:24px 18px 20px}.va-note-letter p{font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){.va-envelope,.va-envelope *,.va-note-letter,.va-note-tap{transition:none!important;animation:none!important}}
 
 </style>
 
@@ -411,23 +444,41 @@ function parseManuscript(source){
   return result.length?result:[{h:"The Story",s:"",p:[formatParagraph("This story has no manuscript text yet. Please contact the VELLORA editor.")] }];
 }
 function markRecent(){st.set("vellora.recent",[id,...st.get("vellora.recent",[]).filter(x=>String(x)!==String(id))].slice(0,12))}
-function buildAuthorsLetter(){
-  const clean=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\s+/g," ").trim();
-  const lastChapter=[...chapters].reverse().find(ch=>ch.s!=="Part"&&ch.p&&ch.p.length)||chapters[chapters.length-1]||{h:"The Story",p:[]};
-  const ending=clean((lastChapter.p||[]).slice(-1)[0]||"");
-  const finalThought=ending?(ending.length>210?ending.slice(0,207).replace(/\s+\\S*$/,"")+"…":ending):"Even the quietest ending leaves something behind.";
+/* Final keepsake letter. Written in VELLORA's own voice (never signed as the author),
+   using only real details: the book, its author credit, its true closing words, and the
+   reading time this device recorded for it. */
+function buildKeepsake(){
+  const clean=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+  const lastChapter=[...chapters].reverse().find(ch=>ch.s!=="Part"&&ch.p&&ch.p.length)||{h:"",p:[]};
+  const endMark=/^(the\s+end|end|fin|finis)[\s.!…~*-]*$/i;
+  const paras=(lastChapter.p||[]).map(clean).map(s=>s.replace(/\s+(the\s+end)[\s.!…~*-]*$/i,"").trim()).filter(s=>s&&!endMark.test(s));
+  let ending=paras.slice(-1)[0]||"";
+  if(ending.length<24&&paras.length>1)ending=(paras[paras.length-2]+" "+ending).trim();
+  if(ending.length>320){
+    const parts=ending.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g)||[ending];let out="";
+    for(let i=parts.length-1;i>=0;i--){const t=parts[i]+out;if(t.trim().length>320&&out)break;out=t}
+    out=out.trim();ending=out.length>320?"…"+out.slice(-316).replace(/^\S*\s+/,""):(out.length<ending.length?"…"+out:out);
+  }
   const g=String(genre||"").toLowerCase();
-  let salutation="Dear reader,",opening="You have reached the final page, but a story rarely ends where its words do.",reflection="I hope you carry a little of this journey with you, and remember the moments that made you pause.",signoff="Thank you for giving these pages your time.";
-  if(/horror|supernatural|ghost|paranormal/.test(g)){opening="You made it to the last page. Still, some stories are not content to stay inside a book.";reflection="If a sound in the quiet feels different tonight, perhaps the story has left its final shadow with you.";signoff="Keep the light close—and thank you for daring to read."}
-  else if(/murder|crime|thriller|mystery|detective|suspense/.test(g)){opening="The clues have settled, the final page is here, and yet every mystery leaves one thought behind.";reflection="I hope you questioned every certainty, followed every uneasy detail, and found your own meaning in the truth revealed.";signoff="Until the next mystery, keep asking what lies beneath the surface."}
-  else if(/romance|love/.test(g)){opening="You have reached the end of their journey, but the feeling of a love story can linger long after its final page.";reflection="May the tenderness, courage, and small moments in these pages remind you how deeply a story can touch the heart.";signoff="With warmth, and gratitude for sharing this love story."}
-  else if(/fantasy|magic|fairy|myth/.test(g)){opening="The last page has turned, but every good journey leaves a little magic behind.";reflection="May you keep a place for wonder, believe in impossible beginnings, and remember the world you wandered through here.";signoff="Until another world calls, keep your imagination enchanted."}
-  else if(/adventure|action|quest/.test(g)){opening="The adventure ends here on paper, but the courage of a journey can travel much farther.";reflection="May this story remind you to take brave steps, meet the unknown with curiosity, and keep moving toward your own horizon.";signoff="Stay curious, stay brave, and thank you for coming along."}
-  else if(/drama|family|friendship|literary/.test(g)){opening="Some stories stay with us because they feel close to real life.";reflection="I hope these characters and their choices gave you a moment to reflect on the people, promises, and little turning points that shape us.";signoff="Thank you for letting this story share a little space in your life."}
-  const paras=[opening];
-  if(ending)paras.push("I keep thinking about the final moment in “"+clean(lastChapter.h||"the final chapter")+"”: “"+finalThought+"”");
-  paras.push(reflection,signoff);
-  return {h:"A Letter from the Author",s:"Author's Letter",p:paras.map(formatParagraph)};
+  let opening="You have reached the final page, but a story rarely ends where its words do.",
+      reflection="We hope you carry a little of this journey with you: the moments that made you pause, smile, or turn the page a little faster.",
+      signoff="Thank you for giving these pages your time.";
+  if(/horror|supernatural|ghost|paranormal/.test(g)){opening="You have reached the last page. Close the book gently, because some stories prefer to linger in the quiet a little longer.";reflection="If the room feels a shade darker tonight, that is only the story saying goodbye in its own way.";signoff="Keep a light on, and thank you for reading so bravely."}
+  else if(/murder|crime|thriller|mystery|detective|suspense/.test(g)){opening="Every clue has found its place and the final page has turned. Still, the best mysteries leave one question quietly ticking.";reflection="We hope you doubted the obvious, noticed the small details, and enjoyed every wrong turn on the way to the truth.";signoff="Until the next mystery, keep looking beneath the surface."}
+  else if(/romance|love/.test(g)){opening="Their story has reached its final page, but the feeling of it rarely leaves so quickly.";reflection="We hope the small, tender moments stay with you: a glance, a word, a choice made bravely for someone else.";signoff="With warmth, and thanks for sharing this love story with us."}
+  else if(/fantasy|magic|fairy|myth/.test(g)){opening="The last page has turned, and the world you wandered through closes softly behind you, though never completely.";reflection="Keep a little of its wonder close. Every reader leaves a world carrying something the map never showed.";signoff="Until another world calls your name."}
+  else if(/adventure|action|quest/.test(g)){opening="The journey ends here on paper, but the courage it asked of its characters can travel much farther.";reflection="May it remind you to take the brave step, meet the unknown with curiosity, and keep walking toward your own horizon.";signoff="Stay curious, and thank you for coming along."}
+  else if(/poem|poetry|verse|reflection|thought/.test(g)){opening="These pages were made of small, quiet moments, and you gave each one your attention.";reflection="Perhaps one line found you at exactly the right time. If it did, it belongs to you now.";signoff="Thank you for reading slowly, and with an open heart."}
+  else if(/non.?fiction|memoir|biograph|history|essay|self/.test(g)){opening="You have reached the final page of an account set down with care.";reflection="We hope it leaves you with a new question, or a clearer view of something you already knew.";signoff="Thank you for reading with an open mind."}
+  else if(/drama|family|friendship|literary|life/.test(g)){opening="Some stories stay with us because they feel so close to real life.";reflection="We hope these characters and their choices gave you a moment to think about the people and small turning points that shape us all.";signoff="Thank you for letting this story share a little space in your life."}
+  let time="";
+  try{
+    const ra=JSON.parse(localStorage.getItem("vellora.reading-analytics.v1")||"{}"),ms=Number(ra&&ra.books&&ra.books[String(id)]&&ra.books[String(id)].totalMs)||0,m=Math.round(ms/60000);
+    if(m>=2){const h=Math.floor(m/60),r=m%60;time="On this device, you spent about "+(h?h+(h===1?" hour":" hours")+(r?" "+r+(r===1?" minute":" minutes"):""):m+" minutes")+" with these pages. Thank you for every one of them."}
+  }catch(_){}
+  let date="";try{date=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}catch(_){}
+  let stamp="";try{stamp=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase()}catch(_){}
+  return {opening,reflection,signoff,ending,time,date,stamp,house:/vellora/i.test(String(author||""))};
 }
 function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML=isThoughtBook?'Review <span aria-hidden="true">✎</span>':'Write a review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
  $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
@@ -557,9 +608,8 @@ function pageEl(n){
   const p=pages[n];if(!p)return`<div class="pg"></div>`;
   if(p.blankPage)return`<div class="pg va-blank-note-page" aria-hidden="true"></div>`;
   if(p.authorNote){
-    const note=buildAuthorsLetter();
-    const paras=(note.p||[]).map(x=>String(x).replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim());
-    return `<section class="pg va-author-note-page" data-author-note><div class="va-note-wrap"><small class="va-note-kicker">VELLORA · A FINAL KEEPSAKE</small><p class="va-note-eyebrow">The story may end here…</p><h2>A little something<br>for you</h2><p class="va-note-hint">A private note from the author</p><button type="button" class="va-envelope" aria-label="Tap to open the author's note"><span class="va-envelope-back"></span><span class="va-envelope-letter"><span>✧</span><b>A NOTE FOR YOU</b></span><span class="va-envelope-flap"></span><span class="va-envelope-front"></span><span class="va-envelope-seal">V</span></button><p class="va-note-tap">TAP THE ENVELOPE TO OPEN</p><article class="va-note-letter" hidden><div class="va-letter-rule">✧ &nbsp; V E L L O R A &nbsp; ✧</div><h3>${safeText(note.h)}</h3><p class="va-letter-salutation">Dear reader,</p>${paras.map((p,i)=>`<p>${safeText(p)}</p>`).join("")}<p class="va-letter-signature">— ${safeText(author)}</p></article></div></section>`;
+    const k=buildKeepsake(),T=safeText(title),A=safeText(author);
+    return `<section class="pg va-author-note-page" data-author-note><div class="va-note-wrap"><small class="va-note-kicker">VELLORA · A FINAL KEEPSAKE</small><p class="va-note-eyebrow">The last page has turned…</p><h2>A letter,<br>sealed for you</h2><p class="va-note-hint">For finishing <i>${T}</i></p><button type="button" class="va-envelope" aria-expanded="false" aria-label="Open your keepsake letter"><span class="va-envelope-back"></span><span class="va-envelope-letter" aria-hidden="true"><span>✧</span>FOR YOU</span><span class="va-envelope-front" aria-hidden="true"><span class="va-env-to"><small>TO</small>the reader of<b>${T}</b></span><span class="va-postmark"><b>VELLORA</b><i>${safeText(k.stamp)}</i></span><span class="va-stamp">V</span></span><span class="va-envelope-flap" aria-hidden="true"></span><span class="va-envelope-seal" aria-hidden="true"><span>V</span></span></button><p class="va-note-tap">TAP THE SEAL TO OPEN</p><article class="va-note-letter" tabindex="-1" aria-label="Your keepsake letter" hidden><div class="va-letter-rule">✧ &nbsp; V E L L O R A &nbsp; ✧</div>${k.date?`<p class="va-letter-date">${safeText(k.date)}</p>`:""}<h3>For the reader of <i>${T}</i></h3><p class="va-letter-salutation">Dear reader,</p><p>${safeText(k.opening)}</p>${k.ending?`<p>Its closing words are still with us:</p><blockquote class="va-letter-quote"><p>“${safeText(k.ending)}”</p><cite>${T}${k.house?"":" · "+A}</cite></blockquote>`:""}${k.time?`<p>${safeText(k.time)}</p>`:""}<p>${safeText(k.reflection)}</p><p>${safeText(k.signoff)}</p><p class="va-letter-signature"><span>With gratitude,</span>The VELLORA Library</p><div class="va-letter-actions"><button type="button" class="va-act-main" data-va-act="review">Write a review</button>${k.ending?`<button type="button" data-va-act="quote">Quote the last line</button>`:""}<button type="button" data-va-act="list">Save to a list</button><a href="index.html#library">Find your next book</a></div><p class="va-letter-note">${k.house?"A keepsake from the VELLORA Library, inspired by this story.":"A keepsake from the VELLORA Library, inspired by this story. It was not written by "+A+"."}</p></article></div></section>`;
   }
   const nxt=pages[n+1]?pages[n+1].w:Infinity;
   const on=bm!==null&&bm>=p.w&&bm<nxt;
@@ -726,10 +776,29 @@ book.addEventListener("click",e=>{
   if(envelope){
     const page=envelope.closest("[data-author-note]");
     if(!envelope.classList.contains("opened")){
-      envelope.classList.add("opened");
+      envelope.classList.add("opened");envelope.setAttribute("aria-expanded","true");envelope.setAttribute("aria-label","Keepsake letter opened");
       const letter=page.querySelector(".va-note-letter");
-      if(letter)letter.hidden=false;
       const hint=page.querySelector(".va-note-tap");if(hint)hint.hidden=true;
+      if(letter){
+        letter.hidden=false;
+        /* after the envelope opens, bring the letter into view inside this page only */
+        setTimeout(()=>{
+          try{letter.focus({preventScroll:true})}catch(_){}
+          if(page.scrollHeight>page.clientHeight+8){const top=letter.getBoundingClientRect().top-page.getBoundingClientRect().top+page.scrollTop;page.scrollTo({top:Math.max(0,top-24),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+        },1000);
+      }
+    }
+    return;
+  }
+  const act=e.target.closest("[data-va-act]");
+  if(act){
+    const kind=act.dataset.vaAct,page=act.closest("[data-author-note]");
+    if(kind==="review"){const r=$("#reviewOpen");if(r)r.click()}
+    else if(kind==="list"){const l=$("#vxReaderList");if(l)l.click()}
+    else if(kind==="quote"){
+      const q=page&&page.querySelector(".va-letter-quote p"),text=q?q.textContent.trim().replace(/^“/,"").replace(/”$/,""):"";
+      let last=pages.findIndex(x=>x.authorNote)-1;while(last>0&&pages[last]&&pages[last].blankPage)last--;
+      if(text&&typeof window.VELLORA_QUOTE==="function")window.VELLORA_QUOTE(text,last>=0?last+1:null);
     }
     return;
   }
@@ -805,6 +874,6 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-eco3"><script src="vellora-ecosystem.js?v=20261207-eco3"></script>
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-eco3"><script src="vellora-ecosystem.js?v=20261207-eco4"></script>
 </body>
 </html>

@@ -296,6 +296,7 @@
   function initReader() {
     var tools = $('#top .rtools'), book = $('#book');
     if (!tools || !book) return;
+    window.VELLORA_QUOTE = function (text, page) { openQuoteSheet(String(text || '').slice(0, 420), page || null); };
     var qb = document.createElement('button');
     qb.type = 'button'; qb.id = 'vxQuoteBtn'; qb.className = 'vx-quote-trigger'; qb.innerHTML = '<span class="vx-qi" aria-hidden="true">&#8220;</span><span class="vx-qt">Quote card</span>'; qb.setAttribute('aria-label', 'Make a quote card'); qb.title = 'Make a quote card'; qb.setAttribute('aria-haspopup', 'dialog');
     tools.insertBefore(qb, $('#reportBookProblem') || $('#gear'));
