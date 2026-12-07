@@ -70,7 +70,7 @@ const shapes = {
   activity(list) {
     return rows(list, (r) => {
       const t = r && Date.parse(r.at);
-      return Number.isFinite(t) ? { at: new Date(t).toISOString(), type: str(r.type, 40) || 'event', label: str(r.label, 160), detail: str(r.detail, 200) } : null;
+      return Number.isFinite(t) ? { at: new Date(t).toISOString(), type: str(r.type, 40) || 'event', label: str(r.label, 160), detail: str(r.detail, 200), startedAt: str(r.startedAt, 64), endedAt: str(r.endedAt, 64), durationMs: num(r.durationMs) } : null;
     }) || [];
   }
 };
