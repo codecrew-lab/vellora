@@ -36,7 +36,7 @@ const shapes = {
     if (!o || typeof o !== 'object') return null;
     const pick = (x) => (x && typeof x === 'object' ? {
       pageViews: num(x.pageViews), visitors: num(x.visitors), returning: num(x.returning),
-      readingSessions: num(x.readingSessions), totalReadingSeconds: num(x.totalReadingSeconds)
+      readingSessions: num(x.readingSessions), totalReadingSeconds: num(x.totalReadingSeconds), totalReadingMs: num(x.totalReadingMs) ?? (num(x.totalReadingSeconds) == null ? null : num(x.totalReadingSeconds) * 1000)
     } : null);
     return { current: pick(o.current), previous: pick(o.previous) };
   },
@@ -53,11 +53,15 @@ const shapes = {
     return {
       books: rows(o.books, (r) => (r && str(r.title).trim() && num(r.opens) !== null ? { id: str(r.id, 80), title: str(r.title, 160), opens: num(r.opens), completions: num(r.completions) } : null)),
       categories: rows(o.categories, named('opens')),
-      sessionsDaily: rows(o.sessionsDaily, daily(['sessions', 'totalSeconds'])),
+      sessionsDaily: rows(o.sessionsDaily, (r) => {
+        if (!r || !str(r.date)) return null;
+        const seconds = num(r.totalSeconds);
+        return { date: str(r.date, 10), sessions: num(r.sessions), totalSeconds: seconds, totalMs: num(r.totalMs) ?? (seconds == null ? null : seconds * 1000) };
+      }),
       sessions: rows(o.sessions, (r) => {
         if (!r || !Number.isFinite(Number(r.id))) return null;
         const iso = (v) => { if (v == null || v === '') return null; const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
-        return { id: String(r.id), bookTitle: str(r.bookTitle || 'Untitled book', 200), startedAt: iso(r.startedAt), endedAt: iso(r.endedAt), occurredAt: iso(r.occurredAt), durationSeconds: num(r.durationSeconds) };
+        return { id: String(r.id), bookTitle: str(r.bookTitle || 'Untitled book', 200), startedAt: iso(r.startedAt), endedAt: iso(r.endedAt), occurredAt: iso(r.occurredAt), durationSeconds: num(r.durationSeconds), durationMs: num(r.durationMs) ?? (num(r.durationSeconds) == null ? null : num(r.durationSeconds) * 1000) };
       }),
       completionRate: (() => { const v = num(o.completionRate); return v !== null && v <= 1 ? v : null; })()
     };
