@@ -80,7 +80,8 @@ function totals(o) {
     visitors: n(pick(o, 'visitors', 'unique_visitors', 'uniqueVisitors', 'users')),
     returning: n(pick(o, 'returning', 'returning_visitors', 'returningVisitors')),
     readingSessions: n(pick(o, 'readingSessions', 'reading_sessions', 'sessions')),
-    totalReadingSeconds: n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')),\n    totalReadingMs: n(pick(o, 'totalReadingMs', 'total_reading_ms')) ?? (n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')) == null ? null : n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')) * 1000)
+    totalReadingSeconds: n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')),
+    totalReadingMs: n(pick(o, 'totalReadingMs', 'total_reading_ms')) ?? (n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')) == null ? null : n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds')) * 1000)
   };
 }
 const named = (valueKeys) => (r) => ({ name: String(pick(r, 'name', 'label', 'source', 'device', 'browser', 'country', 'category', 'genre') ?? ''), value: n(pick(r, ...valueKeys)) });
@@ -137,7 +138,8 @@ export default {
         startedAt: pick(r, 'startedAt', 'started_at') ?? null,
         endedAt: pick(r, 'endedAt', 'ended_at') ?? null,
         occurredAt: pick(r, 'occurredAt', 'occurred_at') ?? null,
-        durationSeconds: n(pick(r, 'durationSeconds', 'duration_seconds')),\n        durationMs: n(pick(r, 'durationMs', 'duration_ms')) ?? (n(pick(r, 'durationSeconds', 'duration_seconds')) == null ? null : n(pick(r, 'durationSeconds', 'duration_seconds')) * 1000)
+        durationSeconds: n(pick(r, 'durationSeconds', 'duration_seconds')),
+        durationMs: n(pick(r, 'durationMs', 'duration_ms')) ?? (n(pick(r, 'durationSeconds', 'duration_seconds')) == null ? null : n(pick(r, 'durationSeconds', 'duration_seconds')) * 1000)
       })),
       completionRate: (() => { const v = n(pick(b, 'completionRate', 'completion_rate')); return v == null ? null : v > 1 && v <= 100 ? v / 100 : v; })()
     };
