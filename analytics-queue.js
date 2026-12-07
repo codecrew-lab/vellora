@@ -117,7 +117,8 @@
     try { const d = await db(); await new Promise((ok, no) => { const tx = d.transaction(STORE, "readwrite"); tx.objectStore(STORE).clear(); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); } catch (_) {}
     try { localStorage.removeItem(FALLBACK); } catch (_) {}
   }
-  window.VelloraAnalyticsQueue = { enqueue, flush, clear, pendingCount: async () => (await all()).length };\n  if (!allowed()) clear();
+  window.VelloraAnalyticsQueue = { enqueue, flush, clear, pendingCount: async () => (await all()).length };
+  if (!allowed()) clear();
   addEventListener("online", () => { setTimeout(flush, 500); registerBackgroundSync(); });
   addEventListener("pageshow", () => { if (navigator.onLine) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) flush(); });
