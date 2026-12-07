@@ -352,14 +352,19 @@ function activity(grid) {
   if (!res.data.length) return c.body.appendChild(empty('No recent activity', 'Nothing has been recorded recently.'));
   const filters = h('div', 'vxa-seg-filter'); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Show');
   const list = h('ol', 'vxa-feed');
-  const kinds = [['all', 'Everything'], ['page_view', 'Page views'], ['book_open', 'Book openings']];
+  const kinds = [['all', 'Everything'], ['page_view', 'Page views'], ['book_open', 'Book openings'], ['reading_session', 'Reading sessions'], ['reading_complete', 'Completions']];
   let cur = 'all';
   const draw = () => {
     list.textContent = '';
     res.data.filter((e) => cur === 'all' || e.type === cur).forEach((e) => {
       const li = h('li'); const dot = h('span', 'vxa-feed-dot ' + (e.type === 'book_open' ? 's2' : 's1')); dot.setAttribute('aria-hidden', 'true');
       const time = h('time', null, new Date(e.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: TZ })); time.dateTime = e.at;
-      const txt = h('div'); txt.append(h('b', null, e.label || e.type), h('small', null, e.detail));
+      const txt = h('div');
+      const stamp = (value) => value ? new Date(value).toLocaleTimeString('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' }) + ' IST' : '—';
+      const detail = e.type === 'reading_session' && e.startedAt && e.endedAt
+        ? 'Started ' + stamp(e.startedAt) + ' · Ended ' + stamp(e.endedAt) + ' · ' + fmt.durationMs(e.durationMs)
+        : e.detail;
+      txt.append(h('b', null, e.label || e.type), h('small', null, detail));
       li.append(dot, txt, time); list.appendChild(li);
     });
     if (!list.children.length) list.appendChild(h('li', 'vxa-feed-none', 'Nothing of this kind recently.'));
