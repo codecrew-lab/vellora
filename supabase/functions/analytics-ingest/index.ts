@@ -53,6 +53,23 @@ Deno.serve(async (req: Request) => {
   if (eventType === "reading_session" && (!Number.isInteger(duration) || duration! < 1 || duration! > 86400)) {
     return json({ error: "Invalid reading duration" }, 400);
   }
+  const clientEventId = clean(body.client_event_id, 80) || crypto.randomUUID();
+  if (clientEventId.length < 16) return json({ error: "Invalid event ID" }, 400);
+  const occurredAtValue = body.occurred_at == null ? new Date().toISOString() : String(body.occurred_at);
+  const occurredAtMs = Date.parse(occurredAtValue);
+  if (!Number.isFinite(occurredAtMs)) return json({ error: "Invalid event timestamp" }, 400);
+  const startedAtValue = body.started_at == null ? null : String(body.started_at);
+  const endedAtValue = body.ended_at == null ? null : String(body.ended_at);
+  if ((startedAtValue === null) !== (endedAtValue === null)) return json({ error: "Both session timestamps are required" }, 400);
+  if (eventType === "reading_session" && startedAtValue && endedAtValue) {
+    const startMs = Date.parse(startedAtValue), endMs = Date.parse(endedAtValue);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs ||
+        Math.abs((endMs - startMs) / 1000 - Number(duration)) > 2) {
+      return json({ error: "Invalid exact reading-session timestamps" }, 400);
+    }
+  } else if (eventType !== "reading_session" && (startedAtValue || endedAtValue)) {
+    return json({ error: "Session timestamps are only valid for reading sessions" }, 400);
+  }
 
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -72,28 +89,33 @@ Deno.serve(async (req: Request) => {
     book_id: clean(body.book_id, 100),
     book_title: clean(body.book_title, 200),
     category: clean(body.category, 100),
+    client_event_id: clientEventId,
+    occurred_at: new Date(occurredAtMs).toISOString(),
+    started_at: eventType === "reading_session" && startedAtValue ? new Date(Date.parse(startedAtValue)).toISOString() : null,
+    ended_at: eventType === "reading_session" && endedAtValue ? new Date(Date.parse(endedAtValue)).toISOString() : null,
     duration_seconds: eventType === "reading_session" ? duration : null,
   };
 
-  // Keep the existing, database-enforced page-view rate limit.
-  if (eventType === "page_view") {
-    const { data, error } = await admin.rpc("analytics_ingest_event", { p_event: event });
-    if (error) return json({ error: "Could not record event" }, 500);
-    if (data?.reason === "rate_limited") return json({ accepted: false, reason: "rate_limited" }, 429);
-    return json({ accepted: true });
-  }
+  // Idempotency check comes before rate limiting so retries of an acknowledged
+  // event never consume another hourly slot.
+  const { data: existing, error: existingError } = await admin.from("analytics_events")
+    .select("id").eq("client_event_id", clientEventId).maybeSingle();
+  if (existingError) return json({ error: "Could not check event idempotency" }, 503);
+  if (existing) return json({ accepted: true, duplicate: true });
 
-  // Apply the same per-visitor hourly ceiling to book and reading events.
+  // Rate-limit by ingestion time (created_at), not occurred_at, because offline
+  // events may be uploaded hours or days after they were recorded.
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count, error: countError } = await admin
     .from("analytics_events")
     .select("id", { count: "exact", head: true })
     .eq("visitor_key", visitorKey)
-    .gt("occurred_at", since);
+    .gt("created_at", since);
   if (countError) return json({ error: "Could not check analytics rate limit" }, 503);
   if ((count || 0) >= 120) return json({ accepted: false, reason: "rate_limited" }, 429);
 
-  const { error } = await admin.from("analytics_events").insert(event);
+  const { error } = await admin.from("analytics_events")
+    .upsert(event, { onConflict: "client_event_id", ignoreDuplicates: true });
   if (error) return json({ error: "Could not record event" }, 500);
   return json({ accepted: true });
 });
