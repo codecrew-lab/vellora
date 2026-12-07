@@ -53,7 +53,7 @@
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-va]'); if (!b) return;
       setChoice(b.dataset.va); box.remove();
-      if (b.dataset.va === 'granted') load();
+      if (b.dataset.va === 'granted') { load(); var cur = window.VELLORA_SEO_BOOK; if (cur && cur.id) window.VELLORA_TRACK('book_open', { book_id: cur.id, book_title: String(cur.title || '').slice(0, 100), book_genre: String(cur.genre || '').slice(0, 60) }); }
     });
     document.body.appendChild(box);
   }
