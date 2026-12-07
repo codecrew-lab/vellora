@@ -341,6 +341,16 @@
     pill.addEventListener('click', function () { var s = selectionInBook(); pill.hidden = true; if (s) openQuoteSheet(s.text, s.page); });
   }
 
+  /* one read-only public client for this file (avoids several auth clients per page) */
+  var _pub = null;
+  function publicClient() {
+    var cfg = window.VELLORA_CONFIG || {};
+    if (_pub) return _pub;
+    if (!window.supabase || !cfg.url || !cfg.publishableKey) return null;
+    _pub = window.supabase.createClient(cfg.url, cfg.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'vellora-eco-readonly' } });
+    return _pub;
+  }
+
   /* ---------- My Submissions (device-local) ---------- */
   function getSubs() { var d = read(SUBS_KEY, []); return Array.isArray(d) ? d : []; }
   function fmtDate(ts) { try { return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } }
@@ -349,7 +359,7 @@
     var cfg = window.VELLORA_CONFIG || {};
     if (!subs.length || !window.supabase || !cfg.url || !cfg.publishableKey) return Promise.resolve({});
     if (publishedCache) return publishedCache;
-    var client = window.supabase.createClient(cfg.url, cfg.publishableKey, { auth: { persistSession: false } });
+    var client = publicClient(); if (!client) return Promise.resolve({});
     publishedCache = client.from('books').select('id,title,author').eq('is_published', true).limit(1000).then(function (r) {
       var map = {}, norm = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
       (r.data || []).forEach(function (b) { map[norm(b.title) + '\u0001' + norm(b.author)] = b.id; });
@@ -456,6 +466,169 @@
     new MutationObserver(soon).observe(lib, { childList: true, subtree: true });
   }
 
-  function init() { initLists(); initToday(); initReader(); initSubmit(); }
+  /* ---------- Notification centre (home) ----------
+     Every item is real and kept on this device:
+     - pushes this device received (saved by sw.js in IndexedDB "vellora-inbox")
+     - books published in the public Library since this device started following (max 30 days)
+     - an optional reminder for the book you are reading, or a streak about to lapse
+     Turning push off unsubscribes this browser only; the server is not changed. */
+  var READ_KEY = 'vellora.notif.read', SINCE_KEY = 'vellora.notif.since', REMIND_KEY = 'vellora.notif.reminders';
+  var notifItems = [], booksCache = null, booksAt = 0;
+  function readSet() { var a = read(READ_KEY, []); return Array.isArray(a) ? a : []; }
+  function markRead(ids) { var s = readSet(); ids.forEach(function (id) { if (s.indexOf(id) < 0) s.push(id); }); write(READ_KEY, s.slice(-400)); }
+  function ago(ts) {
+    var s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 60) return 'Just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    if (s < 172800) return 'Yesterday'; if (s < 604800) return Math.floor(s / 86400) + ' days ago';
+    return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+  function inboxAll() {
+    return new Promise(function (ok) {
+      if (!window.indexedDB) return ok([]);
+      var r; try { r = indexedDB.open('vellora-inbox', 1); } catch (_) { return ok([]); }
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('items')) r.result.createObjectStore('items', { keyPath: 'id' }); };
+      r.onerror = function () { ok([]); };
+      r.onsuccess = function () { try { var db = r.result, q = db.transaction('items', 'readonly').objectStore('items').getAll(); q.onsuccess = function () { db.close(); ok(q.result || []); }; q.onerror = function () { db.close(); ok([]); }; } catch (_) { ok([]); } };
+    });
+  }
+  function newBooks() {
+    var since = Number(read(SINCE_KEY, 0));
+    if (!since) { since = Date.now() - 7 * 86400000; write(SINCE_KEY, since); }
+    var from = Math.max(since, Date.now() - 30 * 86400000);
+    var c = publicClient(); if (!c) return Promise.resolve([]);
+    if (booksCache && Date.now() - booksAt < 10 * 60000) return Promise.resolve(filter(booksCache));
+    return c.from('books').select('id,title,author,genre,cover_url,published_at,created_at').eq('is_published', true).order('published_at', { ascending: false, nullsFirst: false }).limit(15)
+      .then(function (r) { if (r.error) throw r.error; booksCache = r.data || []; booksAt = Date.now(); return filter(booksCache); })
+      .catch(function () { return []; });
+    function filter(list) { return list.filter(function (b) { var t = Date.parse(b.published_at || b.created_at || ''); return t && t > from; }); }
+  }
+  function reminderItems() {
+    if (read(REMIND_KEY, true) === false) return [];
+    var out = [], s = todayStats(), ra = read(RA_KEY, null) || {}, today = dayKey(new Date());
+    if (s.cur) {
+      var last = Date.parse(((ra.books || {})[s.cur.id] || {}).lastReadAt || '') || 0;
+      if (last && Date.now() - last > 86400000) {
+        var title = ((ra.books || {})[s.cur.id] || {}).title || 'your book';
+        var left = s.cur.pct >= 5 && s.cur.ms >= 120000 ? Math.max(1, Math.round(s.cur.ms * (100 - s.cur.pct) / s.cur.pct / 60000)) : 0;
+        out.push({ id: 'remind-' + s.cur.id + '-' + today, kind: 'remind', title: 'Continue “' + title + '”', body: 'You stopped on page ' + s.cur.page + ' of ' + s.cur.total + (left ? ', about ' + left + ' min left at your pace.' : '.'), url: 'reader.html?id=' + encodeURIComponent(s.cur.id), at: new Date().setHours(9, 0, 0, 0) });
+      }
+    }
+    if (s.streak >= 2 && !s.readToday && new Date().getHours() >= 17) out.push({ id: 'streak-' + today, kind: 'streak', title: 'Keep your ' + s.streak + '-day streak', body: 'Read for a minute today to keep it going.', url: s.cur ? 'reader.html?id=' + encodeURIComponent(s.cur.id) : '#library', at: new Date().setHours(17, 0, 0, 0) });
+    return out;
+  }
+  function gather() {
+    return Promise.all([inboxAll(), newBooks()]).then(function (res) {
+      var push = res[0].map(function (p) { return { id: p.id, kind: 'push', title: p.title, body: p.body, url: p.url, bookId: p.bookId, at: p.at }; });
+      var pushed = {}; push.forEach(function (p) { if (p.bookId) pushed[p.bookId] = 1; });
+      var books = res[1].filter(function (b) { return !pushed[String(b.id)]; }).map(function (b) {
+        var key = String(b.cover_url || '').replace('vellora-cover://', '');
+        return { id: 'book-' + b.id, kind: 'book', title: 'New in the Library: ' + (b.title || 'Untitled'), body: 'By ' + (b.author || 'VELLORA') + (b.genre ? ' · ' + b.genre : ''), bookId: String(b.id), url: 'reader.html?id=' + encodeURIComponent(b.id), at: Date.parse(b.published_at || b.created_at), cover: { id: b.id, title: b.title, author: b.author, genre: b.genre, cover: COVERS.test(key) ? key : 'manuscript' } };
+      });
+      notifItems = push.concat(books, reminderItems()).sort(function (a, b) { return b.at - a.at; }).slice(0, 40);
+      return notifItems;
+    });
+  }
+  function unreadCount() { var s = readSet(); return notifItems.filter(function (i) { return s.indexOf(i.id) < 0; }).length; }
+  function paintBadge() {
+    var n = unreadCount(), b = $('#vxBellN'), bell = $('#vxBell');
+    if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+    if (bell) bell.setAttribute('aria-label', n ? 'Notifications, ' + n + ' unread' : 'Notifications');
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (_) {}
+  }
+  function pushState() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (ios && !standalone) return Promise.resolve({ k: 'ios', text: 'On iPhone or iPad, add VELLORA to your Home Screen first (Share → Add to Home Screen), then turn notifications on inside the installed app.' });
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve({ k: 'na', text: 'This browser can’t receive notifications.' });
+    if (Notification.permission === 'denied') return Promise.resolve({ k: 'blocked', text: 'Blocked in your browser settings. Allow notifications for this site there to turn them back on.' });
+    if (Notification.permission !== 'granted' || read('vellora.pushOff', false)) return Promise.resolve({ k: 'off', text: 'Off on this device.' });
+    return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) {
+      return sub ? { k: 'on', text: 'On for this device. You’ll hear when the editors publish a new book.' } : { k: 'off', text: 'Off on this device.' };
+    }).catch(function () { return { k: 'off', text: 'Off on this device.' }; });
+  }
+  var ICONS = {
+    push: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    book: '<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
+    remind: '<path d="M7 3h10v18l-5-4-5 4z"/>',
+    streak: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 3 2.5 3 4"/>'
+  };
+  function renderPanel() {
+    var p = $('#vxNotif'); if (!p) return;
+    var s = readSet(), list = p.querySelector('.vx-nt-list');
+    if (!notifItems.length) {
+      list.innerHTML = '<div class="vx-nt-empty"><b>You’re all caught up.</b><span>New books and reading reminders will appear here.</span></div>';
+    } else {
+      list.innerHTML = notifItems.map(function (i) {
+        var unread = s.indexOf(i.id) < 0;
+        var art = i.cover ? '<span class="vx-nt-cover" aria-hidden="true">' + miniCover(i.cover) + '</span>' : '<span class="vx-nt-ic vx-nt-' + i.kind + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[i.kind] || ICONS.push) + '</svg></span>';
+        return '<li><button type="button" class="vx-nt-item' + (unread ? ' unread' : '') + '" data-nt="' + esc(i.id) + '">' + art + '<span class="vx-nt-copy"><b>' + esc(i.title) + '</b><span>' + esc(i.body || '') + '</span><time>' + esc(ago(i.at)) + '</time></span>' + (unread ? '<i class="vx-nt-dot" aria-label="Unread"></i>' : '') + '</button></li>';
+      }).join('');
+    }
+    p.querySelector('[data-nt-all]').disabled = !unreadCount();
+    pushState().then(function (st) {
+      var box = p.querySelector('.vx-nt-pushbox'); if (!box) return;
+      var btn = st.k === 'on' ? '<button type="button" data-nt-push="off">Turn off</button>' : st.k === 'off' ? '<button type="button" class="vx-nt-on" data-nt-push="on">Turn on</button>' : '';
+      box.innerHTML = '<div><b>Push notifications</b><span class="vx-nt-state vx-nt-state-' + st.k + '">' + esc(st.text) + '</span></div>' + btn;
+    });
+    var rem = p.querySelector('[data-nt-remind]'); if (rem) rem.checked = read(REMIND_KEY, true) !== false;
+  }
+  function refreshNotifs() { return gather().then(function () { paintBadge(); if ($('#vxNotif') && !$('#vxNotif').hidden) renderPanel(); }); }
+  function initNotifications() {
+    var actions = $('.vn-actions'); if (!actions || !$('#library')) return;
+    try { if (!sessionStorage.getItem('vellora.visitCounted')) { sessionStorage.setItem('vellora.visitCounted', '1'); write('vellora.visits', Number(read('vellora.visits', 0)) + 1); } } catch (_) {}
+    var bell = document.createElement('button');
+    bell.type = 'button'; bell.id = 'vxBell'; bell.className = 'tb ic vx-bell';
+    bell.setAttribute('aria-label', 'Notifications'); bell.setAttribute('aria-expanded', 'false'); bell.setAttribute('aria-controls', 'vxNotif');
+    bell.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.push + '</svg><span class="vx-bell-n" id="vxBellN" hidden></span>';
+    actions.insertBefore(bell, $('#vnSearch') || actions.firstChild);
+    var p = document.createElement('section');
+    p.id = 'vxNotif'; p.className = 'vx-notif'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Notifications');
+    p.innerHTML = '<div class="vx-nt-head"><h2>Notifications</h2><div><button type="button" data-nt-all>Mark all read</button><button type="button" class="vx-x" data-nt-close aria-label="Close notifications">×</button></div></div>' +
+      '<ul class="vx-nt-list" aria-live="polite"></ul>' +
+      '<div class="vx-nt-foot"><div class="vx-nt-pushbox"></div><label class="vx-nt-switch"><input type="checkbox" data-nt-remind><span><b>Reading reminders</b><small>Show a nudge here when you haven’t opened your current book for a day.</small></span></label><p class="vx-note">Your notification list is kept on this device.</p></div>';
+    document.body.appendChild(p);
+    var scrim = document.createElement('div'); scrim.className = 'vx-nt-scrim'; scrim.hidden = true; document.body.appendChild(scrim);
+    function open() { p.hidden = false; scrim.hidden = false; bell.setAttribute('aria-expanded', 'true'); renderPanel(); requestAnimationFrame(function () { p.classList.add('show'); var f = p.querySelector('.vx-nt-item') || p.querySelector('[data-nt-close]'); if (f) f.focus(); }); refreshNotifs(); }
+    function close(focusBell) { if (p.hidden) return; p.classList.remove('show'); p.hidden = true; scrim.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (focusBell) bell.focus(); }
+    bell.addEventListener('click', function () { if (p.hidden) open(); else close(false); });
+    scrim.addEventListener('click', function () { close(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden && !$('.vx-sheet-wrap')) close(true); });
+    p.addEventListener('click', function (e) {
+      if (e.target.closest('[data-nt-close]')) { close(true); return; }
+      if (e.target.closest('[data-nt-all]')) { markRead(notifItems.map(function (i) { return i.id; })); renderPanel(); paintBadge(); return; }
+      var it = e.target.closest('[data-nt]');
+      if (it) {
+        var item = notifItems.find(function (i) { return i.id === it.dataset.nt; }); if (!item) return;
+        markRead([item.id]); paintBadge(); close(false);
+        if (item.bookId && document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(item.bookId) : item.bookId) + '"]')) { openBookById(item.bookId); return; }
+        if (item.url && item.url.charAt(0) === '#') { location.hash = item.url; return; }
+        var u; try { u = new URL(item.url || 'index.html', location.href); } catch (_) { return; }
+        if (u.origin === location.origin) location.href = u.href;
+        return;
+      }
+      var pb = e.target.closest('[data-nt-push]');
+      if (pb && pb.dataset.ntPush === 'on') {
+        write('vellora.pushOff', false); close(false);
+        var d = $('#notificationInvite'), iosNote = $('#notificationIOSNote');
+        if (iosNote) iosNote.hidden = true;
+        if (d && d.showModal) { if (!d.open) d.showModal(); } else { var en = $('#enableNotifications'); if (en) en.click(); }
+        return;
+      }
+      if (pb && pb.dataset.ntPush === 'off') {
+        pb.disabled = true; pb.textContent = 'Turning off…';
+        navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) { return sub ? sub.unsubscribe() : true; })
+          .then(function () { write('vellora.pushOff', true); write('vellora.pushEnabled', false); toast('Notifications turned off on this device'); renderPanel(); })
+          .catch(function () { pb.disabled = false; pb.textContent = 'Turn off'; toast('Could not turn notifications off. Please try again.'); });
+      }
+    });
+    p.addEventListener('change', function (e) { if (e.target.matches('[data-nt-remind]')) { write(REMIND_KEY, !!e.target.checked); refreshNotifs(); } });
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'vellora:inbox') { refreshNotifs(); if (e.data.item && e.data.item.title) toast(e.data.item.title); }
+    });
+    window.addEventListener('vellora:push-changed', function () { if (!p.hidden) renderPanel(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refreshNotifs(); });
+    var tries = 0, wait = setInterval(function () { tries++; if (window.supabase || tries > 20) { clearInterval(wait); refreshNotifs(); } }, 300);
+  }
+
+  function init() { initLists(); initToday(); initNotifications(); initReader(); initSubmit(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

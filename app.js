@@ -89,6 +89,10 @@ function showNotificationInvite(){
  const dialog=$("#notificationInvite");
  if(!dialog||!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return;
  if(Notification.permission!=="default"||store.get("vellora.pushEnabled",false))return;
+ /* not on a first visit: only once someone has come back or started reading */
+ if(store.get("vellora.pushOff",false))return;
+ const readMs=Object.values((store.get("vellora.reading-analytics.v1",{})||{}).days||{}).reduce((a,b)=>a+(Number(b)||0),0);
+ if(Number(store.get("vellora.visits",0))<2&&readMs<120000)return;
  const promptKey=isIOSDevice()&&!isStandaloneApp()?"vellora.pushPromptAt.ios-browser":"vellora.pushPromptAt";
  const last=Number(store.get(promptKey,0));
  if(last&&Date.now()-last<14*24*60*60*1000)return;
@@ -134,7 +138,7 @@ async function enableVelloraNotifications(){
   const registration=await navigator.serviceWorker.ready;
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VELLORA_PUSH_PUBLIC_KEY)});
-  await savePushSubscription(subscription);store.set("vellora.pushEnabled",true);
+  await savePushSubscription(subscription);store.set("vellora.pushEnabled",true);store.set("vellora.pushOff",false);window.dispatchEvent(new CustomEvent("vellora:push-changed"));
   const dialog=$("#notificationInvite");if(dialog?.open)dialog.close();
  }catch(error){if(status)status.textContent=error.message||"Could not enable notifications. Please try again."}
  finally{if(button){button.disabled=false;button.textContent="Enable notifications"}}
@@ -142,6 +146,7 @@ async function enableVelloraNotifications(){
 $("#enableNotifications")?.addEventListener("click",enableVelloraNotifications);
 $("#skipNotifications")?.addEventListener("click",()=>{const key=isIOSDevice()&&!isStandaloneApp()?"vellora.pushPromptAt.ios-browser":"vellora.pushPromptAt";store.set(key,Date.now());$("#notificationInvite")?.close()});
 async function restoreVelloraPushSubscription(){
+ if(store.get("vellora.pushOff",false))return;
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return;
  try{const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VELLORA_PUSH_PUBLIC_KEY)});await savePushSubscription(subscription);store.set("vellora.pushEnabled",true)}catch(error){console.warn("VELLORA push subscription:",error)}
 }

@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="vellora-app-shell-v54",BASE="/vellora/";
+const CACHE="vellora-app-shell-v55",BASE="/vellora/";
 const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"author-studio.css",BASE+"author-studio.js"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
@@ -11,9 +11,21 @@ self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;c
 self.addEventListener("push",event=>{
  let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
  const title=String(payload.title||"Your new book is ready! 📚");
- const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,data:{url:String(payload.url||"/vellora/")}};
- event.waitUntil(self.registration.showNotification(title,options));
+ const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")}};
+ // Keep a copy in this device's in-app inbox (the bell), then tell any open VELLORA tab.
+ const item={id:"push-"+String(payload.bookId||"")+"-"+Date.now(),kind:"push",title:title.slice(0,140),body:options.body.slice(0,300),url:options.data.url,bookId:payload.bookId?String(payload.bookId):"",at:Date.now()};
+ event.waitUntil(Promise.all([
+  self.registration.showNotification(title,options),
+  inboxAdd(item).then(()=>self.clients.matchAll({type:"window",includeUncontrolled:true})).then(list=>list.forEach(c=>c.postMessage({type:"vellora:inbox",item}))).catch(()=>{})
+ ]));
 });
+
+/* Device-local inbox for received pushes (IndexedDB, read by vellora-ecosystem.js). */
+function inboxDb(){return new Promise((ok,fail)=>{const r=indexedDB.open("vellora-inbox",1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("items"))r.result.createObjectStore("items",{keyPath:"id"})};r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})}
+function inboxAdd(item){return inboxDb().then(db=>new Promise((ok,fail)=>{const tx=db.transaction("items","readwrite"),st=tx.objectStore("items");st.put(item);
+ // keep the newest 60
+ const all=st.getAll();all.onsuccess=()=>{const rows=(all.result||[]).sort((a,b)=>b.at-a.at);rows.slice(60).forEach(r=>st.delete(r.id))};
+ tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>{db.close();fail(tx.error)}}))}
 
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
