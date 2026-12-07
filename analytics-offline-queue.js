@@ -7,6 +7,12 @@
   var DB_NAME = 'vellora-analytics-offline-v1', STORE = 'events', FALLBACK = 'vellora.analytics.offline.v1';
   var dbPromise = null, flushing = null, MAX_EVENTS = 3000;
   function config() { var c = window.VELLORA_CONFIG || {}, i = c.analyticsIngest || {}; return /^https:\/\//.test(String(i.url || '')) && i.key ? i : null; }
+  function allowed() {
+    var choice = null;
+    try { choice = localStorage.getItem('vellora.analytics.consent'); } catch (_) {}
+    var optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    return choice === 'granted' || (choice !== 'denied' && !optedOut);
+  }
   function openDb() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
     if (dbPromise) return dbPromise;
@@ -85,7 +91,7 @@
     });
   }
   function enqueue(payload) {
-    if (!payload || !payload.client_event_id || !config()) return Promise.resolve(false);
+    if (!allowed() || !payload || !payload.client_event_id || !config()) return Promise.resolve(false);
     var id = String(payload.client_event_id), now = Date.now();
     return all().then(function (rows) {
       var existing = rows.find(function (x) { return x.id === id; });
@@ -103,7 +109,7 @@
   function flush(force) {
     if (flushing) return flushing;
     var cfg = config();
-    if (!cfg || navigator.onLine === false) return Promise.resolve(false);
+    if (!allowed() || !cfg || navigator.onLine === false) return Promise.resolve(false);
     flushing = all().then(function (rows) {
       rows.sort(function (a, b) { return a.createdAt - b.createdAt; });
       return rows.slice(0, 100).reduce(function (chain, record) {
@@ -126,7 +132,13 @@
       .finally(function () { flushing = null; });
     return flushing;
   }
-  window.VELLORA_ANALYTICS_QUEUE = { enqueue: enqueue, flush: flush };
+  function clear() {
+    return transaction('readwrite', function (store) { store.clear(); }).catch(function () {
+      try { localStorage.removeItem(FALLBACK); } catch (_) {}
+    });
+  }
+  window.VELLORA_ANALYTICS_QUEUE = { enqueue: enqueue, flush: flush, clear: clear };
+  if (!allowed()) clear();
   window.addEventListener('online', function () { flush(true); });
   window.addEventListener('pageshow', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') flush(); });
