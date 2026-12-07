@@ -6,8 +6,7 @@ alter table public.analytics_events
   add column if not exists ended_at timestamptz;
 
 create unique index if not exists analytics_events_client_event_id_uidx
-  on public.analytics_events (client_event_id)
-  where client_event_id is not null;
+  on public.analytics_events (client_event_id);
 
 create index if not exists analytics_events_reading_sessions_time_idx
   on public.analytics_events (occurred_at desc)
