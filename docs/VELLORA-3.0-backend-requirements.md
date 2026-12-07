@@ -1,66 +1,134 @@
-# VELLORA 3.0: what needs the backend
+# VELLORA: full list of Supabase changes (proposal)
 
-**Status:** proposal only. Nothing below has been applied to Supabase. Each item needs the owner's approval first.
+**Status:** nothing here has been applied. Every item needs the owner's approval. Run them as new migrations in `supabase/migrations/` and redeploy the named Edge Function.
 
-What already works with no backend changes:
-- Reading lists (saved in each browser)
-- Quote cards (drawn in the browser)
-- "Your submissions" (a record in each browser; shows *Published* once a book is visible in the public Library)
+Everything already shipped in the frontend works without these changes. Each item only unlocks something extra.
 
-The three features below can't be built honestly in the frontend alone.
+| # | Change | Where | Unlocks | Size |
+|---|---|---|---|---|
+| 1 | Author status lookup | `book_submissions` + RPC + `vellora-admin` | Authors see *pending / approved / rejected* and editor feedback | Medium |
+| 2 | Book series | new `series` table + 2 columns on `books` + `vellora-admin` | "Book 2 of 3", next-in-series | Medium |
+| 3 | More cover designs | check constraint + `vellora-admin` allowlist | New cover themes selectable in Admin and Submit | Small |
+| 4 | Push turn-off on the server | `vellora-push` function | "Turn off" also removes the device from the send list | Small |
+| 5 | Clean up dead push devices | `vellora-push` function | No failed sends to uninstalled browsers | Small |
+| 6 | Synced reading lists | needs reader accounts (auth) | Lists on every device, public lists | Large, auth change |
 
 ---
 
-## 1. Submission status tracking for authors
+## 1. Author submission status (recommended first)
 
-**Today:** authors can't see a submission's status (received, in review, changes requested, approved, rejected), and they can't see editor feedback. `book_submissions` has no anonymous read access, which is correct, and that stays.
+**Already exists:** `book_submissions.status` (`pending | approved | rejected`), `reviewed_at` and `review_note`.
 
-**Proposal:**
-- Add to `book_submissions`:
-  - `status` (text, default `received`, with a check on the allowed values)
-  - `author_feedback` (text, shown to the author)
-  - `status_updated_at` (timestamptz)
-  - `tracking_hash` (text): a SHA-256 hash of a random tracking code
-- Keep editor-only notes in their own column (or table) that is **never** returned to authors.
-- On submit, the browser generates the tracking code and stores only its hash. The author sees the code once and keeps it.
-- Add a `security definer` RPC, `submission_status(code text)`:
-  - Hashes the code and returns only `title, status, author_feedback, status_updated_at` for the matching row.
-  - Never lists rows and never returns private notes.
-  - Rate-limited through the Edge Function.
-- Admin Hub: a status selector and an "author feedback" box, saved through the existing admin Edge Function.
+Keep `review_note` **private** to editors. Today it holds text like "Approved and published by VELLORA admin.", so it is never shown to authors.
 
-**Frontend work after approval:** show the tracking code on the success screen, add a "Check status" box on submit.html, and add a status pill in "Your submissions".
+**Database:**
+```sql
+alter table public.book_submissions
+  add column if not exists author_feedback text check (char_length(author_feedback) <= 1500),
+  add column if not exists tracking_hash text unique;   -- sha256 of a random code; the code itself is never stored
+
+-- Authors look up ONE submission by its code. No listing, no private notes.
+create or replace function public.submission_status(code text)
+returns table (title text, status text, author_feedback text, reviewed_at timestamptz, submitted_at timestamptz)
+language sql security definer set search_path = public stable as $$
+  select s.title, s.status, s.author_feedback, s.reviewed_at, s.submitted_at
+  from public.book_submissions s
+  where length(code) >= 16
+    and s.tracking_hash = encode(extensions.digest(code, 'sha256'), 'hex')
+  limit 1;
+$$;
+revoke all on function public.submission_status(text) from public;
+grant execute on function public.submission_status(text) to anon, authenticated;
+
+-- let the anonymous insert also write the hash (column-level grant, like the existing ones)
+grant insert (tracking_hash) on public.book_submissions to anon;
+```
+`pgcrypto` must be enabled. It usually lives in the `extensions` schema.
+
+**`vellora-admin` Edge Function:**
+- Accept `author_feedback` in the approve and reject actions, and save it.
+- Add an action to update the feedback on its own.
+
+**Frontend, after approval (I build this):**
+- submit.html creates a random code, sends only its hash, and shows the code once.
+- A "Check status" box on submit.html.
+- A status pill in "Your submissions".
+- A feedback field in the Admin Hub.
 
 ## 2. Book series
 
-**Today:** no series data exists. The Admin Hub's ordering hint for *The Black Envelopes* / *The Backwards Clock* is hard-coded.
+```sql
+create table if not exists public.series (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  description text,
+  created_at timestamptz not null default now()
+);
+alter table public.series enable row level security;
+create policy "Public can read series" on public.series for select to anon, authenticated using (true);
 
-**Proposal:**
-- New table `series`:
-  - `id`, `slug` (unique), `title`, `description`, `created_at`
-  - Public read where it has at least one published book.
-- Add to `books`:
-  - `series_id` (nullable fk)
-  - `series_position` (int)
-- The admin Edge Function gets create/edit series actions and lets editors set a book's series and position.
-- Public queries read `books.series_id, series_position` along with `series(title, slug)`.
+alter table public.books
+  add column if not exists series_id uuid references public.series(id) on delete set null,
+  add column if not exists series_position int check (series_position > 0);
+create index if not exists books_series_idx on public.books(series_id, series_position);
+```
 
-**Frontend work after approval:** a series strip in the book detail view ("Book 2 of 3"), a "Next in series" prompt on the reader's last page (outside the page engine), and series grouping in the Library.
+**`vellora-admin`:**
+- Actions to create and edit a series.
+- Accept `series_id` and `series_position` when saving a book.
 
-## 3. Reading lists across devices / public lists
+**Frontend (I build this):**
+- A series picker in the Admin Hub.
+- "Book 2 of 3" in book details.
+- A "Next in series" button on the keepsake page.
+- Replaces the hard-coded *Black Envelopes / Backwards Clock* ordering.
 
-**Today:** lists live in each browser only. That's stated in the UI.
+## 3. More cover designs
 
-**Proposal (needs reader accounts, which VELLORA does not have):**
-- Tables `reading_lists` and `reading_list_items`, owned by `auth.uid()`, with row-level security so each owner sees only their own lists.
-- An `is_public` flag plus a share slug for read-only public lists.
-- This is an auth architecture change, so it is out of scope until reader sign-in is approved.
+Today both the `book_submissions.cover_style` check and `allowedCovers` in `supabase/functions/vellora-admin/index.ts` allow only:
+- `nocturne`, `botanical`, `gilded`, `midnight`, `terracotta`
+- plus `manuscript` where the reader-submission migration allows it
+
+To add new designs (example keys):
+```sql
+alter table public.book_submissions drop constraint if exists book_submissions_cover_style_check;
+alter table public.book_submissions add constraint book_submissions_cover_style_check
+  check (cover_style in ('nocturne','botanical','gilded','midnight','terracotta','manuscript','<new-key-1>','<new-key-2>'));
+```
+Then add the same keys to `allowedCovers` in `vellora-admin` and redeploy. I design the covers in `vellora-covers.css` first, so the keys match.
+
+## 4 & 5. Push notifications (function `vellora-push`, not in this repo)
+
+- **Unsubscribe action:**
+  - Accept `{action: "unsubscribe", endpoint}` and delete that row.
+  - The frontend "Turn off" then calls it after unsubscribing the browser.
+  - Today, "Turn off" only stops this browser receiving pushes. The server row remains until a send fails.
+- **Cleanup:**
+  - When the push service answers 404 or 410 for an endpoint, delete that subscription.
+  - This keeps the sent-count the Admin Hub shows accurate.
+- **Optional:** include `bookId` and `url` in every payload (`/vellora/?book=<id>`), so the notification opens the book and the in-app inbox can link and de-duplicate it.
+
+## 6. Synced reading lists / public lists
+
+These need reader sign-in, which VELLORA does not have, so this is an auth architecture change. It needs:
+- Tables `reading_lists` and `reading_list_items`, owned by `auth.uid()`, with RLS so each owner sees only their own.
+- An `is_public` flag and a share slug.
+
+Not recommended until reader accounts are planned.
 
 ---
 
-## Deployment of the current frontend work
+## Not needed
+
+These already work without any server change:
+- Reading lists, quote cards and the Today card
+- The keepsake letter
+- The notification bell and inbox
+- Device-local "Your submissions"
+
+## Deployment of the frontend work
 
 The site is static, with no build step.
-1. Merge the `v2.1/finishing` branch into `main`. GitHub Pages redeploys automatically.
-2. The service worker cache is `vellora-app-shell-v53`. Returning visitors get the new files on their next visit, or after one reload.
-3. No database, storage or Edge Function deploys are needed.
+1. Merge `v2.1/finishing` into `main`. GitHub Pages redeploys.
+2. The service worker cache is `vellora-app-shell-v55`. Returning visitors get the update on their next visit.
