@@ -80,7 +80,7 @@ function totals(o) {
     visitors: n(pick(o, 'visitors', 'unique_visitors', 'uniqueVisitors', 'users')),
     returning: n(pick(o, 'returning', 'returning_visitors', 'returningVisitors')),
     readingSessions: n(pick(o, 'readingSessions', 'reading_sessions', 'sessions')),
-    avgReadingSeconds: n(pick(o, 'avgReadingSeconds', 'avg_reading_seconds', 'average_reading_seconds', 'avg_reading_duration_seconds'))
+    totalReadingSeconds: n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds'))
   };
 }
 const named = (valueKeys) => (r) => ({ name: String(pick(r, 'name', 'label', 'source', 'device', 'browser', 'country', 'category', 'genre') ?? ''), value: n(pick(r, ...valueKeys)) });
@@ -130,7 +130,15 @@ export default {
     return {
       books: mapList(pick(b, 'books', 'top_books', 'topBooks'), (r) => ({ id: String(pick(r, 'id', 'book_id', 'bookId') ?? ''), title: String(pick(r, 'title', 'book_title', 'bookTitle', 'name') ?? ''), opens: n(pick(r, 'opens', 'book_opens', 'count')), completions: n(pick(r, 'completions', 'finishes', 'completed')) })),
       categories: mapList(pick(b, 'categories', 'genres'), (r) => { const x = named(['opens', 'count', 'book_opens'])(r); return { name: x.name, opens: x.value }; }),
-      sessionsDaily: mapList(pick(b, 'sessionsDaily', 'sessions_daily', 'daily', 'timeline'), (r) => ({ date: day(pick(r, 'date', 'day')), sessions: n(pick(r, 'sessions', 'reading_sessions')), avgSeconds: n(pick(r, 'avgSeconds', 'avg_seconds', 'avg_reading_seconds')) })),
+      sessionsDaily: mapList(pick(b, 'sessionsDaily', 'sessions_daily', 'daily', 'timeline'), (r) => ({ date: day(pick(r, 'date', 'day')), sessions: n(pick(r, 'sessions', 'reading_sessions')), totalSeconds: n(pick(r, 'totalSeconds', 'total_seconds', 'reading_seconds')) })),
+      sessions: mapList(pick(b, 'sessions', 'readingSessions', 'reading_sessions'), (r) => ({
+        id: String(pick(r, 'id', 'event_id') ?? ''),
+        bookTitle: String(pick(r, 'bookTitle', 'book_title', 'title') ?? 'Untitled book'),
+        startedAt: pick(r, 'startedAt', 'started_at') ?? null,
+        endedAt: pick(r, 'endedAt', 'ended_at') ?? null,
+        occurredAt: pick(r, 'occurredAt', 'occurred_at') ?? null,
+        durationSeconds: n(pick(r, 'durationSeconds', 'duration_seconds'))
+      })),
       completionRate: (() => { const v = n(pick(b, 'completionRate', 'completion_rate')); return v == null ? null : v > 1 && v <= 100 ? v / 100 : v; })()
     };
   },
