@@ -35,7 +35,7 @@ export default {
    *              pages: {path, title, pageViews}[] | null }} */
   async getTraffic(range) { return null; },
 
-  /** @returns {{ books: {id, title, opens, completions|null}[] | null, categories: {name, opens}[] | null,
+  /** @returns {{ books: {id, title, opens, completions|null}[] | null, categories: {name, opens}[] | null, bookTime: {id, title, sessions, totalMs}[] | null,
    *              sessionsDaily: {date, sessions, totalMs|null}[] | null, sessions: {bookId, bookTitle, startedAt, endedAt, durationMs}[] | null, completionRate: number(0..1) | null }} */
   async getReading(range) { return null; },
 
