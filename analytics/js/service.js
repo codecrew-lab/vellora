@@ -95,8 +95,9 @@ export function createService(adapter) {
       if (section !== 'activity') cache.set(key, res);
       return res;
     } catch (err) {
-      const e = err instanceof AnalyticsError ? err : new AnalyticsError('The analytics backend could not be reached.', { cause: err });
-      if (err && (err.status === 401 || err.status === 403 || err.kind === 'auth')) e.kind = 'auth';
+      const e = err instanceof AnalyticsError ? err : new AnalyticsError(err && err.message ? String(err.message).slice(0, 200) : 'The analytics backend could not be reached.', { cause: err });
+      if (err && (err.status === 401 || err.kind === 'auth')) e.kind = 'auth';
+      else if (err && (err.status === 403 || err.kind === 'forbidden')) e.kind = 'forbidden';
       return { status: 'error', error: e };
     } finally { inflight--; }
   }

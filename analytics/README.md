@@ -4,9 +4,11 @@ A private analytics dashboard for the owner of VELLORA, at `/vellora/analytics/`
 
 ## Current state
 
-- **Not connected.** `config.js` sets `adapter: 'none'`. Every section shows an honest empty state. No requests are made, and no number is estimated or invented.
-- **Sign-in screen is ready** but tells visitors that sign-in is not connected yet.
-- **Sample preview, local only.** On `localhost` or `127.0.0.1`, open `analytics/?sample=1` to see the design with generated numbers. A "Sample data, not real" banner is shown, CSV files are prefixed `SAMPLE-`, and book names are placeholders. On the live site `?sample=1` is ignored.
+- **Connected (live).** `config.js` sets `adapter: 'live'`, which points at the separate analytics Supabase project (`ossyryzkucqgybztuecj`) and its `analytics-dashboard` Edge Function. VELLORA's main Supabase project is not used.
+- **Sign-in** uses Supabase Auth email and password. Only the allowlisted admin receives data: the function answers 403 for anyone else, and the dashboard then signs that account out with a clear message. The session is kept in this browser and refreshed automatically. The password is never stored.
+- **Read-only.** Requests are `GET ?section=…&from=…&to=…&tz=Asia/Kolkata` (activity has no dates), with headers `apikey` (publishable key) and `Authorization: Bearer <access token>`. The dashboard never sends tracking events.
+- **Missing data** is shown as "Not collected". Nothing is estimated.
+- **Sample preview, local only.** On `localhost` or `127.0.0.1`, open `analytics/?sample=1` to see the design with generated numbers. It is labelled as sample everywhere and ignored on the live site.
 - The page has `noindex`, is not in the sitemap, and is not linked from the public site.
 
 > Hiding the page is **not** security. The dashboard holds no data. Real protection must come from the analytics backend, which must refuse every request that is not from an approved, signed-in viewer.
@@ -23,7 +25,8 @@ A private analytics dashboard for the owner of VELLORA, at `/vellora/analytics/`
 | `js/app.js` | Dashboard UI: navigation, date filter, sections, empty, error and retry states, CSV export |
 | `adapters/none.js` | Default "not connected" adapter |
 | `adapters/sample.js` | Local-only layout preview |
-| `adapters/TEMPLATE.js` | Starting point for the real adapter. Not loaded. |
+| `adapters/live.js` | The connected adapter: Supabase Auth sign-in and reads from `analytics-dashboard` |
+| `adapters/TEMPLATE.js` | Reference for the adapter contract. Not loaded. |
 
 ## Connecting the real backend (later, once approved)
 

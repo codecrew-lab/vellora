@@ -9,10 +9,10 @@ const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS,
 const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 export const fmt = {
-  int: (v) => (v == null ? 'Not measured' : Math.round(v).toLocaleString('en-IN')),
+  int: (v) => (v == null ? 'Not collected' : Math.round(v).toLocaleString('en-IN')),
   compact: (v) => { if (v == null) return '–'; const a = Math.abs(v); if (a >= 1e7) return (v / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr'; if (a >= 1e5) return (v / 1e5).toFixed(1).replace(/\.0$/, '') + 'L'; if (a >= 1e4) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K'; return Math.round(v).toLocaleString('en-IN'); },
-  pct: (v) => (v == null ? 'Not measured' : (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%'),
-  duration: (s) => { if (s == null) return 'Not measured'; s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm ' + String(r).padStart(2, '0') + 's'; },
+  pct: (v) => (v == null ? 'Not collected' : (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%'),
+  duration: (s) => { if (s == null) return 'Not collected'; s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm ' + String(r).padStart(2, '0') + 's'; },
   day: (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
   dayLong: (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 };

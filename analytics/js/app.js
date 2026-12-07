@@ -44,13 +44,20 @@ let svc;
 function showFatal() { const m = $('#vxaMain'); m.textContent = ''; m.appendChild(empty('The dashboard could not start.', 'Reload the page to try again.')); }
 
 /* ---------- login ---------- */
-function showLogin() {
+let loginBound = false;
+function showLogin(message) {
   $('#vxaLogin').hidden = false; $('#vxaApp').hidden = true;
+  document.title = 'Sign in · VELLORA Analytics';
   const form = $('#vxaLoginForm'), status = $('#vxaLoginStatus'), note = $('#vxaLoginNote');
+  status.textContent = message || ''; status.className = 'vxa-status' + (message ? ' error' : '');
   if (!svc.hasAuth) {
     note.hidden = false;
     note.textContent = 'Analytics sign-in is not connected yet. Accounts will work once the separate VELLORA Analytics backend is set up. Until then there is no analytics data to protect or show.';
   }
+  /* With a real backend there is nothing to preview without signing in. */
+  $('#vxaPreviewShell').hidden = svc.hasAuth;
+  setTimeout(() => form.email.focus(), 50);
+  if (loginBound) return; loginBound = true;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
@@ -63,8 +70,12 @@ function showLogin() {
 }
 
 /* ---------- dashboard shell ---------- */
+let shellBound = false;
 function openDashboard() {
   $('#vxaLogin').hidden = true; $('#vxaApp').hidden = false;
+  state.loaded = false; state.data = {};
+  if (shellBound) { route(); load(); return; }
+  shellBound = true;
   const nav = $('#vxaNav'); nav.textContent = '';
   SECTIONS.forEach(([id, name]) => { const a = h('a', null, name); a.href = '#' + id; a.dataset.section = id; nav.appendChild(a); });
   const pill = $('#vxaSource');
@@ -121,6 +132,18 @@ async function load() {
     svc.overview(r), svc.traffic(r), svc.traffic(prev), svc.reading(r), svc.audience(r), svc.activity(50)
   ]);
   if (seq !== loadSeq) return;
+  /* Session expired or revoked: back to sign-in instead of a page of errors. */
+  if ([overview, traffic, reading, audience, activity].some((x) => x && x.status === 'error' && x.error.kind === 'auth')) {
+    document.body.classList.remove('vxa-loading'); svc.clearCache();
+    try { await svc.signOut(); } catch (_) {}
+    return showLogin('Your session has ended. Please sign in again.');
+  }
+  /* Signed in, but not the allowlisted admin: one clear message instead of an error on every card. */
+  if ([overview, traffic, reading, audience, activity].every((x) => x && x.status === 'error' && x.error.kind === 'forbidden')) {
+    document.body.classList.remove('vxa-loading'); svc.clearCache();
+    try { await svc.signOut(); } catch (_) {}
+    return showLogin('This account is not allowed to view VELLORA analytics. Sign in with the admin account.');
+  }
   state.data = { overview, traffic, trafficPrev, reading, audience, activity };
   state.loaded = true; state.updated = new Date();
   document.body.classList.remove('vxa-loading');
@@ -144,8 +167,12 @@ function empty(title, text, action) {
 }
 function stateBlock(res, what) {
   if (!state.loaded) { const s = h('div', 'vxa-skel'); s.setAttribute('aria-hidden', 'true'); return s; }
-  if (!res || res.status === 'unsupported') return empty(svc.adapter.kind === 'none' ? 'Not connected yet' : 'Not measured', svc.adapter.kind === 'none' ? `${what} will appear here once the analytics backend is connected.` : `The analytics backend does not provide ${what.toLowerCase()} yet.`);
-  if (res.status === 'error') return empty(res.error.kind === 'auth' ? 'Please sign in again' : 'Could not load ' + what.toLowerCase(), res.error.message, res.error.kind === 'auth' ? { label: 'Sign in', onClick: () => location.reload() } : { label: 'Try again', onClick: () => { svc.clearCache(); load(); } });
+  if (!res || res.status === 'unsupported') return empty(svc.adapter.kind === 'none' ? 'Not connected yet' : 'Not collected', svc.adapter.kind === 'none' ? `${what} will appear here once the analytics backend is connected.` : `${what} ${/s$/.test(what) ? 'are' : 'is'} not collected yet.`);
+  if (res.status === 'error') {
+    const k = res.error.kind;
+    if (k === 'forbidden') return empty('Not allowed', 'This account is not allowed to view VELLORA analytics. Sign in with the admin account.', { label: 'Sign out', onClick: async () => { await svc.signOut(); location.reload(); } });
+    return empty(k === 'auth' ? 'Please sign in again' : 'Could not load ' + what.toLowerCase(), res.error.message, k === 'auth' ? { label: 'Sign in', onClick: () => location.reload() } : { label: 'Try again', onClick: () => { svc.clearCache(); load(); } });
+  }
   return null;
 }
 function delta(cur, prev) {
@@ -219,13 +246,13 @@ function overview(grid) {
 
 function pagesList(host, max = 10) {
   const t = state.data.traffic, b = stateBlock(t, 'Page views'); if (b) return host.appendChild(b);
-  if (!t.data.pages) return host.appendChild(empty('Not measured', 'The analytics backend does not report pages yet.'));
+  if (!t.data.pages) return host.appendChild(empty('Not collected', 'Pages are not collected yet.'));
   if (!t.data.pages.length) return host.appendChild(empty('No page views yet', 'Nothing was recorded in this period.'));
   barList(host, { rows: t.data.pages.map((p) => ({ name: p.title, sub: p.path, value: p.pageViews })), label: 'Most visited pages', max, nameLabel: 'Page', valueLabel: 'Page views' });
 }
 function booksList(host, max = 10) {
   const r = state.data.reading, b = stateBlock(r, 'Book opens'); if (b) return host.appendChild(b);
-  if (!r.data.books) return host.appendChild(empty('Not measured', 'The analytics backend does not report book opens yet.'));
+  if (!r.data.books) return host.appendChild(empty('Not collected', 'Book opens are not collected yet.'));
   if (!r.data.books.length) return host.appendChild(empty('No books opened yet', 'Nothing was recorded in this period.'));
   barList(host, { rows: r.data.books.map((x) => ({ name: x.title, value: x.opens })), label: 'Most opened books', max, nameLabel: 'Book', valueLabel: 'Opens' });
 }
@@ -253,7 +280,7 @@ function traffic(grid) {
   const b = card('Page views per day', null, { wide: true }); grid.appendChild(b.el); visitorsChart(b.body, 'pageViews', 'Page views');
   const s = card('Traffic sources', 'Where visitors came from'); grid.appendChild(s.el);
   const t = state.data.traffic, blk = stateBlock(t, 'Traffic sources');
-  if (blk) s.body.appendChild(blk); else if (!t.data.sources) s.body.appendChild(empty('Not measured', 'The analytics backend does not report sources yet.'));
+  if (blk) s.body.appendChild(blk); else if (!t.data.sources) s.body.appendChild(empty('Not collected', 'Sources are not collected yet.'));
   else if (!t.data.sources.length) s.body.appendChild(empty('No visits in this period')); else barList(s.body, { rows: t.data.sources.map((x) => ({ name: x.name, value: x.visitors })), label: 'Traffic sources', nameLabel: 'Source', valueLabel: 'Visitors' });
   const p = card('Most visited pages', 'Page views'); grid.appendChild(p.el); pagesList(p.body);
   const w = card('Weekly and monthly summaries', null, { wide: true }); grid.appendChild(w.el); summaries(w.body);
@@ -276,26 +303,26 @@ function reading(grid) {
   }
   const bk = card('Most opened books', 'Book opens in this period'); grid.appendChild(bk.el); booksList(bk.body);
   const cat = card('Popular categories', 'Book opens by genre'); grid.appendChild(cat.el);
-  const b1 = blk('Categories'); if (b1) cat.body.appendChild(b1); else if (!r.data.categories) cat.body.appendChild(empty('Not measured')); else if (!r.data.categories.length) cat.body.appendChild(empty('No books opened yet')); else barList(cat.body, { rows: r.data.categories.map((x) => ({ name: x.name, value: x.opens })), label: 'Popular categories', nameLabel: 'Category', valueLabel: 'Opens', tone: 's2' });
+  const b1 = blk('Categories'); if (b1) cat.body.appendChild(b1); else if (!r.data.categories) cat.body.appendChild(empty('Not collected')); else if (!r.data.categories.length) cat.body.appendChild(empty('No books opened yet')); else barList(cat.body, { rows: r.data.categories.map((x) => ({ name: x.name, value: x.opens })), label: 'Popular categories', nameLabel: 'Category', valueLabel: 'Opens', tone: 's2' });
   const tl = card('Reading activity', 'Reading sessions per day', { wide: true }); grid.appendChild(tl.el);
   const b2 = blk('Reading sessions');
-  if (b2) tl.body.appendChild(b2); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.length) tl.body.appendChild(empty('Not measured', 'The analytics backend does not report reading sessions yet.'));
+  if (b2) tl.body.appendChild(b2); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.length) tl.body.appendChild(empty('Not collected', 'Reading sessions are not collected yet.'));
   else { const dates = datesOf(state.range); lineChart(tl.body, { dates, series: [{ key: 'sessions', label: 'Reading sessions', tone: 's1', values: byDate(r.data.sessionsDaily, 'sessions', dates) }], label: 'Reading sessions per day' }); }
   const du = card('Reading duration', 'Average time per reading session', { wide: true }); grid.appendChild(du.el);
   const b3 = blk('Reading duration');
-  if (b3) du.body.appendChild(b3); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.some((x) => x.avgSeconds != null)) du.body.appendChild(empty('Not measured', 'The analytics backend does not report reading time yet.'));
+  if (b3) du.body.appendChild(b3); else if (!r.data.sessionsDaily || !r.data.sessionsDaily.some((x) => x.avgSeconds != null)) du.body.appendChild(empty('Not collected', 'Reading time is not collected yet.'));
   else { const dates = datesOf(state.range); lineChart(du.body, { dates, series: [{ key: 'avg', label: 'Average reading time', tone: 's2', values: byDate(r.data.sessionsDaily, 'avgSeconds', dates) }], label: 'Average reading time per day', format: fmt.duration, area: false }); }
 }
 
 function audience(grid) {
   const a = state.data.audience, blk = (w) => stateBlock(a, w);
   const dv = card('Devices', 'Share of visitors'); grid.appendChild(dv.el);
-  const b1 = blk('Devices'); if (b1) dv.body.appendChild(b1); else if (!a.data.devices || !a.data.devices.length) dv.body.appendChild(empty('Not measured')); else segmentedBar(dv.body, { parts: a.data.devices.map((x) => ({ name: x.name, value: x.visitors })), label: 'Visitors by device' });
+  const b1 = blk('Devices'); if (b1) dv.body.appendChild(b1); else if (!a.data.devices || !a.data.devices.length) dv.body.appendChild(empty('Not collected')); else segmentedBar(dv.body, { parts: a.data.devices.map((x) => ({ name: x.name, value: x.visitors })), label: 'Visitors by device' });
   const br = card('Browsers', 'Visitors'); grid.appendChild(br.el);
-  const b2 = blk('Browsers'); if (b2) br.body.appendChild(b2); else if (!a.data.browsers || !a.data.browsers.length) br.body.appendChild(empty('Not measured')); else barList(br.body, { rows: a.data.browsers.map((x) => ({ name: x.name, value: x.visitors })), label: 'Visitors by browser', nameLabel: 'Browser', valueLabel: 'Visitors', tone: 's2' });
+  const b2 = blk('Browsers'); if (b2) br.body.appendChild(b2); else if (!a.data.browsers || !a.data.browsers.length) br.body.appendChild(empty('Not collected')); else barList(br.body, { rows: a.data.browsers.map((x) => ({ name: x.name, value: x.visitors })), label: 'Visitors by browser', nameLabel: 'Browser', valueLabel: 'Visitors', tone: 's2' });
   const nr = card('New and returning visitors', 'Per day', { wide: true }); grid.appendChild(nr.el);
   const b3 = blk('New and returning visitors');
-  if (b3) nr.body.appendChild(b3); else if (!a.data.newReturningDaily || !a.data.newReturningDaily.length) nr.body.appendChild(empty('Not measured'));
+  if (b3) nr.body.appendChild(b3); else if (!a.data.newReturningDaily || !a.data.newReturningDaily.length) nr.body.appendChild(empty('Not collected'));
   else { const dates = datesOf(state.range); lineChart(nr.body, { dates, area: false, label: 'New and returning visitors per day', series: [{ key: 'new', label: 'New', tone: 's1', values: byDate(a.data.newReturningDaily, 'new', dates) }, { key: 'ret', label: 'Returning', tone: 's2', values: byDate(a.data.newReturningDaily, 'returning', dates) }] }); }
   const co = card('Countries', null); grid.appendChild(co.el);
   const b4 = blk('Countries'); if (b4) co.body.appendChild(b4); else if (!a.data.countries) co.body.appendChild(empty('Not shown', 'Country data is not collected for this dashboard.')); else if (!a.data.countries.length) co.body.appendChild(empty('No visits in this period')); else barList(co.body, { rows: a.data.countries.map((x) => ({ name: x.name, value: x.visitors })), label: 'Visitors by country', nameLabel: 'Country', valueLabel: 'Visitors', tone: 's3' });
