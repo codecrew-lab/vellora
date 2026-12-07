@@ -100,7 +100,7 @@
       return false;
     });
   }
-  function flush() {
+  function flush(force) {
     if (flushing) return flushing;
     var cfg = config();
     if (!cfg || navigator.onLine === false) return Promise.resolve(false);
@@ -108,7 +108,7 @@
       rows.sort(function (a, b) { return a.createdAt - b.createdAt; });
       return rows.slice(0, 100).reduce(function (chain, record) {
         return chain.then(function () {
-          if ((record.nextAttemptAt || 0) > Date.now()) return;
+          if (!force && (record.nextAttemptAt || 0) > Date.now()) return;
           return fetch(cfg.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: cfg.key },
@@ -127,8 +127,8 @@
     return flushing;
   }
   window.VELLORA_ANALYTICS_QUEUE = { enqueue: enqueue, flush: flush };
-  window.addEventListener('online', flush);
-  window.addEventListener('pageshow', flush);
+  window.addEventListener('online', function () { flush(true); });
+  window.addEventListener('pageshow', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') flush(); });
   window.setInterval(function () { if (navigator.onLine !== false) flush(); }, 30000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flush, { once: true }); else flush();
