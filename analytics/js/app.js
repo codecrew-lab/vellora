@@ -303,7 +303,8 @@ function reading(grid) {
   }
   const bk = card('Most opened books', 'Book opens in this period'); grid.appendChild(bk.el); booksList(bk.body);
   const bt = card('Reading time by book', 'Exact accumulated reading duration per book'); grid.appendChild(bt.el);
-  if (blk('Reading time by book')) bt.body.appendChild(blk('Reading time by book'));
+  const btBlock = blk('Reading time by book');
+  if (btBlock) bt.body.appendChild(btBlock);
   else if (!r.data.bookTime) bt.body.appendChild(empty('Not collected', 'Per-book reading time is not available yet.'));
   else if (!r.data.bookTime.length) bt.body.appendChild(empty('No reading time yet', 'Open a book and read to record its exact time.'));
   else barList(bt.body, { rows: r.data.bookTime.map((x) => ({ name: x.title, value: x.totalMs, sub: x.sessions + ' reading sessions' })), label: 'Exact reading time by book', format: fmt.durationMs, nameLabel: 'Book', valueLabel: 'Total reading time' });
