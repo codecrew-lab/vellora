@@ -135,7 +135,7 @@
     if (jump) { var a = document.createElement('a'); a.href = '#readingLists'; a.textContent = 'Reading Lists'; jump.appendChild(a); }
     renderListsSection();
 
-    sec.addEventListener('click', function (e) {
+    $('#vxTrackLookup').addEventListener('submit', function (e) {\n      e.preventDefault(); var form = e.currentTarget, code = String(form.elements.code.value || '').trim(), note = form.querySelector('[role=status]'), client = publicClient();\n      if (!client) { note.textContent = 'The submission status service is unavailable. Try again later.'; return; }\n      var submit = form.querySelector('button[type=submit]'); submit.disabled = true; note.textContent = 'Checking your private code…';\n      client.rpc('submission_status', { code: code }).then(function (r) { if (r.error) throw r.error; var row = Array.isArray(r.data) ? r.data[0] : r.data; if (!row) { note.textContent = 'No submission matches that code. Check it and try again.'; return; } var subs = getSubs(); var existing = subs.find(function (s) { return s.trackingCode === code; }); if (!existing) { subs.unshift({ id: uid(), title: row.title, author: '', genre: '', method: 'chapters', trackingCode: code, at: row.submitted_at ? new Date(row.submitted_at).getTime() : Date.now() }); write(SUBS_KEY, subs.slice(0, 50)); } note.textContent = 'Submission found. Current status: ' + statusLabel(row) + '.'; renderSubs(); }).catch(function () { note.textContent = 'Could not check this code right now. Please try again later.'; }).finally(function () { submit.disabled = false; });\n    });\n    sec.addEventListener('click', function (e) {
       if (e.target.closest('[data-vx-create]')) {
         var w = openSheet('vxCreate', 'New reading list', '<form class="vx-new" data-vx-new><label for="vxNewName">List name</label><div><input id="vxNewName" maxlength="60" placeholder="e.g. Books to finish" autocomplete="off" data-vx-autofocus><button type="submit">Create</button></div></form><p class="vx-note">Saved in this browser only.</p>', 'Reading lists');
         w.querySelector('form').addEventListener('submit', function (ev) { ev.preventDefault(); var n = w.querySelector('input').value.trim(); if (!n) return; var ls = getLists(); ls.push({ id: uid(), name: n, created: Date.now(), updated: Date.now(), books: [] }); if (saveLists(ls)) { closeSheet(); renderListsSection(); toast('Created “' + n + '”'); } });
@@ -352,7 +352,7 @@
   function fmtDate(ts) { try { return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } }
   var publishedCache = null, statusRequest = 0;
   function findPublished(subs) {
-    var legacy = subs.filter(function (s) { return !s.trackingCode; });
+    var legacy = subs;
     var cfg = window.VELLORA_CONFIG || {};
     if (!legacy.length || !window.supabase || !cfg.url || !cfg.publishableKey) return Promise.resolve({});
     if (publishedCache) return publishedCache;
@@ -394,7 +394,7 @@
     function row(s, pubId, statusRow) {
       var state = statusRow ? statusLabel(statusRow) : (pubId ? 'Published' : (s.trackingCode ? 'Checking status…' : 'Sent for review'));
       var feedback = statusRow && statusRow.author_feedback ? '<p class="vx-author-feedback"><b>Editor feedback:</b> ' + esc(statusRow.author_feedback) + '</p>' : '';
-      var action = pubId ? '<a class="vx-badge vx-badge-pub" href="reader.html?id=' + encodeURIComponent(pubId) + '">Published · Read</a>' :
+      var approved = statusRow && ['approved', 'published'].indexOf(String(statusRow.status || '').toLowerCase()) !== -1;\n      var action = pubId && (!statusRow || approved) ? '<a class="vx-badge vx-badge-pub" href="reader.html?id=' + encodeURIComponent(pubId) + '">Published · Read</a>' :
         '<span class="vx-badge">' + esc(state) + '</span>';
       var code = s.trackingCode ? '<div class="vx-tracking"><small>Private tracking code</small><code>' + esc(s.trackingCode) + '</code><button type="button" data-vx-copy="' + esc(s.trackingCode) + '">Copy</button></div>' : '';
       return '<li><div><b>' + esc(s.title) + '</b><small>' + esc(s.author) + (s.genre ? ' · ' + esc(s.genre) : '') + ' · ' + (s.method === 'pdf' ? 'Original PDF' : 'Written chapters') + ' · sent ' + esc(fmtDate(s.at)) + '</small>' + code + feedback + '</div>' + action + '</li>';
@@ -413,7 +413,7 @@
     var landing = $('#asLanding'); if (!landing || !$('#submissionForm')) return;
     var sec = document.createElement('section');
     sec.id = 'vxSubs'; sec.className = 'vx-subs'; sec.hidden = true; sec.setAttribute('aria-labelledby', 'vxSubsT');
-    sec.innerHTML = '<div class="vx-subs-head"><div><small>Private author tracking</small><h2 id="vxSubsT">Your submissions</h2></div></div><ul class="vx-sub-list"></ul>' +
+    sec.innerHTML = '<div class="vx-subs-head"><div><small>Private author tracking</small><h2 id="vxSubsT">Your submissions</h2></div></div><form class="vx-track-lookup" id="vxTrackLookup"><label for="vxTrackCode">Have a tracking code?</label><div><input id="vxTrackCode" name="code" autocomplete="off" spellcheck="false" minlength="16" maxlength="256" placeholder="Paste your private tracking code" required><button type="submit">Check status</button></div><p role="status" aria-live="polite"></p></form><ul class="vx-sub-list"></ul>' +
       '<p class="vx-note">Your tracking codes are saved in this browser. Keep a copy somewhere safe to check a submission from another device. Editor feedback shown here is the public author-facing note; private editorial notes are never displayed.</p>';
     landing.appendChild(sec);
     renderSubs();
