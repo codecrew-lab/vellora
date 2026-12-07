@@ -230,13 +230,16 @@
     try {
       const { error: uploadError } = await client.storage.from('submission-files').upload(path, f, { contentType: 'application/pdf', upsert: false });
       if (uploadError) throw uploadError;
-      const { error } = await client.from('book_submissions').insert({ title: String(values.get('title') || '').trim(), author: String(values.get('author') || '').trim(), genre: String(values.get('genre') || ''), language: String(values.get('language') || 'English').trim(), description: String(values.get('description') || '').trim(), cover_style: String(values.get('cover_style') || 'nocturne'), pdf_path: path, manuscript_content: null });
+      const trackingCode = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase().match(/.{1,8}/g).join('-');
+       const trackingDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(trackingCode.toLowerCase()));
+       const trackingHash = Array.from(new Uint8Array(trackingDigest), b => b.toString(16).padStart(2, '0')).join('');
+       const { error } = await client.from('book_submissions').insert({ title: String(values.get('title') || '').trim(), author: String(values.get('author') || '').trim(), genre: String(values.get('genre') || ''), language: String(values.get('language') || 'English').trim(), description: String(values.get('description') || '').trim(), cover_style: String(values.get('cover_style') || 'nocturne'), pdf_path: path, manuscript_content: null, tracking_hash: trackingHash });
       if (error) { await client.storage.from('submission-files').remove([path]); throw error; }
       // Both steps succeeded: only now show the confirmation and clear the device draft.
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       $('#doneBook').textContent = d.title + ' · ' + d.author;
-      try { window.dispatchEvent(new CustomEvent('vellora:submitted', { detail: { title: d.title, author: d.author, genre: String(values.get('genre') || ''), method: selected } })); } catch (_) {}
-      $('#doneText').textContent = selected === 'pdf' ? 'Your original PDF has been received securely. It is now waiting for private review by the VELLORA editors.' : 'Your chapters have been formatted into a book and received securely. They are now waiting for private review by the VELLORA editors.';
+      try { window.dispatchEvent(new CustomEvent('vellora:submitted', { detail: { title: d.title, author: d.author, genre: String(values.get('genre') || ''), method: selected, trackingCode } })); } catch (_) {}
+      $('#doneText').textContent = (selected === 'pdf' ? 'Your original PDF has been received securely. ' : 'Your chapters have been formatted into a book and received securely. ') + 'Your manuscript is waiting for private review. Save this private tracking code to check its status later: ' + trackingCode;
       form.hidden = true; done.hidden = false; done.focus(); window.scrollTo(0, 0);
       form.reset(); validPdf = null; fileCard.hidden = true; chapters = [{ title: 'Chapter 1', content: '' }]; activeIndex = 0; titleInput.value = 'Chapter 1'; body.value = ''; saveState.textContent = '';
       setStatus('');
