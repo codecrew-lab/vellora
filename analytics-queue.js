@@ -34,12 +34,53 @@
     const rest = rows.filter(x => !victims.includes(x)).slice(0, Math.max(0, excess - victims.length));
     for (const x of [...victims, ...rest]) await remove(x.id);
   }
+  function allowed() {
+    let choice = null;
+    try { choice = localStorage.getItem("vellora.analytics.consent"); } catch (_) {}
+    const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1";
+    return choice === "granted" || (choice !== "denied" && !optedOut);
+  }
+  async function removeIfUnchanged(item) {
+    try {
+      const d = await db();
+      await new Promise((ok, no) => {
+        const tx = d.transaction(STORE, "readwrite"), store = tx.objectStore(STORE), req = store.get(item.id);
+        req.onsuccess = () => { const current = req.result; if (current && current.updatedAt === item.updatedAt) store.delete(item.id); };
+        tx.oncomplete = ok; tx.onerror = () => no(tx.error);
+      });
+    } catch (_) {
+      const rows = await all(), current = rows.find(x => x.id === item.id);
+      if (current && current.updatedAt === item.updatedAt) {
+        try { localStorage.setItem(FALLBACK, JSON.stringify(rows.filter(x => x.id !== item.id))); } catch (_) {}
+      }
+    }
+  }
+  async function retryIfUnchanged(item, status) {
+    const update = current => {
+      current.attempts = (current.attempts || 0) + 1;
+      if (status != null) current.lastStatus = status;
+      current.nextAttemptAt = Date.now() + Math.min(status === 429 || status >= 500 ? 86400000 : 3600000, 2000 * Math.pow(2, Math.min(current.attempts, 15)));
+      current.updatedAt = Date.now();
+    };
+    try {
+      const d = await db();
+      await new Promise((ok, no) => {
+        const tx = d.transaction(STORE, "readwrite"), store = tx.objectStore(STORE), req = store.get(item.id);
+        req.onsuccess = () => { const current = req.result; if (current && current.updatedAt === item.updatedAt) { update(current); store.put(current); } };
+        tx.oncomplete = ok; tx.onerror = () => no(tx.error);
+      });
+    } catch (_) {
+      const rows = await all(), current = rows.find(x => x.id === item.id);
+      if (current && current.updatedAt === item.updatedAt) { update(current); try { localStorage.setItem(FALLBACK, JSON.stringify(rows)); } catch (_) {} }
+    }
+  }
   async function enqueue(payload, endpoint, key) {
-    if (!payload || !endpoint || !key) return null;
+    if (!allowed() || !payload || !endpoint || !key) return null;
     const body = Object.assign({}, payload);
     body.client_event_id = body.client_event_id || uuid();
     body.occurred_at = body.occurred_at || new Date().toISOString();
-    await put({ id: body.client_event_id, payload: body, endpoint: String(endpoint), key: String(key), createdAt: Date.now(), attempts: 0, nextAttemptAt: 0 });
+    const existing = (await all()).find(x => x.id === body.client_event_id);
+    await put({ id: body.client_event_id, payload: body, endpoint: String(endpoint), key: String(key), createdAt: existing ? existing.createdAt : Date.now(), updatedAt: Date.now(), attempts: existing ? existing.attempts || 0 : 0, nextAttemptAt: 0 });
     await prune();
     registerBackgroundSync();
     if (navigator.onLine) flush();
@@ -61,16 +102,11 @@
         try {
           const response = await fetch(item.endpoint, { method: "POST", headers: { "Content-Type": "application/json", apikey: item.key }, body: JSON.stringify(item.payload), credentials: "omit", referrerPolicy: "no-referrer", keepalive: true });
           let body = {}; try { body = await response.json(); } catch (_) {}
-          if (response.ok && body.accepted !== false) { await remove(item.id); sent++; continue; }
-          item.attempts = (item.attempts || 0) + 1;
-          item.lastStatus = response.status;
-          item.nextAttemptAt = Date.now() + Math.min(24 * 60 * 60 * 1000, 2000 * Math.pow(2, Math.min(item.attempts, 15)));
-          await put(item);
+          if (response.ok && body.accepted !== false) { await removeIfUnchanged(item); sent++; continue; }
+          await retryIfUnchanged(item, response.status);
           if (response.status === 429 || response.status >= 500) break;
         } catch (_) {
-          item.attempts = (item.attempts || 0) + 1;
-          item.nextAttemptAt = Date.now() + Math.min(60 * 60 * 1000, 2000 * Math.pow(2, Math.min(item.attempts, 10)));
-          await put(item); break;
+          await retryIfUnchanged(item, null); break;
         }
       }
       return { sent, pending: (await all()).length };
@@ -82,6 +118,7 @@
     try { localStorage.removeItem(FALLBACK); } catch (_) {}
   }
   window.VelloraAnalyticsQueue = { enqueue, flush, clear, pendingCount: async () => (await all()).length };
+  if (!allowed()) clear();
   addEventListener("online", () => { setTimeout(flush, 500); registerBackgroundSync(); });
   addEventListener("pageshow", () => { if (navigator.onLine) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) flush(); });

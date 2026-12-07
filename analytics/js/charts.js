@@ -13,6 +13,7 @@ export const fmt = {
   compact: (v) => { if (v == null) return '–'; const a = Math.abs(v); if (a >= 1e7) return (v / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr'; if (a >= 1e5) return (v / 1e5).toFixed(1).replace(/\.0$/, '') + 'L'; if (a >= 1e4) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K'; return Math.round(v).toLocaleString('en-IN'); },
   pct: (v) => (v == null ? 'Not collected' : (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%'),
   duration: (s) => { if (s == null) return 'Not collected'; s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm ' + String(r).padStart(2, '0') + 's'; },
+  durationMs: (ms) => { if (ms == null) return 'Not collected'; ms = Math.max(0, Math.round(ms)); const seconds = Math.floor(ms / 1000), rest = ms % 1000, m = Math.floor(seconds / 60), r = seconds % 60, base = m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm ' + String(r).padStart(2, '0') + 's' : m + 'm ' + String(r).padStart(2, '0') + 's'; return base + (rest ? ' ' + String(rest).padStart(3, '0') + 'ms' : ''); },
   day: (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
   dayLong: (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 };

@@ -50,7 +50,10 @@ Deno.serve(async (req: Request) => {
   if (body.session_key != null && (!sessionKey || sessionKey.length < 16)) return json({ error: "Invalid session key" }, 400);
 
   const duration = body.duration_seconds == null ? null : Number(body.duration_seconds);
-  if (eventType === "reading_session" && (!Number.isInteger(duration) || duration! < 1 || duration! > 86400)) {
+  const durationMs = body.duration_ms == null
+    ? (duration == null ? null : Math.round(duration * 1000))
+    : Number(body.duration_ms);
+  if (eventType === "reading_session" && (!Number.isInteger(durationMs) || durationMs! < 1 || durationMs! > 86400000)) {
     return json({ error: "Invalid reading duration" }, 400);
   }
   const clientEventId = clean(body.client_event_id, 80) || crypto.randomUUID();
@@ -64,7 +67,7 @@ Deno.serve(async (req: Request) => {
   if (eventType === "reading_session" && startedAtValue && endedAtValue) {
     const startMs = Date.parse(startedAtValue), endMs = Date.parse(endedAtValue);
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs ||
-        Math.abs((endMs - startMs) / 1000 - Number(duration)) > 2) {
+        Math.abs((endMs - startMs) - Number(durationMs)) > 2000) {
       return json({ error: "Invalid exact reading-session timestamps" }, 400);
     }
   } else if (eventType !== "reading_session" && (startedAtValue || endedAtValue)) {
@@ -93,7 +96,7 @@ Deno.serve(async (req: Request) => {
     occurred_at: new Date(occurredAtMs).toISOString(),
     started_at: eventType === "reading_session" && startedAtValue ? new Date(Date.parse(startedAtValue)).toISOString() : null,
     ended_at: eventType === "reading_session" && endedAtValue ? new Date(Date.parse(endedAtValue)).toISOString() : null,
-    duration_seconds: eventType === "reading_session" ? duration : null,
+    duration_seconds: eventType === "reading_session" ? Math.max(1, Math.round((durationMs || 0) / 1000)) : null,\n    duration_ms: eventType === "reading_session" ? durationMs : null,
   };
 
   // Idempotency check comes before rate limiting so retries of an acknowledged
@@ -101,7 +104,7 @@ Deno.serve(async (req: Request) => {
   const { data: existing, error: existingError } = await admin.from("analytics_events")
     .select("id").eq("client_event_id", clientEventId).maybeSingle();
   if (existingError) return json({ error: "Could not check event idempotency" }, 503);
-  if (existing) return json({ accepted: true, duplicate: true });
+  if (existing && eventType !== "reading_session") return json({ accepted: true, duplicate: true });
 
   // Rate-limit by ingestion time (created_at), not occurred_at, because offline
   // events may be uploaded hours or days after they were recorded.
@@ -110,12 +113,13 @@ Deno.serve(async (req: Request) => {
     .from("analytics_events")
     .select("id", { count: "exact", head: true })
     .eq("visitor_key", visitorKey)
+    .neq("client_event_id", clientEventId)
     .gt("created_at", since);
   if (countError) return json({ error: "Could not check analytics rate limit" }, 503);
   if ((count || 0) >= 120) return json({ accepted: false, reason: "rate_limited" }, 429);
 
   const { error } = await admin.from("analytics_events")
-    .upsert(event, { onConflict: "client_event_id", ignoreDuplicates: true });
+    .upsert(event, { onConflict: "client_event_id" });
   if (error) return json({ error: "Could not record event" }, 500);
   return json({ accepted: true });
 });
