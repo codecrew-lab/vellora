@@ -376,14 +376,12 @@ function activity(grid) {
 }
 
 /* ---------- reports & CSV ---------- */
-function csvCell(v) { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",
-]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function csvCell(v) { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 function download(name, header, rows) {
   const lines = [];
   if (svc.adapter.kind === 'sample') lines.push(csvCell('SAMPLE DATA - not real VELLORA numbers'));
   lines.push(header.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(',')));
-  const blob = new Blob(['﻿' + lines.join('\r
-')], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = h('a'); a.href = URL.createObjectURL(blob); a.download = (svc.adapter.kind === 'sample' ? 'SAMPLE-' : '') + 'vellora-' + name + '-' + state.range.from + '-to-' + state.range.to + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
