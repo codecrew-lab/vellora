@@ -42,9 +42,9 @@ Each range is `{ from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', timeZone: 'Asia/Kolkata' 
 
 | Method | Returns |
 |---|---|
-| `getOverview(range)` | `{ current: Totals, previous: Totals \| null }`. `Totals = { pageViews, visitors, returning, readingSessions, avgReadingSeconds }`. `previous` is the same number of days just before `from`. |
+| `getOverview(range)` | `{ current: Totals, previous: Totals \| null }`. `Totals = { pageViews, visitors, returning, readingSessions, totalReadingMs }`. `previous` is the same number of days just before `from`. |
 | `getTraffic(range)` | `{ daily: [{ date, visitors, pageViews }], sources: [{ name, visitors }], pages: [{ path, title, pageViews }] }` |
-| `getReading(range)` | `{ books: [{ id, title, opens, completions }], categories: [{ name, opens }], sessionsDaily: [{ date, sessions, avgSeconds }], completionRate: 0..1 }` |
+| `getReading(range)` | `{ books: [{ id, title, opens, completions }], categories: [{ name, opens }], sessionsDaily: [{ date, sessions, totalMs }], sessions: [{ bookId, bookTitle, startedAt, endedAt, durationMs }], completionRate: 0..1 }` |
 | `getAudience(range)` | `{ devices: [{ name, visitors }], browsers: [...], countries: [...] \| null, newReturningDaily: [{ date, new, returning }] }` |
 | `getActivity({ limit })` | Newest first: `[{ at: ISO time, type: 'page_view' \| 'book_open' \| …, label, detail }]` |
 | `auth.getSession()`, `auth.signIn({ email, password })`, `auth.signOut()` | Session or `null`. `signIn` throws an `Error` with a message that is safe to show. |
@@ -55,7 +55,7 @@ Errors with `status` 401 or 403 show "Please sign in again". Any other error sho
 
 ### Data available today
 
-VELLORA sends page views to Google Analytics 4 (`G-KKV5TFYVRM`) and to the separate VELLORA Analytics project. The reader sends privacy-minimised `book_open`, `reading_session` (active seconds, flushed when the reader pauses, becomes idle, or is closed), and `reading_complete` events through `analytics-ingest`. It never sends manuscript text, search terms, review content, names, emails, or form values. Countries are not collected, which is the owner's choice. The central reading charts become populated after the updated `analytics-ingest` Edge Function is deployed to the separate analytics project; the function source is in `supabase/functions/analytics-ingest/index.ts`. Deploy that function to project `ossyryzkucqgybztuecj` before expecting new reading events. The existing `analytics_events` table already supports these event types and fields, so this change does not require a database migration. Reading GA4 data in the browser would still need a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
+VELLORA sends page views to Google Analytics 4 (`G-KKV5TFYVRM`) and to the separate VELLORA Analytics project. The reader sends privacy-minimised `book_open`, `reading_session` (exact start/end timestamps and millisecond duration), and `reading_complete` events through `analytics-ingest`. Reader events are first persisted in an IndexedDB offline queue, then retried automatically when connectivity returns. Repeated updates use a stable event ID so retries update the same session instead of duplicating it. It never sends manuscript text, search terms, review content, names, emails, or form values. Countries are not collected, which is the owner's choice. The central reading charts become populated after the updated `analytics-ingest` Edge Function is deployed to the separate analytics project; the function source is in `supabase/functions/analytics-ingest/index.ts`. Deploy that function to project `ossyryzkucqgybztuecj` before expecting new reading events. The exact-session fields and idempotency key require the migration in `supabase/migrations/20261207110000_offline_exact_reading_sessions.sql`. The PR includes the migration and updated Edge Function sources, but they must be deployed/applied before the new exact session history appears. Reading GA4 data in the browser would still need a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
 
 ## Chart colours
 
