@@ -36,7 +36,7 @@ const shapes = {
     if (!o || typeof o !== 'object') return null;
     const pick = (x) => (x && typeof x === 'object' ? {
       pageViews: num(x.pageViews), visitors: num(x.visitors), returning: num(x.returning),
-      readingSessions: num(x.readingSessions), avgReadingSeconds: num(x.avgReadingSeconds)
+      readingSessions: num(x.readingSessions), totalReadingSeconds: num(x.totalReadingSeconds)
     } : null);
     return { current: pick(o.current), previous: pick(o.previous) };
   },
@@ -53,7 +53,12 @@ const shapes = {
     return {
       books: rows(o.books, (r) => (r && str(r.title).trim() && num(r.opens) !== null ? { id: str(r.id, 80), title: str(r.title, 160), opens: num(r.opens), completions: num(r.completions) } : null)),
       categories: rows(o.categories, named('opens')),
-      sessionsDaily: rows(o.sessionsDaily, daily(['sessions', 'avgSeconds'])),
+      sessionsDaily: rows(o.sessionsDaily, daily(['sessions', 'totalSeconds'])),
+      sessions: rows(o.sessions, (r) => {
+        if (!r || !Number.isFinite(Number(r.id))) return null;
+        const iso = (v) => { if (v == null || v === '') return null; const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
+        return { id: String(r.id), bookTitle: str(r.bookTitle || 'Untitled book', 200), startedAt: iso(r.startedAt), endedAt: iso(r.endedAt), occurredAt: iso(r.occurredAt), durationSeconds: num(r.durationSeconds) };
+      }),
       completionRate: (() => { const v = num(o.completionRate); return v !== null && v <= 1 ? v : null; })()
     };
   },
