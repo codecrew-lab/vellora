@@ -80,7 +80,7 @@ function totals(o) {
     visitors: n(pick(o, 'visitors', 'unique_visitors', 'uniqueVisitors', 'users')),
     returning: n(pick(o, 'returning', 'returning_visitors', 'returningVisitors')),
     readingSessions: n(pick(o, 'readingSessions', 'reading_sessions', 'sessions')),
-    avgReadingSeconds: n(pick(o, 'avgReadingSeconds', 'avg_reading_seconds', 'average_reading_seconds', 'avg_reading_duration_seconds'))
+    totalReadingSeconds: n(pick(o, 'totalReadingSeconds', 'total_reading_seconds', 'reading_seconds'))
   };
 }
 const named = (valueKeys) => (r) => ({ name: String(pick(r, 'name', 'label', 'source', 'device', 'browser', 'country', 'category', 'genre') ?? ''), value: n(pick(r, ...valueKeys)) });
