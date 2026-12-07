@@ -10,26 +10,76 @@
  if(isReader){
   const params=new URLSearchParams(location.search),id=params.get("id");
   if(!id||params.get("preview")==="1")return;
-  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),interval=null;
-  const IDLE_LIMIT=5*60*1000,MAX_TICK=20*1000;
-  const refreshTitle=()=>{const el=document.getElementById("ttl");const value=(el?.textContent||"").split(" · ")[0].trim();if(value&&value!=="Loading story…")title=value};
-  const start=()=>{refreshTitle();if(!title||document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT)return;active=true;lastTick=Date.now();};
-  const pause=()=>{if(!active)return;tick();active=false};
+  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),pendingCentralMs=0,bookOpenSent=false,completionSent=false;
+  const IDLE_LIMIT=5*60*1000,MAX_TICK=20*1000,CENTRAL_FLUSH_MS=5*60*1000;
+  const cfg=window.VELLORA_CONFIG||{},ingest=cfg.analyticsIngest||{};
+  const ingestReady=/^https:\/\//.test(String(ingest.url||""))&&!!ingest.key;
+  const optedOut=navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1";
+  const trackingEnabled=()=>{try{const choice=localStorage.getItem("vellora.analytics.consent");return !optedOut&&choice!=="denied"}catch(_){return !optedOut}};
+  const uuid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+  const stableKey=(key)=>{try{let value=localStorage.getItem(key);if(!value){value=uuid();localStorage.setItem(key,value)}return value}catch(_){return uuid()}};
+  const visitorKey=()=>stableKey("vellora.visitor.v1");
+  const sessionKey=()=>{
+   const now=Date.now();let s=null;
+   try{s=JSON.parse(localStorage.getItem("vellora.session.v1")||"null")}catch(_){}
+   if(!s||!s.key||now-(s.last||0)>30*60*1000)s={key:uuid()};
+   s.last=now;try{localStorage.setItem("vellora.session.v1",JSON.stringify(s))}catch(_){}
+   return s.key;
+  };
+  const sendEvent=(eventType,extra)=>{
+   if(!ingestReady||!trackingEnabled())return;
+   const payload=Object.assign({event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200)},extra||{});
+   try{fetch(ingest.url,{method:"POST",headers:{"Content-Type":"application/json",apikey:ingest.key},body:JSON.stringify(payload),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{})}catch(_){}
+  };
+  const sendBookOpen=()=>{
+   if(bookOpenSent||!title||title==="Loading story…")return;
+   bookOpenSent=true;sendEvent("book_open");
+  };
+  const sendReadingSession=()=>{
+   const seconds=Math.min(300,Math.floor(pendingCentralMs/1000));
+   if(seconds<1)return;
+   pendingCentralMs=Math.max(0,pendingCentralMs-seconds*1000);
+   sendEvent("reading_session",{duration_seconds:seconds});
+  };
+  const checkCompletion=()=>{
+   if(completionSent||!bookOpenSent)return;
+   const text=document.getElementById("pl")?.textContent||"";
+   const range=text.match(/Pages?\s+(\d+)(?:\s*[-–]\s*(\d+))?\s+of\s+(\d+)/i);
+   if(!range)return;
+   const visibleEnd=Number(range[2]||range[1]),total=Number(range[3]);
+   if(total>0&&visibleEnd>=total){completionSent=true;sendEvent("reading_complete")}
+  };
+  const refreshTitle=()=>{
+   const el=document.getElementById("ttl"),value=(el?.textContent||"").split(" · ")[0].trim();
+   if(value&&value!=="Loading story…")title=value;
+   sendBookOpen();
+  };
+  const start=()=>{
+   refreshTitle();
+   if(!title||document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT)return;
+   active=true;lastTick=Date.now();
+  };
   const tick=()=>{
    if(!active)return;
    const now=Date.now(),elapsed=Math.max(0,Math.min(MAX_TICK,now-lastTick));lastTick=now;
    if(!elapsed)return;
+   pendingCentralMs+=elapsed;
    const data=read(),entry=data.books[String(id)]||{title:title||"Untitled book",totalMs:0,lastReadAt:null};
    entry.title=title||entry.title;entry.totalMs=Math.max(0,Number(entry.totalMs)||0)+elapsed;entry.lastReadAt=new Date(now).toISOString();
    data.books[String(id)]=entry;const day=dayKey(now);data.days[day]=(Number(data.days[day])||0)+elapsed;write(data);
+   if(pendingCentralMs>=CENTRAL_FLUSH_MS)sendReadingSession();
   };
+  const pause=()=>{if(!active)return;tick();active=false;sendReadingSession()};
   const activity=()=>{lastActivity=Date.now();if(document.visibilityState==="visible"&&!active)start()};
   ["pointerdown","pointermove","keydown","touchstart","wheel","scroll"].forEach(name=>addEventListener(name,activity,{passive:true}));
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pause();else activity()});
   addEventListener("pagehide",pause);addEventListener("beforeunload",pause);
-  const observer=new MutationObserver(refreshTitle);const titleEl=document.getElementById("ttl");if(titleEl)observer.observe(titleEl,{childList:true,subtree:true,characterData:true});
-  refreshTitle();start();
-  interval=setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT){pause();return}tick();if(!active)start()},15000);
+  const titleEl=document.getElementById("ttl");
+  if(titleEl)new MutationObserver(refreshTitle).observe(titleEl,{childList:true,subtree:true,characterData:true});
+  const pageLabel=document.getElementById("pl");
+  if(pageLabel)new MutationObserver(checkCompletion).observe(pageLabel,{childList:true,subtree:true,characterData:true});
+  refreshTitle();start();checkCompletion();
+  setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT){pause();return}tick();if(!active)start()},15000);
   return;
  }
  const library=document.getElementById("library");
