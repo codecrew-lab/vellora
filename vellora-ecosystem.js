@@ -358,7 +358,7 @@
     if (publishedCache) return publishedCache;
     var client = publicClient(); if (!client) return Promise.resolve({});
     publishedCache = client.from('books').select('id,title,author').eq('is_published', true).limit(1000).then(function (r) {
-      var map = {}, norm = function (s) { return String(s || '').trim().toLowerCase().replace(/\\s+/g, ' '); };
+      var map = {}, norm = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
       (r.data || []).forEach(function (b) { map[norm(b.title) + '\\u0001' + norm(b.author)] = b.id; });
       var out = {}; legacy.forEach(function (s) { var id = map[norm(s.title) + '\\u0001' + norm(s.author)]; if (id) out[s.id] = id; });
       return out;
