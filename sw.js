@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="vellora-app-shell-v60",BASE="/vellora/";
-const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"author-studio.css",BASE+"author-studio.js"];
+const CACHE="vellora-app-shell-v61",BASE="/vellora/";
+const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"author-studio.css",BASE+"author-studio.js"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith("vellora-app-shell-")&&x!==CACHE).map(x=>caches.delete(x)));await self.clients.claim()})()));
@@ -51,3 +51,40 @@ self.addEventListener("notificationclick",event=>{
   if(existing){await existing.navigate(target.href);return existing.focus()}
  })());
 });
+
+/* Best-effort Background Sync for the durable analytics outbox.
+   Page-side online/visibility retries remain the compatibility fallback. */
+self.addEventListener("sync",event=>{
+ if(event.tag==="vellora-analytics-sync")event.waitUntil(flushVelloraAnalytics());
+});
+function openVelloraAnalyticsDb(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open("vellora-analytics-outbox",1);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("events")){const s=d.createObjectStore("events",{keyPath:"id"});s.createIndex("createdAt","createdAt")}};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function flushVelloraAnalytics(){
+ const d=await openVelloraAnalyticsDb();
+ try{
+  const rows=await new Promise((resolve,reject)=>{const r=d.transaction("events","readonly").objectStore("events").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});
+  for(const item of rows.sort((a,b)=>a.createdAt-b.createdAt)){
+   if(item.nextAttemptAt>Date.now())continue;
+   try{
+    const res=await fetch(item.endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:item.key},body:JSON.stringify(item.payload),credentials:"omit",referrerPolicy:"no-referrer"});
+    let body={};try{body=await res.json()}catch(_){}
+    if(res.ok&&body.accepted!==false){
+     await new Promise((resolve,reject)=>{const tx=d.transaction("events","readwrite");tx.objectStore("events").delete(item.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+    }else{
+     item.attempts=(item.attempts||0)+1;item.lastStatus=res.status;item.nextAttemptAt=Date.now()+Math.min(86400000,2000*Math.pow(2,Math.min(item.attempts,15)));
+     await new Promise((resolve,reject)=>{const tx=d.transaction("events","readwrite");tx.objectStore("events").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+     if(res.status===429||res.status>=500)throw new Error("Analytics sync temporarily unavailable");
+    }
+   }catch(error){
+    item.attempts=(item.attempts||0)+1;item.nextAttemptAt=Date.now()+Math.min(3600000,2000*Math.pow(2,Math.min(item.attempts,10)));
+    await new Promise((resolve,reject)=>{const tx=d.transaction("events","readwrite");tx.objectStore("events").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+    throw error;
+   }
+  }
+ }finally{d.close()}
+}
