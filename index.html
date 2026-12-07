@@ -536,7 +536,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
 <script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
-<script src="vellora-analytics.js?v=20261207-ga3" defer></script>
+<script src="analytics-queue.js?v=20261207-offline-v1"></script><script src="vellora-analytics.js?v=20261207-offline-v1" defer></script>
 <script src="app.js?v=20261207-notif1"></script>
 <script src="book-quality.js?v=20261129-quality-v1"></script><link rel="stylesheet" href="author-letters.css?v=20261127-letters-visible"><script src="author-letters.js?v=20261127-letters-visible"></script>
 <script>
@@ -627,7 +627,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
-<script src="reading-analytics.js?v=20261207-central-v2"></script>
+<script src="reading-analytics.js?v=20261207-offline-v1"></script>
 <script src="vellora-home.js?v=20261206-studio2"></script>
 <script src="vellora-motion.js?v=20261205-v2"></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script>
