@@ -235,6 +235,7 @@
       // Both steps succeeded: only now show the confirmation and clear the device draft.
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       $('#doneBook').textContent = d.title + ' · ' + d.author;
+      try { window.dispatchEvent(new CustomEvent('vellora:submitted', { detail: { title: d.title, author: d.author, genre: String(values.get('genre') || ''), method: selected } })); } catch (_) {}
       $('#doneText').textContent = selected === 'pdf' ? 'Your original PDF has been received securely. It is now waiting for private review by the VELLORA editors.' : 'Your chapters have been formatted into a book and received securely. They are now waiting for private review by the VELLORA editors.';
       form.hidden = true; done.hidden = false; done.focus(); window.scrollTo(0, 0);
       form.reset(); validPdf = null; fileCard.hidden = true; chapters = [{ title: 'Chapter 1', content: '' }]; activeIndex = 0; titleInput.value = 'Chapter 1'; body.value = ''; saveState.textContent = '';
