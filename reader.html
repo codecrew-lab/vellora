@@ -906,6 +906,26 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m1">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m2">
+<button type="button" id="rmThemeFab" class="rm-fab" aria-label="Reading theme" aria-haspopup="true" aria-expanded="false" aria-controls="rmThemeCard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span class="rm-dot"></span></button>
+<div id="rmThemeCard" class="rm-card" role="group" aria-label="Reading theme">
+  <h3>Reading theme</h3>
+  <button type="button" data-theme-pick="manuscript"><span class="sw" style="background:#EDE3D0"></span>Manuscript</button>
+  <button type="button" data-theme-pick="heritage"><span class="sw" style="background:#2D231C"></span>Dark Mode</button>
+  <div class="rm-sep"></div>
+  <button type="button" data-theme-pick="midnight"><span class="sw rm-sw" style="background:#0d1322;--sw-page:#18213a"></span>Midnight</button>
+  <button type="button" data-theme-pick="sage-mist"><span class="sw rm-sw" style="background:#1b261e;--sw-page:#eef2e9"></span>Sage Mist</button>
+  <button type="button" data-theme-pick="rose-paper"><span class="sw rm-sw" style="background:#2e1a1f;--sw-page:#f9efec"></span>Rose Paper</button>
+</div>
+<script>
+(()=>{const fab=document.getElementById("rmThemeFab"),card=document.getElementById("rmThemeCard"),sel=document.getElementById("th"),root=document.documentElement;if(!fab||!card||!sel)return;
+const sync=()=>{const cur=root.dataset.readerTheme||root.dataset.theme;document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===cur))};
+const open=v=>{card.classList.toggle("open",v);fab.setAttribute("aria-expanded",v);if(v){sync();const on=card.querySelector('[aria-pressed="true"]')||card.querySelector("button");on&&on.focus()}};
+fab.addEventListener("click",e=>{e.stopPropagation();open(!card.classList.contains("open"))});
+card.addEventListener("click",e=>{const b=e.target.closest("[data-theme-pick]");if(!b)return;sel.value=b.dataset.themePick;sel.dispatchEvent(new Event("change"));sync();open(false);fab.focus()});
+document.addEventListener("click",e=>{if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==fab)open(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){open(false);fab.focus()}});
+sync()})();
+</script>
 </body>
 </html>

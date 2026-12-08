@@ -113,3 +113,47 @@ html[data-reader-theme] body:has(#book) :is(#panel, #contentsPanel .contents-car
 
 /* Midnight: the page grain darkens the ink-blue instead of washing it out */
 html[data-reader-theme=midnight] body:has(#book) .pg { background-blend-mode: soft-light; }
+
+/* ---------------------------------------------------------------- floating theme switcher
+   Bottom-left twin of the music button: always visible, one tap away,
+   never crowding the toolbar. Same coffee-and-gilt finish in every theme. */
+.rm-fab {
+  position: fixed; left: 16px; bottom: 18px; z-index: 120;
+  width: 54px; height: 54px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #b99a65; background: #241a12; color: #e3c486;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .35); cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.rm-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .42), 0 0 0 3px rgba(201, 171, 114, .18); }
+.rm-fab:focus-visible, .rm-card button:focus-visible { outline: 2px solid #e3c486; outline-offset: 3px; }
+.rm-fab .rm-dot { position: absolute; right: 9px; bottom: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px #241a12, 0 0 0 3px #b99a65; }
+.rm-card {
+  position: fixed; left: 16px; bottom: 84px; z-index: 121;
+  width: min(250px, calc(100vw - 32px)); padding: 12px;
+  border-radius: 16px; border: 1px solid rgba(185, 154, 101, .55);
+  background: linear-gradient(180deg, #2a2018, #1a140f); color: #f2eadb;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .7);
+  font-family: var(--ui);
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: 0 100%;
+  transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s .22s;
+}
+.rm-card.open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1); }
+.rm-card h3 { margin: 2px 6px 8px; font: 500 .6875rem/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: #c9b48a; }
+.rm-card button {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 8px; border: 1px solid transparent; border-radius: 10px;
+  color: #f2eadb; font: 500 .92rem/1.2 var(--ui); text-align: left;
+}
+.rm-card button:hover { background: rgba(242, 234, 219, .06); }
+.rm-card button[aria-pressed=true] { border-color: rgba(214, 186, 122, .75); background: rgba(214, 186, 122, .1); }
+.rm-card .sw { width: 26px; height: 26px; border-color: rgba(242, 234, 219, .25); }
+.rm-card .rm-sw::after { inset: 6px; }
+.rm-card .rm-sep { height: 1px; margin: 6px 6px; background: rgba(185, 154, 101, .25); }
+@media (max-width: 639px) {
+  .rm-fab { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .rm-card { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print { .rm-fab, .rm-card { display: none !important; } }
+.rm-card .rm-sw { position: relative; overflow: hidden; }
+.rm-card .rm-sw::after { content: ""; position: absolute; border-radius: 50%; background: var(--sw-page); box-shadow: 0 0 0 1px rgba(214, 186, 122, .8); }
