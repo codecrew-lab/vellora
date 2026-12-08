@@ -352,8 +352,12 @@ new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!no
   <div class="themes">
     <button class="th" data-theme-pick="manuscript"><span class="sw" style="background:#EDE3D0"></span><span><b>Manuscript</b><small>Warm, textured manuscript</small></span></button>
     <button class="th" data-theme-pick="heritage"><span class="sw" style="background:#2D231C"></span><span><b>Dark Mode</b><small>Dark manuscript appearance</small></span></button>
+    <p class="themes-label">Reading moods</p>
+    <button class="th" data-theme-pick="midnight"><span class="sw rm-sw" style="background:#0d1322;--sw-page:#18213a"></span><span><b>Midnight</b><small>Ink-blue pages, gold by lamplight</small></span></button>
+    <button class="th" data-theme-pick="sage-mist"><span class="sw rm-sw" style="background:#1b261e;--sw-page:#eef2e9"></span><span><b>Sage Mist</b><small>Soft green paper in a forest study</small></span></button>
+    <button class="th" data-theme-pick="rose-paper"><span class="sw rm-sw" style="background:#2e1a1f;--sw-page:#f9efec"></span><span><b>Rose Paper</b><small>Blush pages, rosewood and gilt</small></span></button>
   </div>
-  <select id="th" hidden><option value="manuscript">Manuscript</option><option value="heritage">Dark Mode</option></select>
+  <select id="th" hidden><option value="manuscript">Manuscript</option><option value="heritage">Dark Mode</option><option value="midnight">Midnight</option><option value="sage-mist">Sage Mist</option><option value="rose-paper">Rose Paper</option></select>
   <button class="mi" id="snd" aria-pressed="true">Page-turn & interface sounds: On</button>
   <button class="mi" id="contentsOpen">Book contents / Index</button>
 </nav>
@@ -539,7 +543,8 @@ $("#reviewForm").addEventListener("submit",async event=>{
 const root=document.documentElement;
 let fs=st.get("vellora.fs",18),thoughtFs=st.get("vellora.thought.fs.v2",16),sound=st.get("vellora.sound",true);
 thoughtFs=Math.max(12,Math.min(30,Number(thoughtFs)||16));
-function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}root.dataset.theme=savedTheme;$("#th").value=savedTheme;root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
+function readerMoodBase(m){return {"midnight":"heritage","sage-mist":"manuscript","rose-paper":"manuscript"}[m]||""}
+function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}const mood=st.get("vellora.readerMood","");if(readerMoodBase(mood)){root.dataset.theme=readerMoodBase(mood);root.dataset.readerTheme=mood;$("#th").value=mood}else{delete root.dataset.readerTheme;root.dataset.theme=savedTheme;$("#th").value=savedTheme}root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
 applyPrefs();
 
 /* pagination: pages hold HTML and the index of their first word */
@@ -841,7 +846,7 @@ document.addEventListener("click",e=>{if(e.target.closest("button,a,select,[role
 const hasRenderedThoughtText=()=>isThoughtBook||!!document.querySelector(".pg.thought-page .thought-lines")||pages.some(page=>page.thoughtPage);
 $("#ap").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.min(30,thoughtFs+2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()}};
 $("#am").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.max(12,thoughtFs-2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()}};
-$("#th").onchange=e=>{st.set("vellora.theme",e.target.value);applyPrefs();setup()};
+$("#th").onchange=e=>{const v=e.target.value;if(readerMoodBase(v))st.set("vellora.readerMood",v);else{st.set("vellora.readerMood","");st.set("vellora.theme",v)}applyPrefs();setup()};
 $("#snd").onclick=()=>{sound=!sound;st.set("vellora.sound",sound);applyPrefs()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((innerWidth>=900)!==two||true)setup()},250)});
 
@@ -876,7 +881,7 @@ if(previewMode){
 /* settings panel */
 (function(){
   const panel=$("#panel"),gear=$("#gear");
-  const mark=()=>document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===root.dataset.theme));
+  const mark=()=>document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===(root.dataset.readerTheme||root.dataset.theme)));
   mark();
   const set=o=>{panel.classList.toggle("show",o);gear.setAttribute("aria-expanded",o)};
   gear.onclick=()=>set(!panel.classList.contains("show"));
@@ -901,6 +906,6 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m1">
 </body>
 </html>
