@@ -157,3 +157,20 @@ html[data-reader-theme=midnight] body:has(#book) .pg { background-blend-mode: so
 @media print { .rm-fab, .rm-card { display: none !important; } }
 .rm-card .rm-sw { position: relative; overflow: hidden; }
 .rm-card .rm-sw::after { content: ""; position: absolute; border-radius: 50%; background: var(--sw-page); box-shadow: 0 0 0 1px rgba(214, 186, 122, .8); }
+
+/* ---------------------------------------------------------------- review tab placement
+   The fixed Review tab (every book, as in Thought books) must never cover
+   the story. From tablet width up it stays on the right edge, beside the book.
+   On phones, where the page reaches the screen edge, it becomes a small pill in the
+   empty footer strip of the page, between the theme and music buttons. */
+@media (max-width: 639px) {
+  #reviewOpen.thought-review-tab {
+    top: auto; right: auto; left: 50%;
+    bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    writing-mode: horizontal-tb;
+    min-height: 0; height: 36px; padding: 0 16px;
+    border-radius: 999px; letter-spacing: .12em; gap: 8px;
+    box-shadow: 0 6px 18px rgba(20, 12, 6, .28);
+  }
+}
