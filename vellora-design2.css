@@ -667,3 +667,102 @@ html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9a
     .vp-list > :nth-child(even) { animation-range: entry 20% entry 100%; }
   }
 }
+
+/* ------------------------------------------------------------ 19. reader: the bound edition
+   On wider screens the open book gets a real hardcover: a board that
+   shows a few millimetres around the pages, a darker spine with
+   headbands, gilt hairlines and stacked page edges. Painted with the
+   book's own ::before/::after behind the pages (the book is already a
+   stacking context), so page sizes, pagination, the page turn and the
+   ribbon are unchanged. Light mode: oxblood-espresso leather in the dark
+   room. Dark mode: cream vellum around the dark pages, under parchment
+   toolbars, so each theme borrows the other. */
+@media screen and (min-width: 900px) and (min-height: 560px) {
+  body:has(#book) .book {
+    --d2-board: linear-gradient(135deg, #4a1f1c 0%, #2e1613 45%, #3b1a17 70%, #24110f 100%);
+    --d2-spine: rgba(10, 4, 3, .55);
+    --d2-board-solid: #3a1a17;
+    --d2-gilt: rgba(214, 182, 118, .75);
+    --d2-edge-a: #f1e6cd; --d2-edge-b: #cbb68c;
+    box-shadow: none !important;
+  }
+  html[data-theme=heritage] body:has(#book) .book {
+    --d2-board: linear-gradient(135deg, #efe5cf 0%, #e2d4b6 45%, #eadfc6 70%, #d6c6a3 100%);
+    --d2-spine: rgba(90, 66, 30, .28);
+    --d2-board-solid: #e6dabf;
+    --d2-gilt: rgba(164, 134, 79, .85);
+    --d2-edge-a: #5a4a38; --d2-edge-b: #2f261d;
+  }
+  body:has(#book) .book::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -22px -24px;
+    border-radius: 7px;
+    pointer-events: none;
+    background:
+      /* headbands at the top and bottom of the spine */
+      repeating-linear-gradient(90deg, #8a2e2a 0 2px, #e2c98f 2px 4px) 50% 3px / 22px 5px no-repeat,
+      repeating-linear-gradient(90deg, #8a2e2a 0 2px, #e2c98f 2px 4px) 50% calc(100% - 3px) / 22px 5px no-repeat,
+      /* the spine */
+      linear-gradient(90deg, transparent calc(50% - 26px), var(--d2-spine) calc(50% - 8px), var(--d2-spine) calc(50% + 8px), transparent calc(50% + 26px)),
+      /* a soft sheen across the boards */
+      linear-gradient(180deg, rgba(255, 240, 210, .08), transparent 30%, transparent 75%, rgba(0, 0, 0, .18)),
+      var(--d2-board);
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, .35),
+      inset 0 0 0 6px var(--d2-board-solid),
+      inset 0 0 0 7px var(--d2-gilt),
+      0 50px 80px -24px rgba(0, 0, 0, .75),
+      0 16px 24px -10px rgba(0, 0, 0, .5),
+      0 0 110px -20px rgba(255, 214, 150, .14);
+  }
+  /* stacked page edges between the pages and the board */
+  body:has(#book) .book::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px -7px 1px;
+    pointer-events: none;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, var(--d2-edge-a) 0 1px, var(--d2-edge-b) 1px 2px) 0 0 / 7px 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--d2-edge-b) 0 1px, var(--d2-edge-a) 1px 2px) 100% 0 / 7px 100% no-repeat;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  }
+}
+
+/* Dark mode: parchment toolbars around the dark book */
+html[data-theme=heritage] body:has(#book) :is(#top.ui, #nav.ui) {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #6a6154; --accent: #8f7442;
+  --border: rgba(30, 26, 21, .18);
+  color: var(--text);
+  color-scheme: light;
+}
+html[data-theme=heritage] body:has(#book) #top.ui {
+  background: linear-gradient(180deg, rgba(246, 240, 228, .97), rgba(238, 229, 212, .93)) !important;
+  box-shadow: inset 0 -1px 0 rgba(164, 134, 79, .45), 0 12px 30px -14px rgba(0, 0, 0, .6);
+}
+html[data-theme=heritage] body:has(#book) #nav.ui {
+  background: linear-gradient(0deg, rgba(246, 240, 228, .97), rgba(238, 229, 212, .9)) !important;
+  box-shadow: inset 0 1px 0 rgba(164, 134, 79, .45), 0 -12px 30px -14px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-theme=heritage] body:has(#book) #top.ui :is(a, button, select):not(.vq-report-trigger),
+html[data-theme=heritage] body:has(#book) #nav.ui :is(button, input):not(#nx) {
+  color: #1e1a15 !important;
+  background: rgba(255, 252, 245, .7) !important;
+  border-color: rgba(30, 26, 21, .2) !important;
+}
+html[data-theme=heritage] body:has(#book) #nav.ui :is(span, label, output, small, div) { color: #4a4237; }
+html[data-theme=heritage] body:has(#book) #nav.ui input::placeholder { color: rgba(30, 26, 21, .45); }
+html[data-theme=heritage] body:has(#book) #top.ui .sp { color: #1e1a15 !important; -webkit-text-fill-color: #1e1a15 !important; background: none !important; }
+
+/* both themes: toolbar buttons get a gilt edge on hover and a pressed state */
+body:has(#book) #top.ui :is(button, a):not(.vq-report-trigger):hover,
+body:has(#book) #nav.ui button:not(#nx):hover {
+  border-color: rgba(201, 171, 114, .8) !important;
+  box-shadow: 0 6px 16px -8px rgba(201, 171, 114, .55);
+}
+body:has(#book) :is(#top.ui, #nav.ui) button:not(#nx):active { translate: 0 1px; }

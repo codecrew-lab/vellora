@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="vellora-app-shell-v66",BASE="/vellora/";
+const CACHE="vellora-app-shell-v67",BASE="/vellora/";
 const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"vellora-design2.css"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
