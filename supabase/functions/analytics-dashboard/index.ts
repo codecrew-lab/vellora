@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
 
   if (section === "activity") {
     const { data, error } = await admin.from("analytics_events")
-      .select("occurred_at,event_type,page_path,page_title,book_id,book_title,started_at,ended_at,duration_seconds")
+      .select("occurred_at,event_type,page_path,page_title,book_id,book_title,started_at,ended_at,duration_seconds,duration_ms")
       .order("occurred_at", { ascending: false }).limit(50);
     if (error) return json({ error: "Could not load analytics activity" }, 500);
     const activity = (data || []).map((e) => ({
@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
       detail: e.page_path || e.book_id || "",
       startedAt: e.started_at,
       endedAt: e.ended_at,
-      durationSeconds: e.duration_seconds,
+      durationSeconds: e.duration_seconds,\n      durationMs: e.duration_ms ?? (e.duration_seconds == null ? null : Number(e.duration_seconds) * 1000),
     }));
     return json(activity);
   }
