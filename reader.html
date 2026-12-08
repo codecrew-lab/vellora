@@ -486,7 +486,7 @@ function buildKeepsake(){
   let stamp="";try{stamp=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase()}catch(_){}
   return {opening,reflection,signoff,ending,time,date,stamp,house:/vellora/i.test(String(author||""))};
 }
-function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML=isThoughtBook?'Review <span aria-hidden="true">✎</span>':'Write a review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
+function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML='Review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
  $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";if(!previewMode&&window.VELLORA_SEO)window.VELLORA_SEO.book({id,title,author,genre:data.genre||"",cover:coverUrl,description:data.description,language:data.language});markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
 async function loadStory(){
  try{
@@ -631,7 +631,7 @@ function render(){
   $("#pl").textContent=(two&&pages[idx+1]?"Pages "+(idx+1)+"-"+(idx+2):"Page "+(idx+1))+" of "+pages.length+" · "+pct+"%";
   $("#pv").disabled=idx<=0;$("#nx").disabled=idx+(two?2:1)>last;
   $("#prog").style.width=pct+"%";
-  $("#reviewOpen").classList.toggle("visible",(isThoughtBook||visibleEnd>=pages.length)&&!previewMode);$("#reviewOpen").classList.toggle("thought-review-tab",isThoughtBook&&!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
+  $("#reviewOpen").classList.toggle("visible",!previewMode);$("#reviewOpen").classList.toggle("thought-review-tab",!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
   if(visibleEnd>=pages.length&&!previewMode&&diaryPromptedFor!==id){
     if(diaryPromptTimer===null){
       diaryPromptTimer=setTimeout(()=>{
