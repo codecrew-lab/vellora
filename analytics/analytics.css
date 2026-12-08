@@ -236,3 +236,27 @@ button, input, select { font: inherit; color: inherit; }
   .vxa-side, .vxa-filters .vxa-field, .vxa-filters .vxa-check, .vxa-filters-end, .vxa-top-actions, .vxa-table summary, .vxa-skip { display: none !important; }
   .vxa-app { display: block; } body { background: #fff; } .vxa-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
 }
+
+/* ------------------------------------------------------------ Design 2.0 · hybrid
+   The sidebar wears the other theme: ink beside the ivory dashboard, and
+   parchment beside the dark one. Chart colours are untouched (the
+   sidebar holds no charts). Colour, hairlines and shadows only. */
+:root:not([data-theme="dark"]) .vxa-side {
+  --page: #151310; --surface: #1a1612; --surface-2: #27231d; --ink: #efe9dc; --ink-2: #b4ab99; --ink-3: #8a8374;
+  --line: rgba(201, 171, 114, .22); --ring: rgba(255, 255, 255, .1);
+  --accent: #c9ab72; --accent-wash: rgba(201, 171, 114, .14);
+  color: var(--ink); color-scheme: dark;
+  background: radial-gradient(120% 45% at 0% 0%, #2a2119 0%, transparent 60%), linear-gradient(180deg, #17130f, #110e0b);
+}
+:root[data-theme="dark"] .vxa-side {
+  --page: #f4efe4; --surface: #f6f0e4; --surface-2: #ece4d4; --ink: #24211c; --ink-2: #6b665c; --ink-3: #8f897d;
+  --line: rgba(164, 134, 79, .3); --ring: rgba(36, 33, 28, .1);
+  --accent: #8f7442; --accent-wash: rgba(143, 116, 66, .12);
+  color: var(--ink); color-scheme: light;
+  background: linear-gradient(180deg, #f8f3e8, #ede4d2);
+}
+.vxa-side { border-right-color: rgba(201, 171, 114, .4); }
+.vxa-nav a.on { box-shadow: inset 3px 0 0 var(--accent), 0 6px 16px -10px rgba(0, 0, 0, .5); }
+.vxa-card { box-shadow: var(--shadow), inset 0 1px 0 rgba(201, 171, 114, .22); }
+.vxa-top h1 { background: linear-gradient(100deg, var(--ink) 55%, #a4864f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="dark"] .vxa-top h1 { background-image: linear-gradient(100deg, var(--ink) 50%, #e2c98f); }
