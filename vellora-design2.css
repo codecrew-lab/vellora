@@ -245,3 +245,51 @@ html[data-theme=heritage] main.wrap > #editorsSelection {
   padding-block: calc(var(--d2-fade) + clamp(16px, 3vw, 40px));
   border-image: linear-gradient(180deg, transparent 0, var(--d2-band) var(--d2-fade), var(--d2-band) calc(100% - var(--d2-fade)), transparent 100%) fill 0 / 0 / 0 100vmax;
 }
+
+/* ------------------------------------------------------------ 13. reader hybrid
+   Light (manuscript) reading: a dark coffee reading room with a warm lamp
+   glow around the ivory book, and dark gilt-edged controls. Scoped to the
+   reader page (the only page with #book). The book, its pages, the page
+   turn and the ribbon are untouched; the dark (heritage) reader is as it was. */
+html[data-theme=manuscript] body:has(#book) {
+  background:
+    radial-gradient(70% 60% at 50% 46%, #3a2c20 0%, #241a13 45%, #140f0b 100%) !important;
+}
+html[data-theme=manuscript] body:has(#book)::after {
+  background: radial-gradient(ellipse at 50% 44%, rgba(255, 214, 150, .1) 0%, rgba(255, 214, 150, 0) 45%, rgba(0, 0, 0, .45) 100%);
+}
+html[data-theme=manuscript] body:has(#book) :is(#top.ui, #nav.ui) {
+  --bg: #16120e;
+  --surface: #251f18;
+  --text: #f2eadb;
+  --text2: #bcb09b;
+  --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .2);
+  color-scheme: dark;
+}
+html[data-theme=manuscript] body:has(#book) #top.ui {
+  background: linear-gradient(180deg, rgba(20, 15, 11, .92), rgba(20, 15, 11, .72));
+  box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .28);
+}
+html[data-theme=manuscript] body:has(#book) #nav.ui {
+  background: linear-gradient(0deg, rgba(20, 15, 11, .92), rgba(20, 15, 11, .6));
+  box-shadow: inset 0 1px 0 rgba(201, 171, 114, .2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-theme=manuscript] body:has(#book) #top.ui :is(a, button, select):not(.vq-report-trigger),
+html[data-theme=manuscript] body:has(#book) #nav.ui :is(button, input):not(#nx) {
+  color: var(--text);
+  background: rgba(242, 234, 219, .06);
+  border-color: rgba(242, 234, 219, .18);
+}
+html[data-theme=manuscript] body:has(#book) #nav.ui input::placeholder { color: rgba(242, 234, 219, .5); }
+html[data-theme=manuscript] body:has(#book) #top.ui .sp { color: #efe3c8 !important; -webkit-text-fill-color: #efe3c8 !important; background: none !important; }
+/* reader panels (settings, contents) join the dark gilt chrome */
+html[data-theme=manuscript] body:has(#book) :is(#panel, #contentsPanel .contents-card) {
+  --bg: #16120e; --surface: #1f1a14; --text: #f2eadb; --text2: #bcb09b; --accent: #c9ab72; --border: rgba(242, 234, 219, .16);
+  color: var(--text);
+  background: linear-gradient(180deg, #221c16, #17130f) !important;
+  border-color: rgba(201, 171, 114, .3) !important;
+  color-scheme: dark;
+}
