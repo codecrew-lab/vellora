@@ -923,3 +923,17 @@ html[data-theme=heritage] body:has(#discover) > footer.vf::after { -webkit-text-
 }
 @keyframes d2-seam { from { transform: scaleX(.08); opacity: 0; } 30% { opacity: 1; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes d2-diamond { from { rotate: -135deg; scale: 0; } to { rotate: 45deg; scale: 1; } }
+
+/* ------------------------------------------------------------ 22. accessibility polish
+   Small gold text deepened just enough to meet WCAG AA contrast on ivory and
+   parchment, and footer links given a 24px tap area without moving them. */
+html[data-theme=manuscript] main.wrap .card-rating-stars { color: #86672f; }
+html[data-theme=manuscript] main.wrap .card-progress strong { color: #6e5527; }
+html[data-theme=manuscript] .ve-num,
+html[data-theme=heritage] main.wrap > #editorsSelection .ve-num { color: #765b2c; }
+html[data-theme=heritage] main.wrap > #readerReviews .vrv-stars { color: #7a5f30; }
+body > footer.vf .vf-col a { padding-block: 3px; margin-block: -3px; }
+
+/* the author invitation now sits mid-page (after Discover Stories), where
+   every visitor passes it; give it breathing room below as well as above */
+main.wrap > #submitInvite:not(:last-child) { margin-bottom: var(--vs-section); }
