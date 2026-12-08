@@ -174,3 +174,24 @@ html[data-reader-theme=midnight] body:has(#book) .pg { background-blend-mode: so
     box-shadow: 0 6px 18px rgba(20, 12, 6, .28);
   }
 }
+
+/* ---------------------------------------------------------------- theme change animation
+   The new theme spreads in a circle from where it was picked, then the
+   room's lamplight settles in. Only during a theme switch (class on html),
+   so the site's page-to-page fade is untouched. Off for reduced motion. */
+html.rm-switching::view-transition-old(root) { animation: none; }
+html.rm-switching::view-transition-new(root) {
+  animation: rm-reveal .85s cubic-bezier(.65, 0, .25, 1) both;
+}
+@keyframes rm-reveal {
+  from { clip-path: circle(0 at var(--rm-x, 50%) var(--rm-y, 100%)); }
+  to { clip-path: circle(150vmax at var(--rm-x, 50%) var(--rm-y, 100%)); }
+}
+html.rm-settle body:has(#book)::after { animation: rm-glow 1.1s ease-out both; }
+@keyframes rm-glow { from { opacity: .25; } to { opacity: 1; } }
+.rm-fab.rm-spin svg { animation: rm-spin .7s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes rm-spin { from { rotate: -200deg; scale: .7; } to { rotate: 0deg; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html.rm-switching::view-transition-new(root), html.rm-settle body:has(#book)::after,
+  .rm-fab.rm-spin svg { animation: none !important; }
+}

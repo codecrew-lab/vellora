@@ -906,7 +906,7 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m3">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m4">
 <button type="button" id="rmThemeFab" class="rm-fab" aria-label="Reading theme" aria-haspopup="true" aria-expanded="false" aria-controls="rmThemeCard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span class="rm-dot"></span></button>
 <div id="rmThemeCard" class="rm-card" role="group" aria-label="Reading theme">
   <h3>Reading theme</h3>
@@ -925,6 +925,20 @@ fab.addEventListener("click",e=>{e.stopPropagation();open(!card.classList.contai
 card.addEventListener("click",e=>{const b=e.target.closest("[data-theme-pick]");if(!b)return;sel.value=b.dataset.themePick;sel.dispatchEvent(new Event("change"));sync();open(false);fab.focus()});
 document.addEventListener("click",e=>{if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==fab)open(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){open(false);fab.focus()}});
+let px=null,py=null;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-theme-pick]")){px=e.clientX;py=e.clientY}},true);
+const apply=sel.onchange;let want=null,active=null;
+/* always applies the latest choice, so quick repeated picks can never land on an older theme */
+const run=()=>{if(want!==null)sel.value=want;apply.call(sel,{target:sel});sync()};
+if(typeof apply==="function")sel.onchange=function(){want=sel.value;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!document.startViewTransition||calm||active){run();return}
+const r=fab.getBoundingClientRect();root.style.setProperty("--rm-x",(px??r.left+r.width/2)+"px");root.style.setProperty("--rm-y",(py??r.top+r.height/2)+"px");px=py=null;
+fab.classList.remove("rm-spin");void fab.offsetWidth;fab.classList.add("rm-spin");root.classList.add("rm-switching");
+let ran=false;const step=()=>{if(ran)return;ran=true;run()};
+try{active=document.startViewTransition(step)}catch(err){active=null;root.classList.remove("rm-switching");run();return}
+/* the theme must land even if the browser delays the animation */
+setTimeout(()=>{if(!ran){try{active&&active.skipTransition()}catch(e){}step()}},350);
+const mine=active;let done=false;const end=()=>{if(done)return;done=true;if(active===mine)active=null;root.classList.remove("rm-switching");root.classList.add("rm-settle");setTimeout(()=>root.classList.remove("rm-settle"),1200)};
+mine.finished.catch(()=>{}).finally(end);setTimeout(end,1500)};
 sync()})();
 </script>
 </body>
