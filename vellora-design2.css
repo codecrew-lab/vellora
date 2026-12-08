@@ -1,0 +1,768 @@
+/* =====================================================================
+   VELLORA DESIGN 2.0 · editorial refinement
+   Presentation only. Loaded last; removing this one file (and its <link>)
+   restores the previous look exactly.
+   Never touches: the opening (#landing and its doors), the reader's page
+   engine, page turns or the bookmark ribbon, layout or navigation
+   structure, data, Supabase, analytics, admin or publishing.
+   ===================================================================== */
+
+/* ------------------------------------------------------------ 1. tokens */
+:root {
+  /* the fore-edge of a real book: stacked page leaves on the right */
+  --d2-pages: 1px 0 0 #f4ede0, 2px 1px 0 #d7cbb4, 3px 1px 0 #efe7d7, 4px 2px 0 #c6b9a1;
+  --d2-gold: #c9ab72;
+  --d2-gold-soft: rgba(201, 171, 114, .28);
+  --d2-coffee: #16130f;
+  --d2-ease: cubic-bezier(.16, 1, .3, 1);
+  --d2-fade: clamp(64px, 9vw, 140px);
+}
+html[data-theme=manuscript] {
+  --vs-shadow-book: var(--d2-pages), 0 1px 0 rgba(255, 255, 255, .25) inset, 0 34px 54px -24px rgba(20, 12, 4, .55), 0 12px 20px -12px rgba(20, 12, 4, .32);
+}
+html[data-theme=heritage] {
+  --d2-pages: 1px 0 0 #d9cfbc, 2px 1px 0 #8f8471, 3px 1px 0 #cfc4b0, 4px 2px 0 #6d6354;
+  --vs-shadow-book: var(--d2-pages), 0 30px 50px -20px rgba(0, 0, 0, .85), 0 10px 18px -10px rgba(0, 0, 0, .6);
+}
+
+/* ------------------------------------------------------------ 2. hybrid
+   Light (manuscript) mode: a dark coffee masthead, featured hero, writer
+   invite and footer frame the warm ivory editorial sections between them.
+   Colour tokens only: sizes, spacing and layout are unchanged. */
+html[data-theme=manuscript] :is(body > .top, #discover.vh, #submitInvite, body > footer.vf) {
+  --bg: #16130f;
+  --surface: #221e18;
+  --text: #f2eadb;
+  --text2: #bcb09b;
+  --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .14);
+  --vs-ink: #0d0b08;
+  --vs-olive: #c6cc9f;
+  --vs-metal: #c9ab72;
+  --vs-line: rgba(242, 234, 219, .12);
+  --vs-line-strong: rgba(242, 234, 219, .26);
+  --vs-on-ink: #f5efe3;
+  --vs-shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 24px -12px rgba(0, 0, 0, .7);
+  --vs-shadow-2: 0 30px 60px -24px rgba(0, 0, 0, .8);
+  --d2-pages: 1px 0 0 #e6dccb, 2px 1px 0 #9c907c, 3px 1px 0 #ddd2bf, 4px 2px 0 #7a6f5f;
+  --vs-shadow-book: var(--d2-pages), 0 34px 56px -20px rgba(0, 0, 0, .85), 0 12px 20px -10px rgba(0, 0, 0, .6);
+  color: var(--text);
+  color-scheme: dark;
+}
+/* primary buttons inside the dark frame: ivory on coffee, as in dark mode */
+html[data-theme=manuscript] body :is(body > .top, #discover.vh, #submitInvite, body > footer.vf) .btn:not(.secondary) { background: var(--vs-on-ink); color: #17140f; border-color: var(--vs-on-ink); }
+html[data-theme=manuscript] body > .top { background: color-mix(in srgb, var(--d2-coffee) 92%, transparent); }
+html[data-theme=manuscript] body > .top.v2-scrolled { border-bottom-color: var(--d2-gold-soft); box-shadow: 0 14px 34px -22px rgba(10, 6, 2, .7); }
+
+/* the hero band runs edge to edge behind the existing hero grid */
+html[data-theme=manuscript] #discover.vh::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  bottom: calc(var(--d2-fade) * -.38);
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 78% 42%, rgba(201, 171, 114, .16), transparent 70%),
+    radial-gradient(50% 50% at 8% 78%, rgba(198, 204, 159, .07), transparent 70%),
+    linear-gradient(180deg, #1b1712 0%, #15120e 50%, #120f0b calc(100% - var(--d2-fade)), rgba(18, 15, 11, .5) calc(100% - var(--d2-fade) * .45), rgba(18, 15, 11, 0) 100%);
+}
+html[data-theme=manuscript] #discover .vh-v { opacity: .05; }
+html[data-theme=manuscript] #discover .vh-plinth { background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); }
+html[data-theme=manuscript] body > footer.vf {
+  border-image: linear-gradient(180deg, rgba(22, 19, 15, 0), var(--d2-coffee)) fill 0 / 0 / var(--d2-fade) 0 0 0;
+  background:
+    radial-gradient(50% 80% at 85% 0%, rgba(201, 171, 114, .1), transparent 70%),
+    var(--d2-coffee);
+}
+
+/* ------------------------------------------------------------ 3. typography */
+body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
+:is(.vh-desc, .vs-head p, .ve-card p, main.wrap .card p, .vs-invite p) { text-wrap: pretty; }
+:is(.vh-title, .vs-head h2, main.wrap .sec h2, .vs-invite h2) { font-feature-settings: "kern", "liga", "dlig"; }
+::selection { background: rgba(201, 171, 114, .32); color: inherit; }
+
+/* section kicker: a fine gold rule instead of a flat line */
+.vs-kicker::before, main.wrap .sec small::before, .vh-eyebrow::before {
+  background: linear-gradient(90deg, transparent, currentColor 40%, var(--d2-gold));
+}
+
+/* ------------------------------------------------------------ 4. covers
+   Ultra-premium finish on every cover that already exists: fore-edge page
+   leaves, a deeper cast shadow and a slow gilt sheen on hover. The six
+   cover designs, their artwork and their stored keys are unchanged. */
+main.wrap .card .cover {
+  box-shadow: var(--d2-pages), 0 1px 0 rgba(255, 255, 255, .2) inset, 0 20px 32px -18px rgba(20, 12, 4, .62), 0 5px 10px -4px rgba(20, 12, 4, .28) !important;
+}
+@media (hover: hover) {
+  main.wrap .card:hover .cover {
+    box-shadow: var(--d2-pages), 0 38px 54px -24px rgba(20, 12, 4, .68), 0 12px 20px -10px rgba(20, 12, 4, .34) !important;
+  }
+}
+html[data-theme=heritage] main.wrap .card .cover {
+  box-shadow: var(--d2-pages), 0 20px 34px -16px rgba(0, 0, 0, .85), 0 5px 10px -4px rgba(0, 0, 0, .5) !important;
+}
+.vr-cover .cover { box-shadow: var(--d2-pages), 0 24px 40px -18px rgba(0, 0, 0, .8) !important; }
+
+
+/* ------------------------------------------------------------ 5. cards */
+.ve-card { transition: box-shadow .5s var(--d2-ease), transform .5s var(--d2-ease), border-color .5s var(--d2-ease); }
+.ve-card:hover { border-color: var(--d2-gold-soft); box-shadow: var(--vs-shadow-2), inset 0 1px 0 rgba(201, 171, 114, .35); }
+html[data-theme=manuscript] .ve-card { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(30, 22, 12, .04); }
+html[data-theme=manuscript] .ve-card:hover { box-shadow: var(--vs-shadow-2), inset 0 1px 0 rgba(201, 171, 114, .4); }
+main.wrap .card h3 { transition: color .3s; }
+@media (hover: hover) { main.wrap .card:hover h3 { color: var(--accent); } }
+
+/* ------------------------------------------------------------ 6. search & filters */
+#library #search { transition: border-color .3s, box-shadow .3s, background-color .3s; }
+#library #search:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent) !important; outline: none; }
+#library .chip { transition: color .25s, border-color .25s, background-color .25s, box-shadow .25s; }
+#library .chip[aria-pressed=true] { box-shadow: 0 6px 14px -8px rgba(20, 12, 4, .45); }
+:is(#library .chip, .vh-link, .top .tl, .vf-col a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------ 7. motion
+   Gentle arrival of section heads and cards while scrolling. Only where
+   the browser supports scroll-driven animation and motion is welcome;
+   everywhere else everything is simply visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.vs-head, main.wrap .sec, .ve-card, main.wrap .book-card) {
+      animation: d2-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes d2-arrive { from { opacity: 0; translate: 0 22px; } }
+
+/* ------------------------------------------------------------ 8. reader chrome
+   Toolbar finish and the ribbon jump only. The pages, the page turn, the
+   ribbon on the page and the reading text are never touched. */
+#top #rj:not(.hide) { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#top #rj:not(.hide)::before { content: ""; display: inline-block; width: 6px; height: 10px; margin-right: 7px; vertical-align: -1px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+#prog { transition: width .45s var(--d2-ease); }
+/* ------------------------------------------------------------ 9. couture details
+   Small finishing touches that make the pages read like a fine edition. */
+/* the featured title is set in warm ivory with a champagne fall-off */
+#discover .vh-title {
+  background: linear-gradient(180deg, #f7f0e2 0%, #f1e6d0 55%, #d8c193 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme=manuscript] body > .top { box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .22); }
+html[data-theme=manuscript] body > .top.v2-scrolled { box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .3), 0 14px 34px -22px rgba(10, 6, 2, .7); }
+
+/* editor's picks: a fine gilt book-plate frame inside each card */
+.ve-card { outline: 1px solid rgba(201, 171, 114, .2); outline-offset: -9px; transition: box-shadow .5s var(--d2-ease), transform .5s var(--d2-ease), border-color .5s var(--d2-ease), outline-color .5s var(--d2-ease); }
+.ve-card:hover { outline-color: rgba(201, 171, 114, .5); }
+.ve-num { font: italic 500 1rem/1 var(--display); letter-spacing: .06em; color: var(--accent); }
+.ve-genre, .vh-eyebrow { letter-spacing: .3em; }
+
+/* primary buttons: a quiet gilt edge on hover */
+body .btn:not(.secondary):hover { box-shadow: 0 0 0 1px rgba(201, 171, 114, .55), 0 18px 32px -16px rgba(20, 14, 6, .7); }
+
+/* footer: the tagline in the same champagne as the hero */
+html[data-theme=manuscript] body > footer.vf .vf-brand p { color: #d8c8a6; }
+
+/* ------------------------------------------------------------ 10. paper & light
+   Cards catch the light like heavy laid paper; nothing moves or changes size. */
+html[data-theme=manuscript] .ve-card {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #fcfaf5, #f7f2e8);
+}
+html[data-theme=heritage] .ve-card {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(201, 171, 114, .07), transparent 60%),
+    var(--surface);
+}
+/* section titles: a short gilt underline beneath each editorial heading */
+.vs-head h2::after, main.wrap .sec h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin-top: 18px;
+  background: linear-gradient(90deg, var(--d2-gold), rgba(201, 171, 114, 0));
+}
+
+/* ------------------------------------------------------------ 11. reader chrome
+   The toolbar and page controls only: frosted, gilt-edged, with smooth
+   hover. Sizes, positions, the page engine and the ribbon are untouched. */
+#top.ui {
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 22%, transparent);
+}
+#top.ui :is(a, button, select), #nav.ui button {
+  transition: transform .35s var(--d2-ease), box-shadow .35s var(--d2-ease), border-color .35s var(--d2-ease), background-color .35s var(--d2-ease), color .35s var(--d2-ease);
+}
+@media (hover: hover) {
+  #top.ui :is(a, button):hover, #nav.ui button:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 10px 20px -12px rgba(0, 0, 0, .45);
+  }
+}
+#top.ui :is(a, button):active, #nav.ui button:active { transform: translateY(0) scale(.97); }
+#nav.ui #pl { letter-spacing: .1em; }
+#nav.ui input { transition: border-color .3s, box-shadow .3s; }
+#nav.ui input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  #top.ui :is(a, button, select), #nav.ui button { transition: none; }
+  #top.ui :is(a, button):hover, #nav.ui button:hover { transform: none; }
+}
+
+/* ------------------------------------------------------------ 12. hybrid rhythm
+   Full-width bands alternate ink and ivory down the page, like an
+   editorial magazine. Light mode adds a dark gallery band; dark mode adds
+   an ivory parchment band. Colour tokens and spacing only. The band is
+   drawn with a clipped box-shadow so the sections' own paint containment
+   and layout stay exactly as they are. */
+html[data-theme=manuscript] main.wrap > #recentlyPublished {
+  --bg: #16130f; --surface: #221e18; --text: #f2eadb; --text2: #bcb09b; --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .14); --vs-olive: #c6cc9f; --vs-metal: #c9ab72;
+  --vs-line: rgba(242, 234, 219, .12); --vs-line-strong: rgba(242, 234, 219, .26);
+  --d2-band: #17130f;
+  color: var(--text);
+  color-scheme: dark;
+}
+html[data-theme=heritage] main.wrap > #editorsSelection {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #6a6154; --accent: #8f7442;
+  --border: rgba(30, 26, 21, .14); --vs-olive: #535d36; --vs-metal: #a4864f;
+  --vs-line: rgba(30, 26, 21, .12); --vs-line-strong: rgba(30, 26, 21, .22);
+  --vs-shadow-2: 0 2px 6px rgba(30, 22, 12, .06), 0 28px 60px -26px rgba(30, 22, 12, .42);
+  --d2-band: #efe7d8;
+  color: var(--text);
+  color-scheme: light;
+}
+:is(html[data-theme=manuscript] main.wrap > #recentlyPublished, html[data-theme=heritage] main.wrap > #editorsSelection):not([hidden]) {
+  padding-block: calc(var(--d2-fade) + clamp(16px, 3vw, 40px));
+  border-image: linear-gradient(180deg, transparent 0, var(--d2-band) var(--d2-fade), var(--d2-band) calc(100% - var(--d2-fade)), transparent 100%) fill 0 / 0 / 0 100vmax;
+}
+
+/* ------------------------------------------------------------ 13. reader hybrid
+   Light (manuscript) reading: a dark coffee reading room with a warm lamp
+   glow around the ivory book, and dark gilt-edged controls. Scoped to the
+   reader page (the only page with #book). The book, its pages, the page
+   turn and the ribbon are untouched; the dark (heritage) reader is as it was. */
+html[data-theme=manuscript] body:has(#book) {
+  background:
+    radial-gradient(70% 60% at 50% 46%, #3a2c20 0%, #241a13 45%, #140f0b 100%) !important;
+}
+html[data-theme=manuscript] body:has(#book)::after {
+  background: radial-gradient(ellipse at 50% 44%, rgba(255, 214, 150, .1) 0%, rgba(255, 214, 150, 0) 45%, rgba(0, 0, 0, .45) 100%);
+}
+html[data-theme=manuscript] body:has(#book) :is(#top.ui, #nav.ui) {
+  --bg: #16120e;
+  --surface: #251f18;
+  --text: #f2eadb;
+  --text2: #bcb09b;
+  --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .2);
+  color-scheme: dark;
+}
+html[data-theme=manuscript] body:has(#book) #top.ui {
+  background: linear-gradient(180deg, rgba(20, 15, 11, .92), rgba(20, 15, 11, .72));
+  box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .28);
+}
+html[data-theme=manuscript] body:has(#book) #nav.ui {
+  background: linear-gradient(0deg, rgba(20, 15, 11, .92), rgba(20, 15, 11, .6));
+  box-shadow: inset 0 1px 0 rgba(201, 171, 114, .2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-theme=manuscript] body:has(#book) #top.ui :is(a, button, select):not(.vq-report-trigger),
+html[data-theme=manuscript] body:has(#book) #nav.ui :is(button, input):not(#nx) {
+  color: var(--text);
+  background: rgba(242, 234, 219, .06);
+  border-color: rgba(242, 234, 219, .18);
+}
+html[data-theme=manuscript] body:has(#book) #nav.ui input::placeholder { color: rgba(242, 234, 219, .5); }
+html[data-theme=manuscript] body:has(#book) #top.ui .sp { color: #efe3c8 !important; -webkit-text-fill-color: #efe3c8 !important; background: none !important; }
+/* reader panels (settings, contents) join the dark gilt chrome */
+html[data-theme=manuscript] body:has(#book) :is(#panel, #contentsPanel .contents-card) {
+  --bg: #16120e; --surface: #1f1a14; --text: #f2eadb; --text2: #bcb09b; --accent: #c9ab72; --border: rgba(242, 234, 219, .16);
+  color: var(--text);
+  background: linear-gradient(180deg, #221c16, #17130f) !important;
+  border-color: rgba(201, 171, 114, .3) !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ 14. reader smoothness
+   The book's drop-shadow filter forced the whole spread to be repainted on
+   every frame of a page turn. The same shadow as a box-shadow costs
+   nothing to animate, so turns stay smooth, even on phones. Screen only. */
+@media screen {
+  body:has(#book) .book { filter: none !important; box-shadow: 0 40px 60px -14px rgba(20, 10, 0, .5), 0 8px 12px -4px rgba(20, 10, 0, .28); }
+  html[data-theme=manuscript] body:has(#book) .book { box-shadow: 0 44px 70px -16px rgba(0, 0, 0, .7), 0 10px 16px -6px rgba(0, 0, 0, .45), 0 0 80px -10px rgba(255, 214, 150, .12); }
+}
+
+/* ------------------------------------------------------------ 15. more hybrid
+   Colour, tokens and painted backgrounds only; no layout, logic or
+   markup changes. */
+
+/* Reader reviews join the alternating bands: ink in light mode, parchment
+   in dark mode, so the long lower page keeps its editorial rhythm. */
+html[data-theme=manuscript] main.wrap > #readerReviews {
+  --bg: #16130f; --surface: #221e18; --text: #f2eadb; --text2: #bcb09b; --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .14); --vs-olive: #c6cc9f; --vs-metal: #c9ab72;
+  --vs-line: rgba(242, 234, 219, .12); --vs-line-strong: rgba(242, 234, 219, .26);
+  --d2-band: #17130f;
+  color: var(--text);
+  color-scheme: dark;
+}
+html[data-theme=heritage] main.wrap > #readerReviews {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #6a6154; --accent: #8f7442;
+  --border: rgba(30, 26, 21, .14); --vs-olive: #535d36; --vs-metal: #a4864f;
+  --vs-line: rgba(30, 26, 21, .12); --vs-line-strong: rgba(30, 26, 21, .22);
+  --d2-band: #efe7d8;
+  color: var(--text);
+  color-scheme: light;
+}
+:is(html[data-theme=manuscript], html[data-theme=heritage]) main.wrap > #readerReviews:not([hidden]) {
+  padding-block: calc(var(--d2-fade) + clamp(16px, 3vw, 40px));
+  border-image: linear-gradient(180deg, transparent 0, var(--d2-band) var(--d2-fade), var(--d2-band) calc(100% - var(--d2-fade)), transparent 100%) fill 0 / 0 / 0 100vmax;
+}
+
+/* Book details (desktop/laptop layout only; the compact mobile dialog is
+   unchanged): the cover sits on its own panel, ink in light mode and
+   parchment in dark mode, divided from the text by a gold hairline. */
+@media (min-width: 651px) {
+  html body dialog#dlg {
+    --d2-split: calc(clamp(30px, 4vw, 52px) + 300px + clamp(14px, 2vw, 28px));
+    --d2-panel: radial-gradient(120% 70% at 30% 35%, #2c231a 0%, #1a1511 60%, #120f0c 100%);
+    background:
+      linear-gradient(90deg, transparent calc(var(--d2-split) - 1px), rgba(201, 171, 114, .55) calc(var(--d2-split) - 1px), rgba(201, 171, 114, .55) var(--d2-split), transparent var(--d2-split)),
+      var(--d2-panel) 0 0 / var(--d2-split) 100% no-repeat,
+      linear-gradient(180deg, color-mix(in srgb, var(--surface) 100%, #fff 0%), color-mix(in srgb, var(--surface) 92%, #c9ab72 8%));
+    border-color: rgba(201, 171, 114, .45);
+    outline: 1px solid rgba(201, 171, 114, .28);
+    outline-offset: -10px;
+  }
+  html[data-theme=heritage] body dialog#dlg {
+    --d2-panel: radial-gradient(120% 70% at 30% 35%, #fbf6ec 0%, #efe6d4 65%, #e4d8c0 100%);
+  }
+  html body dialog#dlg #dCover .cover {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .25), 0 30px 60px -22px rgba(0, 0, 0, .75), 0 0 80px -10px rgba(201, 171, 114, .18) !important;
+  }
+}
+
+/* Author Studio: the same ink header, an ink hero band that fades into
+   the ivory option cards, and an ink footer, matching the library. */
+body:has(#studio) .as-top,
+body:has(#studio) .as-landing-copy {
+  --bg: #16130f; --surface: #221e18; --text: #f2eadb; --text2: #bcb09b;
+  --olive: #c9ab72; --line: rgba(242, 234, 219, .14); --line-2: rgba(242, 234, 219, .28);
+  color: var(--text);
+  color-scheme: dark;
+}
+body:has(#studio) .as-top {
+  background: color-mix(in srgb, #16130f 92%, transparent);
+  border-bottom-color: rgba(201, 171, 114, .3);
+}
+body:has(#studio) .as-back:hover { border-color: #c9ab72; color: #f3e6c8; }
+body:has(#studio) .as-landing-copy {
+  --d2-top: clamp(48px, 8vw, 110px);
+  --d2-low: clamp(110px, 12vw, 170px);
+  border-image: linear-gradient(180deg, #16130f 0, #1d1813 calc(100% - var(--d2-low) - 10px), rgba(22, 19, 15, 0) 100%) fill 0 / 0 / var(--d2-top) 100vmax var(--d2-low);
+}
+body:has(#studio) .as-landing h1 {
+  background: linear-gradient(100deg, #f6efe2 0%, #f6efe2 45%, #e2c98f 75%, #c9ab72 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+body:has(#studio) .as-landing-copy .as-kicker::before { background: linear-gradient(90deg, transparent, #c9ab72); }
+body:has(#studio) .as-way:not(.dark) {
+  background: linear-gradient(170deg, #fffdf8, #f6f0e4);
+  outline: 1px solid rgba(164, 134, 79, .22);
+  outline-offset: -9px;
+}
+body:has(#studio) .as-way.dark {
+  outline: 1px solid rgba(201, 171, 114, .3);
+  outline-offset: -9px;
+  background: radial-gradient(120% 90% at 80% 10%, #2a2119 0%, #17130f 55%, #120f0c 100%);
+}
+
+
+/* ------------------------------------------------------------ 16. hybrid details
+   The small things carry the other theme too: ink jewellery on ivory in
+   light mode, parchment jewellery on ink in dark mode. Colour only. */
+
+/* cover buttons (save, reading list) */
+html[data-theme=manuscript] main.wrap :is(.fav-toggle, .vx-list-btn) {
+  background: radial-gradient(circle at 35% 30%, #2e251c, #14110d 75%) !important;
+  border: 1px solid rgba(201, 171, 114, .55) !important;
+  color: #f1e4c6 !important;
+  box-shadow: 0 6px 16px -6px rgba(10, 6, 2, .55), inset 0 1px 0 rgba(255, 236, 200, .12) !important;
+}
+html[data-theme=heritage] main.wrap :is(.fav-toggle, .vx-list-btn) {
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #e9dfca 80%) !important;
+  border: 1px solid rgba(164, 134, 79, .6) !important;
+  color: #1e1a15 !important;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), inset 0 1px 0 #fff !important;
+}
+html[data-theme=manuscript] main.wrap .fav-toggle[aria-pressed=true] { color: #f08b78 !important; }
+html[data-theme=heritage] main.wrap .fav-toggle[aria-pressed=true] { color: #a2463a !important; }
+main.wrap .vx-list-btn.on { background: linear-gradient(145deg, #e9cf95, #c9ab72) !important; color: #1b130d !important; border-color: #c9ab72 !important; }
+
+/* genre tiles: the arrow becomes a small inverted seal */
+main.wrap .genre-tile::after {
+  width: 30px; height: 30px; top: 14px; right: 14px;
+  display: grid; place-items: center; border-radius: 50%;
+  font-size: .85rem; line-height: 1;
+}
+html[data-theme=manuscript] main.wrap .genre-tile::after { background: #17130f; color: #e2c98f; box-shadow: inset 0 0 0 1px rgba(201, 171, 114, .45); }
+html[data-theme=heritage] main.wrap .genre-tile::after { background: #f3ede2; color: #1e1a15; box-shadow: inset 0 0 0 1px rgba(164, 134, 79, .55); }
+
+/* filter chips and shelf links: the active / hovered state is the other theme */
+html[data-theme=manuscript] main.wrap .chip[aria-pressed=true] {
+  background: #17130f !important; color: #f1e4c6 !important; border-color: #17130f !important;
+  box-shadow: inset 0 0 0 1px rgba(201, 171, 114, .55);
+}
+html[data-theme=heritage] main.wrap .chip[aria-pressed=true] {
+  background: #f3ede2 !important; color: #1e1a15 !important; border-color: #f3ede2 !important;
+  box-shadow: inset 0 0 0 1px rgba(164, 134, 79, .6);
+}
+html[data-theme=manuscript] main.wrap :is(.shelf-jump a, .genre-more):hover { background: #17130f; color: #f1e4c6; border-color: #17130f; }
+html[data-theme=heritage] main.wrap :is(.shelf-jump a, .genre-more):hover { background: #f3ede2; color: #1e1a15; border-color: #f3ede2; }
+
+/* reading progress: an ink rail with a gilt fill in light mode */
+html[data-theme=manuscript] main.wrap .card-progress > i { background: #2a231b; height: 4px; }
+html[data-theme=heritage] main.wrap .card-progress > i { background: #e6dccb; height: 4px; }
+main.wrap .card-progress > i > span { box-shadow: 0 0 8px rgba(233, 207, 149, .55); }
+
+/* scrollbars and the text cursor follow the opposite tone */
+html[data-theme=manuscript] { scrollbar-color: #3a2f24 #ece4d6; accent-color: #8f7442; caret-color: #8f7442; }
+html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9ab72; caret-color: #c9ab72; }
+
+/* ------------------------------------------------------------ 17. scroll choreography
+   Scroll-linked, compositor-friendly motion (opacity, translate, scale;
+   one small clip on headings). Pure CSS: browsers without scroll-driven
+   animation, and anyone who prefers reduced motion, simply see the page
+   as it is. The opening, the hero's own entrance (#discover and its
+   children keep their animations) and the reader are not touched. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* a gold reading thread under the header that fills as you scroll */
+    body:has(#discover) > .top::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(201, 171, 114, 0), #a4864f 18%, #e2c98f 82%, #fff3d6);
+      box-shadow: 0 0 10px rgba(226, 201, 143, .55);
+      transform-origin: 0 50%;
+      animation: d2-thread linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* the hero drifts back and dims as the library rises over it */
+    #discover.vh > .vh-copy {
+      animation: d2-hero-copy linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    #discover.vh > .vh-stage {
+      animation: d2-hero-stage linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* section titles rise out of a mask; the gold rule then draws itself */
+    :is(.vs-head, main.wrap .sec) h2 {
+      animation: d2-title linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+    :is(.vs-head, main.wrap .sec) h2::after {
+      transform-origin: 0 50%;
+      animation: d2-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 30%;
+    }
+
+    /* books and tiles: a soft lift with a whisper of scale, staggered
+       across each row so a shelf settles left to right */
+    :is(main.wrap .book-card, .ve-card) {
+      animation-name: d2-lift;
+      animation-range: entry 0% entry 70%;
+    }
+    main.wrap .genre-tile {
+      animation: d2-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+2) { animation-range: entry 6% entry 76%; }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+3) { animation-range: entry 12% entry 82%; }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+4) { animation-range: entry 18% entry 88%; }
+
+    /* the covers grow gently into place as their card arrives */
+    main.wrap .book-card .cover {
+      animation: d2-cover linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* the closing invitation and footer settle in last */
+    #submitInvite > * {
+      animation: d2-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes d2-thread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes d2-hero-copy { to { opacity: .25; translate: 0 70px; } }
+@keyframes d2-hero-stage { to { opacity: .35; translate: 0 120px; scale: .94; } }
+@keyframes d2-title {
+  from { opacity: 0; translate: 0 .45em; clip-path: inset(-20% -4% 100% -4%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-20% -4% -60% -4%); }
+}
+@keyframes d2-rule { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes d2-lift { from { opacity: 0; translate: 0 34px; scale: .965; } }
+@keyframes d2-cover { from { scale: .93; } to { scale: 1; } }
+
+/* ------------------------------------------------------------ 18. cinematic scroll
+   The premium layer over section 17: books stand up off the shelf in 3D,
+   titles pull into focus, the ink and parchment bands open with a gold
+   light, and the editor's cards catch a gilt sweep. Same safeguards:
+   scroll-driven CSS only, off for reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* books stand up from a bottom hinge, row by row */
+    main.wrap .book-card .card { perspective: 1100px; }
+    main.wrap .book-card .cover {
+      transform-origin: 50% 100%;
+      animation: d2-stand linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    main.wrap .book-card { animation-name: d2-rise; }
+
+    /* editor's cards: a slower 3D rise with a gilt light passing over */
+    .ve-grid { perspective: 1400px; }
+    .ve-card {
+      transform-origin: 50% 100%;
+      animation-name: d2-rise-3d;
+      animation-range: entry 0% cover 35%;
+    }
+    .ve-card::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 238, 200, .32) 48%, rgba(255, 250, 235, .5) 50%, rgba(255, 238, 200, .32) 52%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+      mix-blend-mode: soft-light;
+      animation: d2-gilt linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+    .ve-card:nth-child(2)::after { animation-range: entry 55% cover 62%; }
+    .ve-card:nth-child(3)::after { animation-range: entry 70% cover 70%; }
+
+    /* titles pull into focus; the eyebrow above glides in from the left */
+    :is(.vs-head, main.wrap .sec) h2 { animation-name: d2-title-focus; }
+    .vs-head > :not(h2) {
+      animation: d2-glide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* the bands open: a gold hairline draws outward from the centre and a
+       soft light blooms while the band fills the screen */
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden]) {
+      position: relative;
+      isolation: isolate;
+    }
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden])::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: calc(var(--d2-fade) * .62);
+      width: min(1100px, 100vw); height: 1px;
+      translate: -50% 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #a4864f 20%, #f3dfa8 50%, #a4864f 80%, transparent);
+      animation: d2-hairline linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden])::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 50%; top: 0;
+      width: min(1400px, 100vw); height: 70%;
+      translate: -50% 0;
+      pointer-events: none;
+      background: radial-gradient(60% 55% at 50% 18%, rgba(226, 201, 143, .16), transparent 70%);
+      animation: d2-bloom linear both;
+      animation-timeline: view();
+      animation-range: entry 20% exit 60%;
+    }
+
+    /* library tools slide in under the title */
+    #library :is(#search, .chip) {
+      animation: d2-glide-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    /* deeper hero parallax */
+    #discover.vh > .vh-copy { animation-name: d2-hero-copy-deep; }
+    #discover.vh > .vh-stage { animation-name: d2-hero-stage-deep; }
+
+    /* footer columns rise last */
+    body > footer.vf > * {
+      animation: d2-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes d2-stand {
+  from { rotate: x 32deg; translate: 0 46px; scale: .9; }
+  60% { rotate: x -3deg; }
+  to { rotate: x 0deg; translate: 0 0; scale: 1; }
+}
+@keyframes d2-rise { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-rise-3d {
+  from { opacity: 0; translate: 0 80px; rotate: x 22deg; scale: .94; }
+  to { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
+}
+@keyframes d2-gilt { from { background-position: 130% 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { background-position: -30% 0; opacity: 0; } }
+@keyframes d2-title-focus {
+  from { opacity: 0; translate: 0 .5em; filter: blur(10px); clip-path: inset(-20% -4% 100% -4%); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); clip-path: inset(-20% -4% -60% -4%); }
+}
+@keyframes d2-glide { from { opacity: 0; translate: -28px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-glide-up { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-hairline { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes d2-bloom { from { opacity: 0; } 50% { opacity: 1; } to { opacity: 0; } }
+@keyframes d2-hero-copy-deep { to { opacity: 0; translate: 0 140px; } }
+@keyframes d2-hero-stage-deep { to { opacity: .2; translate: 0 220px; scale: .88; } }
+
+/* Recently Published: rows slide in from the left, one after another */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vp-list > * {
+      animation: d2-glide linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    .vp-list > :nth-child(even) { animation-range: entry 20% entry 100%; }
+  }
+}
+
+/* ------------------------------------------------------------ 19. reader: the bound edition
+   On wider screens the open book gets a real hardcover: a board that
+   shows a few millimetres around the pages, a darker spine with
+   headbands, gilt hairlines and stacked page edges. Painted with the
+   book's own ::before/::after behind the pages (the book is already a
+   stacking context), so page sizes, pagination, the page turn and the
+   ribbon are unchanged. Light mode: oxblood-espresso leather in the dark
+   room. Dark mode: cream vellum around the dark pages, under parchment
+   toolbars, so each theme borrows the other. */
+@media screen and (min-width: 900px) and (min-height: 560px) {
+  body:has(#book) .book {
+    --d2-board: linear-gradient(135deg, #4a1f1c 0%, #2e1613 45%, #3b1a17 70%, #24110f 100%);
+    --d2-spine: rgba(10, 4, 3, .55);
+    --d2-board-solid: #3a1a17;
+    --d2-gilt: rgba(214, 182, 118, .75);
+    --d2-edge-a: #f1e6cd; --d2-edge-b: #cbb68c;
+    box-shadow: none !important;
+  }
+  html[data-theme=heritage] body:has(#book) .book {
+    --d2-board: linear-gradient(135deg, #efe5cf 0%, #e2d4b6 45%, #eadfc6 70%, #d6c6a3 100%);
+    --d2-spine: rgba(90, 66, 30, .28);
+    --d2-board-solid: #e6dabf;
+    --d2-gilt: rgba(164, 134, 79, .85);
+    --d2-edge-a: #5a4a38; --d2-edge-b: #2f261d;
+  }
+  body:has(#book) .book::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -22px -24px;
+    border-radius: 7px;
+    pointer-events: none;
+    background:
+      /* headbands at the top and bottom of the spine */
+      repeating-linear-gradient(90deg, #8a2e2a 0 2px, #e2c98f 2px 4px) 50% 3px / 22px 5px no-repeat,
+      repeating-linear-gradient(90deg, #8a2e2a 0 2px, #e2c98f 2px 4px) 50% calc(100% - 3px) / 22px 5px no-repeat,
+      /* the spine */
+      linear-gradient(90deg, transparent calc(50% - 26px), var(--d2-spine) calc(50% - 8px), var(--d2-spine) calc(50% + 8px), transparent calc(50% + 26px)),
+      /* a soft sheen across the boards */
+      linear-gradient(180deg, rgba(255, 240, 210, .08), transparent 30%, transparent 75%, rgba(0, 0, 0, .18)),
+      var(--d2-board);
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, .35),
+      inset 0 0 0 6px var(--d2-board-solid),
+      inset 0 0 0 7px var(--d2-gilt),
+      0 50px 80px -24px rgba(0, 0, 0, .75),
+      0 16px 24px -10px rgba(0, 0, 0, .5),
+      0 0 110px -20px rgba(255, 214, 150, .14);
+  }
+  /* stacked page edges between the pages and the board */
+  body:has(#book) .book::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px -7px 1px;
+    pointer-events: none;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, var(--d2-edge-a) 0 1px, var(--d2-edge-b) 1px 2px) 0 0 / 7px 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--d2-edge-b) 0 1px, var(--d2-edge-a) 1px 2px) 100% 0 / 7px 100% no-repeat;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  }
+}
+
+/* Dark mode: parchment toolbars around the dark book */
+html[data-theme=heritage] body:has(#book) :is(#top.ui, #nav.ui) {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #6a6154; --accent: #8f7442;
+  --border: rgba(30, 26, 21, .18);
+  color: var(--text);
+  color-scheme: light;
+}
+html[data-theme=heritage] body:has(#book) #top.ui {
+  background: linear-gradient(180deg, rgba(246, 240, 228, .97), rgba(238, 229, 212, .93)) !important;
+  box-shadow: inset 0 -1px 0 rgba(164, 134, 79, .45), 0 12px 30px -14px rgba(0, 0, 0, .6);
+}
+html[data-theme=heritage] body:has(#book) #nav.ui {
+  background: linear-gradient(0deg, rgba(246, 240, 228, .97), rgba(238, 229, 212, .9)) !important;
+  box-shadow: inset 0 1px 0 rgba(164, 134, 79, .45), 0 -12px 30px -14px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-theme=heritage] body:has(#book) #top.ui :is(a, button, select):not(.vq-report-trigger),
+html[data-theme=heritage] body:has(#book) #nav.ui :is(button, input):not(#nx) {
+  color: #1e1a15 !important;
+  background: rgba(255, 252, 245, .7) !important;
+  border-color: rgba(30, 26, 21, .2) !important;
+}
+html[data-theme=heritage] body:has(#book) #nav.ui :is(span, label, output, small, div) { color: #4a4237; }
+html[data-theme=heritage] body:has(#book) #nav.ui input::placeholder { color: rgba(30, 26, 21, .45); }
+html[data-theme=heritage] body:has(#book) #top.ui .sp { color: #1e1a15 !important; -webkit-text-fill-color: #1e1a15 !important; background: none !important; }
+
+/* both themes: toolbar buttons get a gilt edge on hover and a pressed state */
+body:has(#book) #top.ui :is(button, a):not(.vq-report-trigger):hover,
+body:has(#book) #nav.ui button:not(#nx):hover {
+  border-color: rgba(201, 171, 114, .8) !important;
+  box-shadow: 0 6px 16px -8px rgba(201, 171, 114, .55);
+}
+body:has(#book) :is(#top.ui, #nav.ui) button:not(#nx):active { translate: 0 1px; }
