@@ -529,3 +529,141 @@ html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9a
 @keyframes d2-rule { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes d2-lift { from { opacity: 0; translate: 0 34px; scale: .965; } }
 @keyframes d2-cover { from { scale: .93; } to { scale: 1; } }
+
+/* ------------------------------------------------------------ 18. cinematic scroll
+   The premium layer over section 17: books stand up off the shelf in 3D,
+   titles pull into focus, the ink and parchment bands open with a gold
+   light, and the editor's cards catch a gilt sweep. Same safeguards:
+   scroll-driven CSS only, off for reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* books stand up from a bottom hinge, row by row */
+    main.wrap .book-card .card { perspective: 1100px; }
+    main.wrap .book-card .cover {
+      transform-origin: 50% 100%;
+      animation: d2-stand linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    main.wrap .book-card { animation-name: d2-rise; }
+
+    /* editor's cards: a slower 3D rise with a gilt light passing over */
+    .ve-grid { perspective: 1400px; }
+    .ve-card {
+      transform-origin: 50% 100%;
+      animation-name: d2-rise-3d;
+      animation-range: entry 0% cover 35%;
+    }
+    .ve-card::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 238, 200, .32) 48%, rgba(255, 250, 235, .5) 50%, rgba(255, 238, 200, .32) 52%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+      mix-blend-mode: soft-light;
+      animation: d2-gilt linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+    .ve-card:nth-child(2)::after { animation-range: entry 55% cover 62%; }
+    .ve-card:nth-child(3)::after { animation-range: entry 70% cover 70%; }
+
+    /* titles pull into focus; the eyebrow above glides in from the left */
+    :is(.vs-head, main.wrap .sec) h2 { animation-name: d2-title-focus; }
+    .vs-head > :not(h2) {
+      animation: d2-glide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* the bands open: a gold hairline draws outward from the centre and a
+       soft light blooms while the band fills the screen */
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden]) {
+      position: relative;
+      isolation: isolate;
+    }
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden])::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: calc(var(--d2-fade) * .62);
+      width: min(1100px, 100vw); height: 1px;
+      translate: -50% 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #a4864f 20%, #f3dfa8 50%, #a4864f 80%, transparent);
+      animation: d2-hairline linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+    :is(html[data-theme=manuscript] main.wrap > #recentlyPublished,
+        html[data-theme=heritage] main.wrap > #editorsSelection,
+        main.wrap > #readerReviews):not([hidden])::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 50%; top: 0;
+      width: min(1400px, 100vw); height: 70%;
+      translate: -50% 0;
+      pointer-events: none;
+      background: radial-gradient(60% 55% at 50% 18%, rgba(226, 201, 143, .16), transparent 70%);
+      animation: d2-bloom linear both;
+      animation-timeline: view();
+      animation-range: entry 20% exit 60%;
+    }
+
+    /* library tools slide in under the title */
+    #library :is(#search, .chip) {
+      animation: d2-glide-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    /* deeper hero parallax */
+    #discover.vh > .vh-copy { animation-name: d2-hero-copy-deep; }
+    #discover.vh > .vh-stage { animation-name: d2-hero-stage-deep; }
+
+    /* footer columns rise last */
+    body > footer.vf > * {
+      animation: d2-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes d2-stand {
+  from { rotate: x 32deg; translate: 0 46px; scale: .9; }
+  60% { rotate: x -3deg; }
+  to { rotate: x 0deg; translate: 0 0; scale: 1; }
+}
+@keyframes d2-rise { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-rise-3d {
+  from { opacity: 0; translate: 0 80px; rotate: x 22deg; scale: .94; }
+  to { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
+}
+@keyframes d2-gilt { from { background-position: 130% 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { background-position: -30% 0; opacity: 0; } }
+@keyframes d2-title-focus {
+  from { opacity: 0; translate: 0 .5em; filter: blur(10px); clip-path: inset(-20% -4% 100% -4%); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); clip-path: inset(-20% -4% -60% -4%); }
+}
+@keyframes d2-glide { from { opacity: 0; translate: -28px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-glide-up { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-hairline { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes d2-bloom { from { opacity: 0; } 50% { opacity: 1; } to { opacity: 0; } }
+@keyframes d2-hero-copy-deep { to { opacity: 0; translate: 0 140px; } }
+@keyframes d2-hero-stage-deep { to { opacity: .2; translate: 0 220px; scale: .88; } }
+
+/* Recently Published: rows slide in from the left, one after another */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vp-list > * {
+      animation: d2-glide linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    .vp-list > :nth-child(even) { animation-range: entry 20% entry 100%; }
+  }
+}
