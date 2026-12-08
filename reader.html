@@ -605,7 +605,7 @@ const pageIndexForWord=wd=>{let r=0;pages.forEach((p,i)=>{if(!p.authorNote&&!p.b
 
 /* render */
 const book=$("#book");
-const RIB=`<svg width="28" height="68" viewBox="0 0 28 68" aria-hidden="true"><path d="M1 0h26v68L14 56 1 68z" fill="#641f24"/><path d="M3 0h20v58L14 49 5 58z" fill="#9e3d3d"/><path d="M5 0h5v57l-5 3z" fill="#c66b61" opacity=".72"/><path d="M22 0h3v59l-3-2z" fill="#43151a" opacity=".72"/><path d="M1 0h26v5H1z" fill="#4b171b"/><path d="M3 5h2v48H3z" fill="#e7b7a0" opacity=".3"/></svg>`;
+const RIB=`<svg width="28" height="68" viewBox="0 0 28 68" aria-hidden="true"><path d="M1 0h26v68L14 55 1 68z" fill="#561520"/><path d="M3 0h22v63L14 53 3 63z" fill="#8a2832"/><path d="M6.5 0h6v59.5l-6 2.6z" fill="#b8484f" opacity=".55"/><path d="M8.6 0h1.3v58.6H8.6z" fill="#f2c2b2" opacity=".42"/><path d="M19.5 0h4.5v61.5l-4.5-3.3z" fill="#3c0d15" opacity=".55"/><path d="M1 0h26v4.2H1z" fill="#3c0d15"/><path d="M1 4.2h26v.7H1z" fill="#d9b56a" opacity=".55"/><g fill="none" stroke="#d9b56a" stroke-width=".7" stroke-dasharray="2.2 1.6" opacity=".9"><path d="M4.6 7v53.4L14 51.6l9.4 8.8V7"/></g><g fill="none" stroke="#ecd08e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 11.2 14 19.4l3.6-8.2"/><path d="M9.2 11.2h2.4M16.4 11.2h2.4" stroke-width=".9"/></g></svg>`;
 function pageEl(n){
   const p=pages[n];if(!p)return`<div class="pg"></div>`;
   if(p.blankPage)return`<div class="pg va-blank-note-page" aria-hidden="true"></div>`;
@@ -713,7 +713,7 @@ function clickSound(){
 function rustle(){
   if(!sound)return;
   const clip=$("#pageTurnAudio");
-  if(clip){const playback=clip.cloneNode();playback.volume=.78;playback.play().catch(()=>{});return}
+  if(clip){const playback=clip.cloneNode();/* real paper never sounds the same twice: vary pitch, pace and loudness a little */playback.preservesPitch=false;playback.playbackRate=.9+Math.random()*.2;playback.volume=.6+Math.random()*.22;playback.play().catch(()=>{});return}
   try{
     const ctx=audioContext(),duration=.62,len=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,len,ctx.sampleRate),data=buffer.getChannelData(0);
     for(let i=0;i<len;i++){const t=i/len,attack=Math.min(1,t/.09),decay=Math.pow(1-t,1.9),flutter=.62+.38*Math.sin(i/37)*Math.sin(i/113);data[i]=(Math.random()*2-1)*attack*decay*flutter}
@@ -735,16 +735,17 @@ function go(dir){
   const els=book.querySelectorAll(".pg");
   const target=dir>0?els[els.length-1]:els[0];
   const leaf=target.cloneNode(true);
-  leaf.style.cssText=`position:absolute;top:0;left:${target.offsetLeft}px;z-index:5;backface-visibility:hidden;transform-origin:${dir>0?"left":"right"} center`;
+  leaf.style.cssText=`position:absolute;top:0;left:${target.offsetLeft}px;z-index:5;backface-visibility:hidden;will-change:transform;transform-origin:${dir>0?"left":"right"} center`;
   idx=n;render();book.appendChild(leaf);rustle();
-  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches,ms=reduce?1:650,ease="cubic-bezier(.5,0,.3,1)";
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches,ms=reduce?1:820,ease="cubic-bezier(.45,0,.2,1)";
   /* The turning leaf darkens through a shade layer (opacity), not a filter,
      so the turn stays smooth on phones. */
   const shade=document.createElement("span");
   shade.setAttribute("aria-hidden","true");
   shade.style.cssText=`position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(${dir>0?"90deg":"270deg"},rgba(20,12,6,.18),rgba(20,12,6,.42));border-radius:inherit`;
   leaf.appendChild(shade);
-  const a=leaf.animate([{transform:"rotateY(0)"},{transform:`rotateY(${dir>0?-100:100}deg)`}],{duration:ms,easing:ease});
+  /* the leaf lifts off the spread, then falls through the turn */
+  const a=leaf.animate([{transform:"rotateY(0) translateZ(0)"},{transform:`rotateY(${dir>0?-38:38}deg) translateZ(18px)`,offset:.42},{transform:`rotateY(${dir>0?-100:100}deg) translateZ(0)`}],{duration:ms,easing:ease});
   shade.animate([{opacity:0},{opacity:1}],{duration:ms,easing:ease,fill:"forwards"});
   /* Always release the turn, even if the animation is interrupted (app
      switched mid-turn), so swipes and buttons never stop responding. */
