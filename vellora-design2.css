@@ -440,3 +440,92 @@ main.wrap .card-progress > i > span { box-shadow: 0 0 8px rgba(233, 207, 149, .5
 /* scrollbars and the text cursor follow the opposite tone */
 html[data-theme=manuscript] { scrollbar-color: #3a2f24 #ece4d6; accent-color: #8f7442; caret-color: #8f7442; }
 html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9ab72; caret-color: #c9ab72; }
+
+/* ------------------------------------------------------------ 17. scroll choreography
+   Scroll-linked, compositor-friendly motion (opacity, translate, scale;
+   one small clip on headings). Pure CSS: browsers without scroll-driven
+   animation, and anyone who prefers reduced motion, simply see the page
+   as it is. The opening, the hero's own entrance (#discover and its
+   children keep their animations) and the reader are not touched. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* a gold reading thread under the header that fills as you scroll */
+    body:has(#discover) > .top::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(201, 171, 114, 0), #a4864f 18%, #e2c98f 82%, #fff3d6);
+      box-shadow: 0 0 10px rgba(226, 201, 143, .55);
+      transform-origin: 0 50%;
+      animation: d2-thread linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* the hero drifts back and dims as the library rises over it */
+    #discover.vh > .vh-copy {
+      animation: d2-hero-copy linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    #discover.vh > .vh-stage {
+      animation: d2-hero-stage linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* section titles rise out of a mask; the gold rule then draws itself */
+    :is(.vs-head, main.wrap .sec) h2 {
+      animation: d2-title linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+    :is(.vs-head, main.wrap .sec) h2::after {
+      transform-origin: 0 50%;
+      animation: d2-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 30%;
+    }
+
+    /* books and tiles: a soft lift with a whisper of scale, staggered
+       across each row so a shelf settles left to right */
+    :is(main.wrap .book-card, .ve-card) {
+      animation-name: d2-lift;
+      animation-range: entry 0% entry 70%;
+    }
+    main.wrap .genre-tile {
+      animation: d2-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+2) { animation-range: entry 6% entry 76%; }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+3) { animation-range: entry 12% entry 82%; }
+    :is(main.wrap .book-card, .ve-card, main.wrap .genre-tile):nth-child(4n+4) { animation-range: entry 18% entry 88%; }
+
+    /* the covers grow gently into place as their card arrives */
+    main.wrap .book-card .cover {
+      animation: d2-cover linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* the closing invitation and footer settle in last */
+    #submitInvite > * {
+      animation: d2-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes d2-thread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes d2-hero-copy { to { opacity: .25; translate: 0 70px; } }
+@keyframes d2-hero-stage { to { opacity: .35; translate: 0 120px; scale: .94; } }
+@keyframes d2-title {
+  from { opacity: 0; translate: 0 .45em; clip-path: inset(-20% -4% 100% -4%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-20% -4% -60% -4%); }
+}
+@keyframes d2-rule { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes d2-lift { from { opacity: 0; translate: 0 34px; scale: .965; } }
+@keyframes d2-cover { from { scale: .93; } to { scale: 1; } }
