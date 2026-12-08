@@ -352,8 +352,12 @@ new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!no
   <div class="themes">
     <button class="th" data-theme-pick="manuscript"><span class="sw" style="background:#EDE3D0"></span><span><b>Manuscript</b><small>Warm, textured manuscript</small></span></button>
     <button class="th" data-theme-pick="heritage"><span class="sw" style="background:#2D231C"></span><span><b>Dark Mode</b><small>Dark manuscript appearance</small></span></button>
+    <p class="themes-label">Reading moods</p>
+    <button class="th" data-theme-pick="midnight"><span class="sw rm-sw" style="background:#0d1322;--sw-page:#18213a"></span><span><b>Midnight</b><small>Ink-blue pages, gold by lamplight</small></span></button>
+    <button class="th" data-theme-pick="sage-mist"><span class="sw rm-sw" style="background:#1b261e;--sw-page:#eef2e9"></span><span><b>Sage Mist</b><small>Soft green paper in a forest study</small></span></button>
+    <button class="th" data-theme-pick="rose-paper"><span class="sw rm-sw" style="background:#2e1a1f;--sw-page:#f9efec"></span><span><b>Rose Paper</b><small>Blush pages, rosewood and gilt</small></span></button>
   </div>
-  <select id="th" hidden><option value="manuscript">Manuscript</option><option value="heritage">Dark Mode</option></select>
+  <select id="th" hidden><option value="manuscript">Manuscript</option><option value="heritage">Dark Mode</option><option value="midnight">Midnight</option><option value="sage-mist">Sage Mist</option><option value="rose-paper">Rose Paper</option></select>
   <button class="mi" id="snd" aria-pressed="true">Page-turn & interface sounds: On</button>
   <button class="mi" id="contentsOpen">Book contents / Index</button>
 </nav>
@@ -482,7 +486,7 @@ function buildKeepsake(){
   let stamp="";try{stamp=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase()}catch(_){}
   return {opening,reflection,signoff,ending,time,date,stamp,house:/vellora/i.test(String(author||""))};
 }
-function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML=isThoughtBook?'Review <span aria-hidden="true">✎</span>':'Write a review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
+function applyStoryData(data){title=data.title||"Untitled story";genre=data.genre||"VELLORA EDITIONS";author=data.author||"VELLORA Editions";coverUrl=data.cover_url||"";chapters=parseManuscript(data.manuscript_content);isThoughtBook=chapters.some(chapter=>chapter.thoughtPage);const reviewButton=$("#reviewOpen");if(reviewButton){reviewButton.innerHTML='Review <span aria-hidden="true">✎</span>';$("#reviewTitle").textContent=isThoughtBook?"Review this Thought book":"Private reader review";$("#reviewForm textarea[name=review_text]").placeholder=isThoughtBook?"What did these thoughts make you feel?":"What did you think of this story?";}
  $("#ttl").textContent=title+" · "+author;document.title=title+" – VELLORA";if(!previewMode&&window.VELLORA_SEO)window.VELLORA_SEO.book({id,title,author,genre:data.genre||"",cover:coverUrl,description:data.description,language:data.language});markRecent();pos=st.get("vellora.pos."+id,0);bm=st.get("vellora.bm."+id,null);window.VELLORA_QUALITY_CONTEXT={bookId:id,bookTitle:title,pageNumber:null,chapterLabel:""};window.dispatchEvent(new CustomEvent("vellora:quality-context",{detail:window.VELLORA_QUALITY_CONTEXT}));return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setup())}
 async function loadStory(){
  try{
@@ -539,7 +543,8 @@ $("#reviewForm").addEventListener("submit",async event=>{
 const root=document.documentElement;
 let fs=st.get("vellora.fs",18),thoughtFs=st.get("vellora.thought.fs.v2",16),sound=st.get("vellora.sound",true);
 thoughtFs=Math.max(12,Math.min(30,Number(thoughtFs)||16));
-function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}root.dataset.theme=savedTheme;$("#th").value=savedTheme;root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
+function readerMoodBase(m){return {"midnight":"heritage","sage-mist":"manuscript","rose-paper":"manuscript"}[m]||""}
+function applyPrefs(){let savedTheme=st.get("vellora.theme","manuscript");if(savedTheme!=="manuscript"&&savedTheme!=="heritage"){savedTheme="manuscript";st.set("vellora.theme",savedTheme)}const mood=st.get("vellora.readerMood","");if(readerMoodBase(mood)){root.dataset.theme=readerMoodBase(mood);root.dataset.readerTheme=mood;$("#th").value=mood}else{delete root.dataset.readerTheme;root.dataset.theme=savedTheme;$("#th").value=savedTheme}root.style.setProperty("--fs",fs+"px");root.style.setProperty("--thought-fs",thoughtFs+"px");$("#snd").textContent=sound?"Page-turn & interface sounds: On":"Page-turn & interface sounds: Off";$("#snd").setAttribute("aria-pressed",sound);}
 applyPrefs();
 
 /* pagination: pages hold HTML and the index of their first word */
@@ -626,7 +631,7 @@ function render(){
   $("#pl").textContent=(two&&pages[idx+1]?"Pages "+(idx+1)+"-"+(idx+2):"Page "+(idx+1))+" of "+pages.length+" · "+pct+"%";
   $("#pv").disabled=idx<=0;$("#nx").disabled=idx+(two?2:1)>last;
   $("#prog").style.width=pct+"%";
-  $("#reviewOpen").classList.toggle("visible",(isThoughtBook||visibleEnd>=pages.length)&&!previewMode);$("#reviewOpen").classList.toggle("thought-review-tab",isThoughtBook&&!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
+  $("#reviewOpen").classList.toggle("visible",!previewMode);$("#reviewOpen").classList.toggle("thought-review-tab",!previewMode);if(visibleEnd>=pages.length&&!previewMode){if(window.VelloraDiary)window.VelloraDiary.complete({id,title,author,cover_url:coverUrl});}
   if(visibleEnd>=pages.length&&!previewMode&&diaryPromptedFor!==id){
     if(diaryPromptTimer===null){
       diaryPromptTimer=setTimeout(()=>{
@@ -841,7 +846,7 @@ document.addEventListener("click",e=>{if(e.target.closest("button,a,select,[role
 const hasRenderedThoughtText=()=>isThoughtBook||!!document.querySelector(".pg.thought-page .thought-lines")||pages.some(page=>page.thoughtPage);
 $("#ap").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.min(30,thoughtFs+2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.min(26,fs+2);st.set("vellora.fs",fs);applyPrefs();setup()}};
 $("#am").onclick=()=>{if(hasRenderedThoughtText()){thoughtFs=Math.max(12,thoughtFs-2);st.set("vellora.thought.fs.v2",thoughtFs);applyPrefs();document.querySelectorAll(".pg.thought-page .thought-lines").forEach(node=>node.style.setProperty("font-size",thoughtFs+"px","important"))}else{fs=Math.max(14,fs-2);st.set("vellora.fs",fs);applyPrefs();setup()}};
-$("#th").onchange=e=>{st.set("vellora.theme",e.target.value);applyPrefs();setup()};
+$("#th").onchange=e=>{const v=e.target.value;if(readerMoodBase(v))st.set("vellora.readerMood",v);else{st.set("vellora.readerMood","");st.set("vellora.theme",v)}applyPrefs();setup()};
 $("#snd").onclick=()=>{sound=!sound;st.set("vellora.sound",sound);applyPrefs()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if((innerWidth>=900)!==two||true)setup()},250)});
 
@@ -876,7 +881,7 @@ if(previewMode){
 /* settings panel */
 (function(){
   const panel=$("#panel"),gear=$("#gear");
-  const mark=()=>document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===root.dataset.theme));
+  const mark=()=>document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===(root.dataset.readerTheme||root.dataset.theme)));
   mark();
   const set=o=>{panel.classList.toggle("show",o);gear.setAttribute("aria-expanded",o)};
   gear.onclick=()=>set(!panel.classList.contains("show"));
@@ -901,6 +906,40 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m4">
+<button type="button" id="rmThemeFab" class="rm-fab" aria-label="Reading theme" aria-haspopup="true" aria-expanded="false" aria-controls="rmThemeCard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span class="rm-dot"></span></button>
+<div id="rmThemeCard" class="rm-card" role="group" aria-label="Reading theme">
+  <h3>Reading theme</h3>
+  <button type="button" data-theme-pick="manuscript"><span class="sw" style="background:#EDE3D0"></span>Manuscript</button>
+  <button type="button" data-theme-pick="heritage"><span class="sw" style="background:#2D231C"></span>Dark Mode</button>
+  <div class="rm-sep"></div>
+  <button type="button" data-theme-pick="midnight"><span class="sw rm-sw" style="background:#0d1322;--sw-page:#18213a"></span>Midnight</button>
+  <button type="button" data-theme-pick="sage-mist"><span class="sw rm-sw" style="background:#1b261e;--sw-page:#eef2e9"></span>Sage Mist</button>
+  <button type="button" data-theme-pick="rose-paper"><span class="sw rm-sw" style="background:#2e1a1f;--sw-page:#f9efec"></span>Rose Paper</button>
+</div>
+<script>
+(()=>{const fab=document.getElementById("rmThemeFab"),card=document.getElementById("rmThemeCard"),sel=document.getElementById("th"),root=document.documentElement;if(!fab||!card||!sel)return;
+const sync=()=>{const cur=root.dataset.readerTheme||root.dataset.theme;document.querySelectorAll("[data-theme-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themePick===cur))};
+const open=v=>{card.classList.toggle("open",v);fab.setAttribute("aria-expanded",v);if(v){sync();const on=card.querySelector('[aria-pressed="true"]')||card.querySelector("button");on&&on.focus()}};
+fab.addEventListener("click",e=>{e.stopPropagation();open(!card.classList.contains("open"))});
+card.addEventListener("click",e=>{const b=e.target.closest("[data-theme-pick]");if(!b)return;sel.value=b.dataset.themePick;sel.dispatchEvent(new Event("change"));sync();open(false);fab.focus()});
+document.addEventListener("click",e=>{if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==fab)open(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){open(false);fab.focus()}});
+let px=null,py=null;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-theme-pick]")){px=e.clientX;py=e.clientY}},true);
+const apply=sel.onchange;let want=null,active=null;
+/* always applies the latest choice, so quick repeated picks can never land on an older theme */
+const run=()=>{if(want!==null)sel.value=want;apply.call(sel,{target:sel});sync()};
+if(typeof apply==="function")sel.onchange=function(){want=sel.value;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!document.startViewTransition||calm||active){run();return}
+const r=fab.getBoundingClientRect();root.style.setProperty("--rm-x",(px??r.left+r.width/2)+"px");root.style.setProperty("--rm-y",(py??r.top+r.height/2)+"px");px=py=null;
+fab.classList.remove("rm-spin");void fab.offsetWidth;fab.classList.add("rm-spin");root.classList.add("rm-switching");
+let ran=false;const step=()=>{if(ran)return;ran=true;run()};
+try{active=document.startViewTransition(step)}catch(err){active=null;root.classList.remove("rm-switching");run();return}
+/* the theme must land even if the browser delays the animation */
+setTimeout(()=>{if(!ran){try{active&&active.skipTransition()}catch(e){}step()}},350);
+const mine=active;let done=false;const end=()=>{if(done)return;done=true;if(active===mine)active=null;root.classList.remove("rm-switching");root.classList.add("rm-settle");setTimeout(()=>root.classList.remove("rm-settle"),1200)};
+mine.finished.catch(()=>{}).finally(end);setTimeout(end,1500)};
+sync()})();
+</script>
 </body>
 </html>

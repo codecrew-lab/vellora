@@ -1,0 +1,197 @@
+/* VELLORA reader moods: Midnight, Sage Mist, Rose Paper.
+   Reader page only (loaded by reader.html, every rule scoped to body:has(#book)).
+   Each mood sits on top of a base theme (data-theme stays manuscript or
+   heritage), so all existing reader polish still applies; a mood only
+   recolours the room, the page, the toolbars and the book's cover.
+   The site theme setting is never changed, so the homepage is unaffected. */
+
+/* ---------------------------------------------------------------- palettes */
+html[data-reader-theme=midnight] {
+  --rm-room: radial-gradient(70% 60% at 50% 44%, #1d2740 0%, #111829 48%, #080b14 100%);
+  --rm-glow: radial-gradient(ellipse at 50% 42%, rgba(176, 196, 255, .09) 0%, rgba(176, 196, 255, 0) 46%, rgba(0, 0, 0, .55) 100%);
+  --rm-bg: #121a2b; --rm-surface: #18213a; --rm-text: #e3e8f2; --rm-text2: #a3aec4; --rm-accent: #d2b274; --rm-border: #34405c;
+  --rm-ui-bg: #0d1322; --rm-ui-surface: #172038; --rm-ui-text: #eef1f8; --rm-ui-text2: #aab4c9; --rm-ui-accent: #d2b274; --rm-ui-border: rgba(226, 232, 245, .18);
+  --rm-bar: rgba(10, 15, 28, .9); --rm-bar2: rgba(10, 15, 28, .68); --rm-line: rgba(210, 178, 116, .3); --rm-ctl: rgba(226, 232, 245, .06);
+  --rm-panel: linear-gradient(180deg, #18213a, #0e1424);
+  --rm-board: linear-gradient(135deg, #2c3d66 0%, #1c2a4a 45%, #26365c 70%, #141f38 100%);
+  --rm-board-solid: #223053; --rm-spine: rgba(2, 5, 12, .6); --rm-gilt: rgba(214, 186, 122, .8);
+  --rm-edge-a: #d9dde6; --rm-edge-b: #9aa3b5; --rm-band: #2b3d6b;
+  --rm-shadow: 0 0 110px -20px rgba(150, 175, 255, .16);
+}
+html[data-reader-theme=sage-mist] {
+  --rm-room: radial-gradient(70% 60% at 50% 44%, #2d3d31 0%, #1b261e 48%, #0d130f 100%);
+  --rm-glow: radial-gradient(ellipse at 50% 42%, rgba(230, 240, 214, .1) 0%, rgba(230, 240, 214, 0) 46%, rgba(0, 0, 0, .45) 100%);
+  --rm-bg: #e4e9df; --rm-surface: #eef2e9; --rm-text: #2c372f; --rm-text2: #5a675d; --rm-accent: #7c8b5e; --rm-border: #c3cdbd;
+  --rm-ui-bg: #121a14; --rm-ui-surface: #1d281f; --rm-ui-text: #edf1e7; --rm-ui-text2: #b3bfaf; --rm-ui-accent: #c9b77f; --rm-ui-border: rgba(237, 241, 231, .18);
+  --rm-bar: rgba(16, 23, 18, .92); --rm-bar2: rgba(16, 23, 18, .66); --rm-line: rgba(201, 183, 127, .28); --rm-ctl: rgba(237, 241, 231, .06);
+  --rm-panel: linear-gradient(180deg, #1f2a21, #131a15);
+  --rm-board: linear-gradient(135deg, #3e5444 0%, #2b3c30 45%, #375040 70%, #1d2a21 100%);
+  --rm-board-solid: #324638; --rm-spine: rgba(6, 12, 8, .5); --rm-gilt: rgba(206, 188, 128, .8);
+  --rm-edge-a: #f1efe2; --rm-edge-b: #c6c8b4; --rm-band: #6b7f5a;
+  --rm-shadow: 0 0 110px -20px rgba(220, 236, 200, .14);
+}
+html[data-reader-theme=rose-paper] {
+  --rm-room: radial-gradient(70% 60% at 50% 44%, #4a2a31 0%, #2e1a1f 48%, #170d10 100%);
+  --rm-glow: radial-gradient(ellipse at 50% 42%, rgba(255, 214, 200, .11) 0%, rgba(255, 214, 200, 0) 46%, rgba(0, 0, 0, .45) 100%);
+  --rm-bg: #f2e5e1; --rm-surface: #f9efec; --rm-text: #3e2a2d; --rm-text2: #77585c; --rm-accent: #a8706d; --rm-border: #dfc6c1;
+  --rm-ui-bg: #1c1013; --rm-ui-surface: #2a191d; --rm-ui-text: #f7ebe8; --rm-ui-text2: #c9b0ac; --rm-ui-accent: #d9b48a; --rm-ui-border: rgba(247, 235, 232, .18);
+  --rm-bar: rgba(28, 16, 19, .92); --rm-bar2: rgba(28, 16, 19, .66); --rm-line: rgba(217, 180, 138, .3); --rm-ctl: rgba(247, 235, 232, .06);
+  --rm-panel: linear-gradient(180deg, #2c1a1e, #1a0f12);
+  --rm-board: linear-gradient(135deg, #6e2f3a 0%, #4b1f28 45%, #5e2833 70%, #33141b 100%);
+  --rm-board-solid: #561f2b; --rm-spine: rgba(15, 4, 7, .55); --rm-gilt: rgba(222, 186, 140, .82);
+  --rm-edge-a: #f6ebe4; --rm-edge-b: #d2bdb2; --rm-band: #b9807d;
+  --rm-shadow: 0 0 110px -20px rgba(255, 200, 186, .16);
+}
+
+/* ---------------------------------------------------------------- the room and the page */
+html[data-reader-theme] body:has(#book) {
+  --bg: var(--rm-bg); --surface: var(--rm-surface); --text: var(--rm-text); --text2: var(--rm-text2);
+  --accent: var(--rm-accent); --border: var(--rm-border);
+  background: var(--rm-room) !important;
+}
+html[data-reader-theme] body:has(#book)::after { background: var(--rm-glow); }
+html[data-reader-theme] { scrollbar-color: var(--rm-ui-accent) var(--rm-ui-bg); accent-color: var(--rm-accent); caret-color: var(--rm-accent); }
+
+/* ---------------------------------------------------------------- toolbars and panels */
+html[data-reader-theme] body:has(#book) :is(#top.ui, #nav.ui),
+html[data-reader-theme] body:has(#book) :is(#panel, #contentsPanel .contents-card) {
+  --bg: var(--rm-ui-bg); --surface: var(--rm-ui-surface); --text: var(--rm-ui-text); --text2: var(--rm-ui-text2);
+  --accent: var(--rm-ui-accent); --border: var(--rm-ui-border);
+  color: var(--text);
+  color-scheme: dark;
+}
+html[data-reader-theme] body:has(#book) #top.ui {
+  background: linear-gradient(180deg, var(--rm-bar), var(--rm-bar2)) !important;
+  box-shadow: inset 0 -1px 0 var(--rm-line), 0 12px 30px -16px rgba(0, 0, 0, .6);
+}
+html[data-reader-theme] body:has(#book) #nav.ui {
+  background: linear-gradient(0deg, var(--rm-bar), var(--rm-bar2)) !important;
+  box-shadow: inset 0 1px 0 var(--rm-line), 0 -12px 30px -16px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-reader-theme] body:has(#book) #top.ui :is(a, button, select):not(.vq-report-trigger),
+html[data-reader-theme] body:has(#book) #nav.ui :is(button, input):not(#nx) {
+  color: var(--rm-ui-text) !important;
+  background: var(--rm-ctl) !important;
+  border-color: var(--rm-ui-border) !important;
+}
+html[data-reader-theme] body:has(#book) #nav.ui :is(span, label, output, small, div) { color: var(--rm-ui-text2); }
+html[data-reader-theme] body:has(#book) #nav.ui input::placeholder { color: var(--rm-ui-text2); opacity: .8; }
+html[data-reader-theme] body:has(#book) #top.ui .sp { color: var(--rm-ui-text) !important; -webkit-text-fill-color: var(--rm-ui-text) !important; background: none !important; }
+html[data-reader-theme] body:has(#book) :is(#panel, #contentsPanel .contents-card) {
+  background: var(--rm-panel) !important;
+  border-color: var(--rm-line) !important;
+}
+
+/* ---------------------------------------------------------------- the bound book */
+@media screen {
+  html[data-reader-theme] body:has(#book) .book {
+    --d2-board: var(--rm-board);
+    --d2-board-solid: var(--rm-board-solid);
+    --d2-spine: var(--rm-spine);
+    --d2-gilt: var(--rm-gilt);
+    --d2-edge-a: var(--rm-edge-a);
+    --d2-edge-b: var(--rm-edge-b);
+  }
+  html[data-reader-theme] body:has(#book) .book::before {
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, .35),
+      inset 0 0 0 6px var(--d2-board-solid),
+      inset 0 0 0 7px var(--d2-gilt),
+      0 50px 80px -24px rgba(0, 0, 0, .75),
+      0 16px 24px -10px rgba(0, 0, 0, .5),
+      var(--rm-shadow);
+  }
+}
+
+/* ---------------------------------------------------------------- picker swatches
+   page colour inside, room colour around it, a gilt hairline between */
+#panel .th .sw.rm-sw { position: relative; overflow: hidden; }
+#panel .th .sw.rm-sw::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--sw-page); box-shadow: 0 0 0 1px rgba(214, 186, 122, .8); }
+#panel .themes-label { margin: 10px 4px 0; font: 500 .6875rem/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--text2); }
+
+/* Midnight: the page grain darkens the ink-blue instead of washing it out */
+html[data-reader-theme=midnight] body:has(#book) .pg { background-blend-mode: soft-light; }
+
+/* ---------------------------------------------------------------- floating theme switcher
+   Bottom-left twin of the music button: always visible, one tap away,
+   never crowding the toolbar. Same coffee-and-gilt finish in every theme. */
+.rm-fab {
+  position: fixed; left: 16px; bottom: 18px; z-index: 120;
+  width: 54px; height: 54px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #b99a65; background: #241a12; color: #e3c486;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .35); cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.rm-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .42), 0 0 0 3px rgba(201, 171, 114, .18); }
+.rm-fab:focus-visible, .rm-card button:focus-visible { outline: 2px solid #e3c486; outline-offset: 3px; }
+.rm-fab .rm-dot { position: absolute; right: 9px; bottom: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px #241a12, 0 0 0 3px #b99a65; }
+.rm-card {
+  position: fixed; left: 16px; bottom: 84px; z-index: 121;
+  width: min(250px, calc(100vw - 32px)); padding: 12px;
+  border-radius: 16px; border: 1px solid rgba(185, 154, 101, .55);
+  background: linear-gradient(180deg, #2a2018, #1a140f); color: #f2eadb;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .7);
+  font-family: var(--ui);
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: 0 100%;
+  transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s .22s;
+}
+.rm-card.open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1); }
+.rm-card h3 { margin: 2px 6px 8px; font: 500 .6875rem/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: #c9b48a; }
+.rm-card button {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 8px; border: 1px solid transparent; border-radius: 10px;
+  color: #f2eadb; font: 500 .92rem/1.2 var(--ui); text-align: left;
+}
+.rm-card button:hover { background: rgba(242, 234, 219, .06); }
+.rm-card button[aria-pressed=true] { border-color: rgba(214, 186, 122, .75); background: rgba(214, 186, 122, .1); }
+.rm-card .sw { width: 26px; height: 26px; border-color: rgba(242, 234, 219, .25); }
+.rm-card .rm-sw::after { inset: 6px; }
+.rm-card .rm-sep { height: 1px; margin: 6px 6px; background: rgba(185, 154, 101, .25); }
+@media (max-width: 639px) {
+  .rm-fab { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .rm-card { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print { .rm-fab, .rm-card { display: none !important; } }
+.rm-card .rm-sw { position: relative; overflow: hidden; }
+.rm-card .rm-sw::after { content: ""; position: absolute; border-radius: 50%; background: var(--sw-page); box-shadow: 0 0 0 1px rgba(214, 186, 122, .8); }
+
+/* ---------------------------------------------------------------- review tab placement
+   The fixed Review tab (every book, as in Thought books) must never cover
+   the story. From tablet width up it stays on the right edge, beside the book.
+   On phones, where the page reaches the screen edge, it becomes a small pill in the
+   empty footer strip of the page, between the theme and music buttons. */
+@media (max-width: 639px) {
+  #reviewOpen.thought-review-tab {
+    top: auto; right: auto; left: 50%;
+    bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    writing-mode: horizontal-tb;
+    min-height: 0; height: 36px; padding: 0 16px;
+    border-radius: 999px; letter-spacing: .12em; gap: 8px;
+    box-shadow: 0 6px 18px rgba(20, 12, 6, .28);
+  }
+}
+
+/* ---------------------------------------------------------------- theme change animation
+   The new theme spreads in a circle from where it was picked, then the
+   room's lamplight settles in. Only during a theme switch (class on html),
+   so the site's page-to-page fade is untouched. Off for reduced motion. */
+html.rm-switching::view-transition-old(root) { animation: none; }
+html.rm-switching::view-transition-new(root) {
+  animation: rm-reveal .85s cubic-bezier(.65, 0, .25, 1) both;
+}
+@keyframes rm-reveal {
+  from { clip-path: circle(0 at var(--rm-x, 50%) var(--rm-y, 100%)); }
+  to { clip-path: circle(150vmax at var(--rm-x, 50%) var(--rm-y, 100%)); }
+}
+html.rm-settle body:has(#book)::after { animation: rm-glow 1.1s ease-out both; }
+@keyframes rm-glow { from { opacity: .25; } to { opacity: 1; } }
+.rm-fab.rm-spin svg { animation: rm-spin .7s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes rm-spin { from { rotate: -200deg; scale: .7; } to { rotate: 0deg; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html.rm-switching::view-transition-new(root), html.rm-settle body:has(#book)::after,
+  .rm-fab.rm-spin svg { animation: none !important; }
+}
