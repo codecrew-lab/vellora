@@ -10,6 +10,15 @@ const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replac
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 async function hmac(secret:string,data:string){const key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(data)));}
 const SESSION_MS=7*24*60*60*1000;
+async function loginFingerprint(req:Request,secret:string){
+ const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim().slice(0,128);
+ const agent=(req.headers.get("user-agent")||"").slice(0,256);
+ const digest=await crypto.subtle.digest("SHA-256",encoder.encode(secret+"|"+ip+"|"+agent));
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function adminLoginGate(db:any,fingerprint:string,result:"check"|"fail"|"success"){
+ return await db.rpc("vellora_admin_login_gate",{p_fingerprint:fingerprint,p_result:result});
+}
 const signingKey=(secret:string,serviceKey:string)=>secret+":"+serviceKey;
 async function issueToken(secret:string,serviceKey:string){const exp=Date.now()+SESSION_MS;const payload=b64url(encoder.encode(JSON.stringify({exp,scope:"vellora-admin"})));return {token:payload+"."+b64url(await hmac(signingKey(secret,serviceKey),payload)),expiresAt:exp};}
 async function validToken(token:string,secret:string,serviceKey:string){try{const [payload,sig]=token.split(".");if(!payload||!sig)return false;const expected=await hmac(signingKey(secret,serviceKey),payload);if(!equal(b64url(expected),sig))return false;const data=JSON.parse(new TextDecoder().decode(fromB64url(payload)));return data.scope==="vellora-admin"&&Number(data.exp)>Date.now();}catch{return false;}}
@@ -59,10 +68,22 @@ Deno.serve(async(req:Request)=>{
    action=String(actionBody.action||"");
    if(action==="login"){
      if(!secret||secret.length<6||secret.length>128||/\s/.test(secret))return json({error:"Admin access is not configured. Set VELLORA_ADMIN_SECRET_CODE to 6–128 characters with no spaces in Supabase Function Secrets."},503);
+     // Enforce a database-backed lockout before checking credentials.
+     const fingerprint=await loginFingerprint(req,secret);
+     const gate=await adminLoginGate(db,fingerprint,"check");
+     if(gate.error)return json({error:"Admin sign-in protection is temporarily unavailable. Please try again shortly."},503);
+     const gateRow=Array.isArray(gate.data)?gate.data[0]:gate.data;
+     if(!gateRow?.allowed)return json({error:"Too many unsuccessful attempts. Please wait before trying again.",retryAfterSeconds:Number(gateRow?.retry_after||60)},429);
      const loginCode=String(actionBody.loginCode||"").trim();
      const secretCode=String(actionBody.secretCode||"").trim();
      const ok=equal(loginCode,"123098")&&equal(secretCode,secret);
-     if(!ok)return json({error:"The login code or secret access code is incorrect. Check both codes and try again."},401);
+     if(!ok){
+       const failed=await adminLoginGate(db,fingerprint,"fail");
+       if(failed.error)return json({error:"Admin sign-in protection is temporarily unavailable. Please try again shortly."},503);
+       return json({error:"The login code or secret access code is incorrect. Check both codes and try again."},401);
+     }
+     const reset=await adminLoginGate(db,fingerprint,"success");
+     if(reset.error)return json({error:"Admin sign-in protection is temporarily unavailable. Please try again shortly."},503);
      const issued=await issueToken(secret,serviceKey);
      return json({...issued,expiresIn:7*24*60*60});
    }

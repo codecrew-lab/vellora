@@ -57,6 +57,19 @@ Errors with `status` 401 or 403 show "Please sign in again". Any other error sho
 
 VELLORA sends page views to Google Analytics 4 (`G-KKV5TFYVRM`) and to the separate VELLORA Analytics project. The reader sends privacy-minimised `book_open`, `reading_session` (millisecond duration and exact start/end timestamps, checkpointed during active reading and finalized when the reader pauses), and `reading_complete` events through `analytics-ingest`. The outbox keeps the latest checkpoint for each session and Background Sync retries delivery after the device reconnects. It never sends manuscript text, search terms, review content, names, emails, or form values. Countries are not collected, which is the owner's choice. The central reading charts become populated after the analytics Edge Functions and database migration are deployed to the separate analytics project. The ingestion source is in `supabase/functions/analytics-ingest/index.ts`; the dashboard source is in `supabase/functions/analytics-dashboard/index.ts`. The Apply the SQL migrations in order on analytics project `ossyryzkucqgybztuecj`: `analytics/migrations/202612070001_offline_exact_reading_sessions.sql`, then `analytics/migrations/202612070002_reading_duration_ms.sql`. The first adds idempotency IDs and exact session start/end timestamps; the second adds millisecond-precision duration storage and updates the dashboard RPC. Apply both before deploying the updated `analytics-ingest` function. New reading-session records include their original start time, end time, and exact duration; the dashboard displays individual sessions in India Standard Time and total reading time, not average session time. Historical sessions that predate these columns remain valid but their exact start/end times are marked unavailable.\n\nOffline-first delivery: `analytics-queue.js` stores privacy-minimised events in IndexedDB and retains them until Supabase acknowledges them. The page retries when connectivity returns or the app becomes visible; `sw.js` additionally requests Background Sync where supported. Browser support varies, so if the browser is fully closed and does not support Background Sync, queued events resume syncing the next time VELLORA is opened. Offline data remains on that device until acknowledged. The queue respects the existing opt-out, Do Not Track, and Global Privacy Control settings. Reading GA4 data in the browser would still need a server-side proxy using the GA4 Data API. A service account must never be placed in this frontend.
 
+## Deploying the exact-session backend
+
+The source in `supabase/functions/analytics-ingest/index.ts` accepts offline-replayed events with stable `client_event_id` values and stores `started_at`, `ended_at`, and millisecond-precision `duration_ms`. The dashboard activity feed also returns exact session timestamps and durations. Apply the two SQL migrations above **in order** to the separate analytics project before deploying these function sources:
+
+```sh
+supabase link --project-ref ossyryzkucqgybztuecj
+supabase db push
+supabase functions deploy analytics-ingest
+supabase functions deploy analytics-dashboard
+```
+
+Do not run these analytics migrations against VELLORA's main database. Opening this pull request does not apply SQL or deploy either function.
+
 ## Chart colours
 
 Validated for colour-blind readers on every pair of colours, in both modes. Light: olive `#6b7f1a`, slate `#3d73b0`, plum `#a24d86` on `#fbf8f1`. Dark: olive `#8a9e30`, slate `#4f8ee0`, plum `#c9679c` on `#1f1c17`. The previous period is drawn in neutral grey. Every chart has a "View as table" option, and text never takes a series colour.
