@@ -560,8 +560,7 @@ html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9a
       position: absolute; inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      background: linear-gradient(105deg, transparent 38%, rgba(255, 238, 200, .32) 48%, rgba(255, 250, 235, .5) 50%, rgba(255, 238, 200, .32) 52%, transparent 62%) 130% 0 / 260% 100% no-repeat;
-      mix-blend-mode: soft-light;
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 244, 220, .16) 48%, rgba(255, 250, 236, .26) 50%, rgba(255, 244, 220, .16) 52%, transparent 60%) 130% 0 / 260% 100% no-repeat;
       animation: d2-gilt linear both;
       animation-timeline: view();
       animation-range: entry 40% cover 55%;
@@ -646,8 +645,8 @@ html[data-theme=heritage] { scrollbar-color: #c9ab72 #14110d; accent-color: #c9a
 }
 @keyframes d2-gilt { from { background-position: 130% 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { background-position: -30% 0; opacity: 0; } }
 @keyframes d2-title-focus {
-  from { opacity: 0; translate: 0 .5em; filter: blur(10px); clip-path: inset(-20% -4% 100% -4%); }
-  to { opacity: 1; translate: 0 0; filter: blur(0); clip-path: inset(-20% -4% -60% -4%); }
+  from { opacity: 0; translate: 0 .5em; clip-path: inset(-20% -4% 100% -4%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-20% -4% -60% -4%); }
 }
 @keyframes d2-glide { from { opacity: 0; translate: -28px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes d2-glide-up { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
@@ -766,3 +765,175 @@ body:has(#book) #nav.ui button:not(#nx):hover {
   box-shadow: 0 6px 16px -8px rgba(201, 171, 114, .55);
 }
 body:has(#book) :is(#top.ui, #nav.ui) button:not(#nx):active { translate: 0 1px; }
+
+/* ------------------------------------------------------------ 20. the grand edition
+   A deeper, more tactile homepage for large screens. Everything here is
+   decoration: no layout on phones changes (all of it sits behind a
+   900px / fine-pointer gate), the opening split cover and the reader are not
+   touched, and reduced motion turns every moving part off. The pointer work
+   (spotlight, magnetic buttons, card tilt) lives in vellora-grand.js. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
+  /* the hero stack answers the pointer with real depth: the front book turns
+     further, the books behind drift less, so the stack separates in 3D */
+  #discover .vh-front { transform: translate3d(calc(var(--tx) * 26px), calc(var(--ty) * 18px), 60px) rotateY(calc(-14deg + var(--tx) * 13deg)) rotateX(calc(var(--ty) * -9deg)); }
+  #discover .vh-front:hover { transform: translate3d(calc(var(--tx) * 26px), calc(var(--ty) * 18px - 12px), 96px) rotateY(calc(-6deg + var(--tx) * 13deg)) rotateX(calc(var(--ty) * -9deg)); }
+  #discover .vh-back.b1 { transform: translate3d(calc(-44% + var(--tx) * -10px), calc(4% + var(--ty) * -6px), -40px) rotateY(calc(18deg + var(--tx) * 6deg)) rotateZ(-5deg) scale(.82); }
+  #discover .vh-back.b2 { transform: translate3d(calc(46% + var(--tx) * -16px), calc(8% + var(--ty) * -9px), -90px) rotateY(calc(-22deg + var(--tx) * 6deg)) rotateZ(4deg) scale(.74); }
+
+  /* a gold spotlight follows the pointer across the hero (moved by script) */
+  #discover .d2-spot {
+    position: absolute; left: 0; top: 0;
+    width: 900px; height: 900px; margin: -450px 0 0 -450px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 222, 160, .17), rgba(255, 222, 160, .06) 45%, transparent 72%);
+    opacity: 0;
+    transition: opacity .8s var(--d2-ease);
+    will-change: transform;
+  }
+  #discover.d2-lit .d2-spot { opacity: 1; }
+  html[data-theme=heritage] #discover .d2-spot { background: radial-gradient(closest-side, rgba(226, 201, 143, .14), rgba(226, 201, 143, .05) 45%, transparent 72%); }
+
+  /* the giant V watermark drifts against the pointer, for depth */
+  #discover .vh-v { transition: translate 1.2s var(--d2-ease); }
+
+  /* magnetic hero buttons (offset set by script) */
+  #discover .vh-actions .btn { transition: translate .5s cubic-bezier(.2, 1.4, .4, 1), background-color .3s, color .3s, border-color .3s, box-shadow .3s; }
+
+  /* editor's cards tilt under the pointer with a soft glare */
+  .ve-grid .ve-card.d2-tilt { transition: transform .14s linear, box-shadow .5s var(--d2-ease), border-color .5s var(--d2-ease), outline-color .5s var(--d2-ease); }
+  .ve-card .d2-glare {
+    position: absolute; inset: 0; z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 248, 232, .22), transparent 60%);
+    opacity: 0;
+    transition: opacity .4s var(--d2-ease);
+  }
+  .ve-card.d2-tilt .d2-glare { opacity: 1; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+
+    /* the hero title dissolves into light as the page moves on */
+    #discover.vh .vh-title {
+      animation: d2-dissolve linear both;
+      animation-timeline: view();
+      animation-range: exit 5% exit 70%;
+    }
+
+    /* the closing wordmark: VELLORA fills with gold as the footer arrives */
+    body > footer.vf { view-timeline: --d2-foot block; }
+    body > footer.vf::after {
+      content: "VELLORA";
+      display: block;
+      margin: clamp(10px, 2vw, 28px) auto 0;
+      text-align: center;
+      font: 500 clamp(110px, 15.5vw, 250px)/.82 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: .14em;
+      padding-left: .14em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201, 171, 114, .4);
+      background: linear-gradient(100deg, rgba(255, 243, 214, .9), rgba(226, 201, 143, .55) 45%, rgba(164, 134, 79, .12) 85%);
+      -webkit-background-clip: text; background-clip: text;
+      pointer-events: none;
+      user-select: none;
+      animation: d2-wordmark linear both;
+      animation-timeline: --d2-foot;
+      animation-range: entry 10% entry 100%;
+    }
+  }
+}
+
+/* the lamp: a warm light that travels down the homepage as you read
+   (a single fixed layer added by vellora-grand.js; moved with transform) */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .d2-lamp {
+      position: fixed; z-index: 0;
+      left: 50%; top: 0;
+      width: 120vw; height: 90vh; margin-left: -60vw;
+      pointer-events: none;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(255, 226, 170, .13), transparent 70%);
+      animation: d2-lamp linear both;
+      animation-timeline: scroll(root block);
+    }
+    html[data-theme=heritage] .d2-lamp { background: radial-gradient(50% 50% at 50% 50%, rgba(226, 201, 143, .08), transparent 70%); }
+  }
+}
+.d2-lamp { display: none; }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) { .d2-lamp { display: block; } }
+
+@keyframes d2-dissolve { to { opacity: 0; translate: 0 -40px; scale: 1.03; } }
+@keyframes d2-wordmark { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+@keyframes d2-lamp { from { translate: 0 -45vh; } to { translate: 0 55vh; } }
+
+/* ------------------------------------------------------------ 21. grand edition: hybrid finish
+   The homepage now ends the way it began, by crossing over: in dark mode the
+   finale turns to warm parchment (light mode already ends in ink). A gilt
+   seam draws where the hero meets the page, and each section eyebrow ends
+   in a small gold diamond. Colours and transforms only. */
+html[data-theme=heritage] body:has(#discover) > footer.vf {
+  --text: #1e1a15; --text2: #5f5648; --accent: #8f7442; --border: rgba(30, 26, 21, .14);
+  --vs-line: rgba(30, 26, 21, .14); --vs-line-strong: rgba(30, 26, 21, .24);
+  color: var(--text2);
+  color-scheme: light;
+  border-image: linear-gradient(180deg, rgba(239, 231, 216, 0), #efe7d8) fill 0 / 0 / var(--d2-fade) 0 0 0;
+  background: radial-gradient(50% 80% at 85% 0%, rgba(164, 134, 79, .14), transparent 70%), #efe7d8;
+}
+html[data-theme=heritage] body:has(#discover) > footer.vf .vf-brand .logo { color: #1e1a15 !important; }
+html[data-theme=heritage] body:has(#discover) > footer.vf .vf-brand p { color: #5f5648; }
+html[data-theme=heritage] body:has(#discover) > footer.vf::after { -webkit-text-stroke-color: rgba(143, 116, 66, .45); background: linear-gradient(100deg, rgba(122, 95, 53, .75), rgba(164, 134, 79, .4) 45%, rgba(164, 134, 79, .08) 85%); -webkit-background-clip: text; background-clip: text; }
+
+/* gold diamond closing each section eyebrow */
+.vs-head .vs-kicker::after {
+  content: "";
+  width: 6px; height: 6px;
+  margin-left: 2px;
+  background: linear-gradient(135deg, #f3dfa8, #a4864f);
+  rotate: 45deg;
+  box-shadow: 0 0 8px rgba(226, 201, 143, .45);
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    /* the gilt seam between the ink hero and the ivory page */
+    #discover.vh { position: relative; }
+    #discover.vh::after {
+      content: "";
+      position: absolute; z-index: 2;
+      left: 50%; bottom: 0;
+      width: min(1180px, 92vw); height: 1px;
+      margin-left: calc(min(1180px, 92vw) / -2);
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #a4864f 18%, #f3dfa8 50%, #a4864f 82%, transparent);
+      box-shadow: 0 0 14px rgba(226, 201, 143, .5);
+      animation: d2-seam linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 45%;
+    }
+    .vs-head .vs-kicker::after {
+      animation: d2-diamond linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+@keyframes d2-seam { from { transform: scaleX(.08); opacity: 0; } 30% { opacity: 1; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes d2-diamond { from { rotate: -135deg; scale: 0; } to { rotate: 45deg; scale: 1; } }
+
+/* ------------------------------------------------------------ 22. accessibility polish
+   Small gold text deepened just enough to meet WCAG AA contrast on ivory and
+   parchment, and footer links given a 24px tap area without moving them. */
+html[data-theme=manuscript] main.wrap .card-rating-stars { color: #86672f; }
+html[data-theme=manuscript] main.wrap .card-progress strong { color: #6e5527; }
+html[data-theme=manuscript] .ve-num,
+html[data-theme=heritage] main.wrap > #editorsSelection .ve-num { color: #765b2c; }
+html[data-theme=heritage] main.wrap > #readerReviews .vrv-stars { color: #7a5f30; }
+body > footer.vf .vf-col a { padding-block: 3px; margin-block: -3px; }
+
+/* the author invitation now sits mid-page (after Discover Stories), where
+   every visitor passes it; give it breathing room below as well as above */
+main.wrap > #submitInvite:not(:last-child) { margin-bottom: var(--vs-section); }
