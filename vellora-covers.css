@@ -134,191 +134,193 @@ html body :is(.cover, .cover-art):not(#_) small {
   text-overflow: ellipsis;
 }
 
-/* ───────── Leather & Gold (nocturne) — the VELLORA house binding ───────── */
-html body :is(.cover, .cover-art).cover-nocturne:not(#_) {
-  --cv-acc: #cfa95f;
-  --cv-sub: #d9bd84;
-  grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, .8fr) !important;
+/* ═════════════ VELLORA QUARTER-BOUND EDITIONS (Design 2.0) ═════════════
+   Simple, typographic hardcovers in a hybrid binding: a dark coffee
+   leather spine with gilt bands meets a cloth board at a gold seam.
+   Each stored cover key chooses the board colour and one small gilt
+   emblem that matches its name. Keys, titles, authors and book data
+   are unchanged. */
+
+html body :is(.cover, .cover-art):not(#_) {
+  --cv-spine: 17%;
+  --cv-board: linear-gradient(160deg, #3a2a20, #1c130d);
+  --cv-seam: rgba(214, 180, 112, .85);
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.1fr) auto !important;
+  padding: 11% 8% 10% calc(var(--cv-spine) + 6%) !important;
   background:
-    var(--cv-mark) 56.5% 92% / 9% auto no-repeat,
-    linear-gradient(#cfa95f, #cfa95f) 56.5% 26% / 14% 1px no-repeat,
-    var(--cv-grain) 0 0 / 180px 180px,
-    radial-gradient(90% 60% at 35% 25%, rgba(255, 210, 150, .12), rgba(0, 0, 0, 0) 65%),
-    radial-gradient(120% 90% at 60% 110%, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 60%),
-    linear-gradient(160deg, #3f2d22 0%, #2a1d16 50%, #170f0b 100%) !important;
+    /* gold seam where leather meets cloth */
+    linear-gradient(var(--cv-seam), var(--cv-seam)) var(--cv-spine) 0 / 1px 100% no-repeat,
+    /* leather spine */
+    var(--cv-spine-grain, var(--cv-grain)) 0 0 / var(--cv-spine) 100% no-repeat,
+    var(--cv-spine-bg, linear-gradient(90deg, #120b07 0%, #2b1c13 40%, #22170f 72%, #0e0805 100%)) 0 0 / var(--cv-spine) 100% no-repeat,
+    /* cloth weave */
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, var(--cv-weave-l, .022)) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, var(--cv-weave-d, .045)) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
+    var(--cv-board) !important;
+}
+/* genre, title, author: centred on the cloth board */
+html body :is(.cover, .cover-art):not(#_) em { grid-row: 1; }
+html body :is(.cover, .cover-art):not(#_) b {
+  grid-row: 3;
+  -webkit-line-clamp: 4;
+  font-size: clamp(.62rem, calc(12.5cqi * var(--title-scale, 1)), 2.3rem) !important;
+  line-height: 1.04 !important;
+}
+html body :is(.cover, .cover-art):not(#_) small { grid-row: 5; align-self: end !important; }
+html body :is(.cover, .cover-art):not(#_) small::before {
+  content: ""; display: block; width: 2.6em; height: 1px; margin: 0 auto 1em;
+  background: var(--cv-acc); opacity: .8;
+}
+
+/* leather spine: hinge shading, raised gilt bands, resting sheen */
+html body :is(.cover, .cover-art):not(#_)::before {
+  background:
+    linear-gradient(104deg, transparent 38%, rgba(255, 246, 222, .22) 47%, rgba(255, 246, 222, .06) 53%, transparent 60%),
+    linear-gradient(rgba(214, 180, 112, .8), rgba(214, 180, 112, .8)),
+    linear-gradient(rgba(214, 180, 112, .8), rgba(214, 180, 112, .8)),
+    linear-gradient(rgba(214, 180, 112, .8), rgba(214, 180, 112, .8)),
+    linear-gradient(rgba(214, 180, 112, .8), rgba(214, 180, 112, .8)),
+    linear-gradient(90deg, rgba(0, 0, 0, .35) 0, rgba(0, 0, 0, .08) 2%, rgba(255, 255, 255, .14) 3.4%, rgba(0, 0, 0, .1) 5%, rgba(0, 0, 0, 0) 8%),
+    linear-gradient(112deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .14) 100%) !important;
+  background-size: 260% 100%, var(--cv-spine) 1px, var(--cv-spine) 1px, var(--cv-spine) 1px, var(--cv-spine) 1px, auto, auto !important;
+  background-position: 130% 0, 0 12%, 0 13.6%, 0 86.4%, 0 88%, 0 0, 0 0 !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 1px 0 rgba(255, 255, 255, .1) !important;
+  z-index: 4 !important;
+}
+/* the emblem: one small gilt mark above the title (defined per binding) */
+html body :is(.cover, .cover-art):not(#_)::after {
+  content: "" !important;
+  top: 27% !important;
+  left: calc(var(--cv-spine) + (100% - var(--cv-spine) - 8%) / 2 + 3%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 10% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Leather & Gold (nocturne): espresso calf, gilt diamond ── */
+html body :is(.cover, .cover-art).cover-nocturne:not(#_) {
+  --cv-board: radial-gradient(90% 60% at 50% 30%, #3b291e, #24170f 70%, #170e09);
+  --cv-acc: #d4b06a;
+  --cv-sub: #d8bd86;
 }
 html body :is(.cover, .cover-art).cover-nocturne:not(#_)::after {
-  content: "" !important;
-  inset: 4.5% 5% 4.5% 11% !important;
-  border: 1px solid rgba(207, 169, 95, .7) !important;
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0), inset 0 0 0 4px rgba(207, 169, 95, .35) !important;
+  width: 7% !important;
+  rotate: 45deg;
+  border: 1px solid #d4b06a !important;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0), inset 0 0 0 3px rgba(212, 176, 106, .55) !important;
 }
-html body :is(.cover, .cover-art).cover-nocturne:not(#_) b {
-  align-self: end !important;
-  background: linear-gradient(180deg, #fbebc0 0%, #e2c07a 38%, #b48a45 62%, #f0d699 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) !important;
-}
-html body :is(.cover, .cover-art).cover-nocturne:not(#_) small { grid-row: 4; align-self: start !important; margin-top: 9% !important; }
-
-/* ───────── Emerald Arch (botanical) — landscape seen through an arch ───────── */
+/* ── Emerald Arch (botanical): emerald cloth, gilt arch ── */
 html body :is(.cover, .cover-art).cover-botanical:not(#_) {
-  --cv-title: #f6eed6;
-  --cv-acc: #d8c48d;
-  --cv-sub: rgba(246, 238, 214, .82);
-  grid-template-rows: minmax(0, 1fr) auto auto auto !important;
-  padding-top: 0 !important;
-  background:
-    var(--cv-grain) 0 0 / 180px 180px,
-    radial-gradient(100% 70% at 50% 0%, #2d5a44 0%, #173527 70%, #0f271c 100%) !important;
+  --cv-board: radial-gradient(90% 60% at 50% 25%, #2f5b46, #1d3f2f 70%, #132c21);
+  --cv-spine-bg: linear-gradient(90deg, #0b1d15 0%, #183627 40%, #122a1f 72%, #081510 100%);
+  --cv-title: #f5ecd3;
+  --cv-acc: #dcc78f;
+  --cv-sub: rgba(245, 236, 211, .85);
 }
 html body :is(.cover, .cover-art).cover-botanical:not(#_)::after {
-  content: "" !important;
-  inset: 7% 15% 47% 21% !important;
-  border-radius: 50% 50% 2px 2px / 46% 46% 2px 2px !important;
-  border: 1px solid rgba(216, 196, 141, .75) !important;
-  background:
-    radial-gradient(70% 34% at 18% 104%, #1d4232 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(80% 38% at 92% 108%, #23503b 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(120% 40% at 50% 122%, #2f6248 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(26% 17% at 50% 60%, #f6e7b8 0 96%, rgba(246, 231, 184, 0) 100%),
-    radial-gradient(60% 40% at 50% 60%, rgba(246, 231, 184, .45), rgba(246, 231, 184, 0) 70%),
-    linear-gradient(180deg, #a9c2a0 0%, #dccf9f 62%, #e8d6a2 100%) !important;
+  width: 9% !important;
+  aspect-ratio: 3 / 4;
+  border: 1px solid #dcc78f !important;
+  border-bottom-width: 0 !important;
+  border-radius: 999px 999px 0 0 !important;
 }
-html body :is(.cover, .cover-art).cover-botanical:not(#_) em { grid-row: 2; align-self: end !important; margin-bottom: 5% !important; }
-html body :is(.cover, .cover-art).cover-botanical:not(#_) b { grid-row: 3; -webkit-line-clamp: 3; font-style: italic !important; font-size: clamp(.68rem, calc(14cqi * var(--title-scale, 1)), 2.4rem) !important; }
-html body :is(.cover, .cover-art).cover-botanical:not(#_) small { grid-row: 4; margin-top: 7% !important; }
-
-/* ───────── Royal Medallion (gilded) — gold lattice binding, oval medallion ───────── */
+html body :is(.cover, .cover-art).cover-botanical:not(#_) b { font-style: italic !important; }
+/* ── Royal Medallion (gilded): oxblood morocco, gilt ring ── */
 html body :is(.cover, .cover-art).cover-gilded:not(#_) {
+  --cv-board: radial-gradient(90% 60% at 50% 28%, #6c2433, #4c1824 70%, #340f18);
+  --cv-spine-bg: linear-gradient(90deg, #22090f 0%, #3f131d 40%, #321018 72%, #1a060b 100%);
   --cv-title: #f3dfab;
   --cv-acc: #e2c47f;
   --cv-sub: #e2c47f;
-  --cv-gold: rgba(214, 178, 104, .9);
-  padding-top: 6.5% !important;
-  padding-bottom: 6% !important;
-  background:
-    /* solid head and foot bands with a gold rule */
-    linear-gradient(var(--cv-gold), var(--cv-gold)) 0 11.6% / 100% 1px no-repeat,
-    linear-gradient(var(--cv-gold), var(--cv-gold)) 0 88.4% / 100% 1px no-repeat,
-    linear-gradient(#4b1822, #4b1822) 0 0 / 100% 11% no-repeat,
-    linear-gradient(#3d131c, #3d131c) 0 100% / 100% 11% no-repeat,
-    var(--cv-grain) 0 0 / 180px 180px,
-    /* diamond lattice with jewelled crossings */
-    radial-gradient(circle, rgba(226, 196, 127, .75) 0 1.3px, rgba(0, 0, 0, 0) 1.8px) 0 0 / 16px 16px,
-    repeating-linear-gradient(45deg, rgba(214, 178, 104, .32) 0 1px, rgba(0, 0, 0, 0) 1px 11.31px),
-    repeating-linear-gradient(-45deg, rgba(214, 178, 104, .32) 0 1px, rgba(0, 0, 0, 0) 1px 11.31px),
-    radial-gradient(90% 60% at 55% 45%, #6a2431, #4b1822 60%, #34101a) !important;
 }
-/* the medallion */
 html body :is(.cover, .cover-art).cover-gilded:not(#_)::after {
-  content: "" !important;
-  inset: 21% 12% 21% 17% !important;
-  border: 1px solid rgba(226, 196, 127, .95) !important;
+  border: 1px solid #e2c47f !important;
   border-radius: 50% !important;
-  background:
-    radial-gradient(circle, #e2c47f 0 2px, rgba(0, 0, 0, 0) 2.6px) 50% 7% / 8px 8px no-repeat,
-    radial-gradient(circle, #e2c47f 0 2px, rgba(0, 0, 0, 0) 2.6px) 50% 93% / 8px 8px no-repeat,
-    radial-gradient(70% 60% at 50% 40%, #5e1f2b, #3f141d 75%, #33101a) !important;
-  box-shadow:
-    inset 0 0 0 4px #3f141d, inset 0 0 0 5px rgba(226, 196, 127, .7),
-    0 0 0 5px #4b1822, 0 0 0 6px rgba(226, 196, 127, .55),
-    0 10px 30px rgba(0, 0, 0, .45) !important;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0), inset 0 0 0 2.5px rgba(226, 196, 127, .6) !important;
+  background: radial-gradient(circle, #e2c47f 0 9%, rgba(0, 0, 0, 0) 12%) !important;
 }
 html body :is(.cover, .cover-art).cover-gilded:not(#_) em { color: #e2c47f !important; }
-html body :is(.cover, .cover-art).cover-gilded:not(#_) b {
-  padding: 0 15% !important;
-  -webkit-line-clamp: 4;
-  font-weight: 600 !important;
-  font-size: clamp(.6rem, calc(12.5cqi * var(--title-scale, 1)), 2.1rem) !important;
-  line-height: 1.08 !important;
-  background: linear-gradient(180deg, #fff0c8 0%, #e6c785 42%, #b88d46 64%, #f1d899 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)) !important;
-}
-html body :is(.cover, .cover-art).cover-gilded:not(#_) small { color: #e2c47f !important; }
-
-/* ───────── Midnight Moon (midnight) — full moon over dark hills ───────── */
+/* ── Midnight Moon (midnight): ink-navy cloth, gilt crescent ── */
 html body :is(.cover, .cover-art).cover-midnight:not(#_) {
+  --cv-board: radial-gradient(90% 60% at 50% 25%, #26365e, #1a2645 70%, #111a33);
+  --cv-spine-bg: linear-gradient(90deg, #0a1124 0%, #16203c 40%, #111a31 72%, #070c1a 100%);
   --cv-title: #f2f1ec;
-  --cv-acc: #c9d1e8;
-  --cv-sub: rgba(226, 230, 244, .78);
-  background:
-    radial-gradient(5% 3.3% at 50% 25%, rgba(160, 150, 130, .45) 0 90%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(3.4% 2.3% at 63% 33%, rgba(160, 150, 130, .4) 0 90%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(2.6% 1.7% at 55% 37%, rgba(160, 150, 130, .35) 0 90%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(23% 15.4% at 57% 30%, #fbf7ea 0 30%, #ece3c8 72%, #d6ccae 96%, rgba(214, 204, 174, 0) 100%),
-    radial-gradient(45% 30% at 57% 30%, rgba(244, 238, 220, .26), rgba(244, 238, 220, 0) 70%),
-    radial-gradient(90% 22% at 20% 104%, #070b16 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(80% 18% at 95% 102%, #0b1121 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(1px 1px at 22% 14%, #fff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 84% 10%, #fffde8, rgba(0, 0, 0, 0)),
-    radial-gradient(1.3px 1.3px at 30% 46%, rgba(255, 255, 255, .7), rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 88% 52%, #fff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 18% 30%, rgba(255, 255, 255, .8), rgba(0, 0, 0, 0)),
-    radial-gradient(1.2px 1.2px at 76% 22%, #fff, rgba(0, 0, 0, 0)),
-    var(--cv-grain) 0 0 / 180px 180px,
-    linear-gradient(180deg, #121a33 0%, #1d2a4f 55%, #28365e 80%, #121a33 100%) !important;
+  --cv-acc: #dcc690;
+  --cv-sub: rgba(226, 230, 244, .82);
 }
-html body :is(.cover, .cover-art).cover-midnight:not(#_) b { align-self: end !important; margin-bottom: 7% !important; }
-
-/* ───────── Desert Sun (terracotta) — modern editorial, sun off the edge ───────── */
+html body :is(.cover, .cover-art).cover-midnight:not(#_)::after {
+  border-radius: 50% !important;
+  width: 12% !important;
+  box-shadow: inset -2.6cqi 1.6cqi 0 0 #dcc690 !important;
+  rotate: -20deg;
+}
+/* ── Desert Sun (terracotta): clay cloth, gilt half-sun ── */
 html body :is(.cover, .cover-art).cover-terracotta:not(#_) {
+  --cv-board: radial-gradient(90% 60% at 50% 25%, #bd6342, #a6513a 70%, #8c4130);
+  --cv-spine-bg: linear-gradient(90deg, #561f13 0%, #823724 40%, #6e2d1d 72%, #43170d 100%);
   --cv-title: #fcf2df;
   --cv-acc: #fbe3c4;
-  --cv-sub: rgba(252, 242, 223, .88);
-  justify-items: start;
-  text-align: left;
-  background:
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 5.6%, #b85a3e 5.6% 6.6%) 0 13% / 100% 26% no-repeat,
-    radial-gradient(42% 28% at 92% 26%, #f4d9a8 0 97%, rgba(244, 217, 168, 0) 100%),
-    radial-gradient(110% 26% at 10% 108%, #7d3524 0 98%, rgba(0, 0, 0, 0) 100%),
-    radial-gradient(90% 22% at 100% 100%, #94442e 0 98%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(175deg, #c4633f 0%, #b5573a 55%, #a24b33 100%) !important;
+  --cv-sub: rgba(252, 242, 223, .9);
+  --cv-seam: rgba(252, 226, 180, .8);
 }
-html body :is(.cover, .cover-art).cover-terracotta:not(#_) em { justify-self: start !important; text-align: left !important; }
-html body :is(.cover, .cover-art).cover-terracotta:not(#_) b {
-  justify-self: start !important;
-  align-self: end !important;
-  text-align: left !important;
-  margin-bottom: 18% !important;
-  font-weight: 700 !important;
-  font-size: clamp(.74rem, calc(16.5cqi * var(--title-scale, 1)), 2.8rem) !important;
-  line-height: .96 !important;
+html body :is(.cover, .cover-art).cover-terracotta:not(#_)::after {
+  width: 11% !important;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0 !important;
+  background: linear-gradient(#f6d9a6, #e9bd7c) !important;
+  box-shadow: 0 1.5px 0 -.5px #fbe3c4 !important;
 }
-html body :is(.cover, .cover-art).cover-terracotta:not(#_) small { justify-self: start !important; text-align: left !important; }
-
-/* ───────── Ivory Edition (manuscript) — clothbound literary edition ───────── */
+html body :is(.cover, .cover-art).cover-terracotta:not(#_) b { font-weight: 700 !important; }
+/* ── Ivory Edition (manuscript): ivory linen on coffee leather, oxblood rule ── */
 html body :is(.cover, .cover-art).cover-manuscript:not(#_) {
-  --cv-title: #221911;
-  --cv-acc: #8c2f23;
+  --cv-board: radial-gradient(110% 80% at 50% 30%, #fbf6ea, #f1e6cf 70%, #e4d4b4);
+  --cv-spine-bg: linear-gradient(90deg, #bea67f 0%, #dccaa6 40%, #d0bb94 72%, #ae966e 100%);
+  --cv-spine-grain: var(--cv-grain-l);
+  --cv-seam: rgba(150, 112, 62, .7);
+  --cv-title: #2a1d14;
+  --cv-acc: #8a3426;
   --cv-sub: #5c4a38;
-  padding-bottom: 21% !important;
-  color: #221911 !important;
-  background:
-    var(--cv-mark) 56.5% 92.5% / 9% auto no-repeat,
-    linear-gradient(#8c2f23, #8c2f23) 56.5% 23% / 12% 2px no-repeat,
-    var(--cv-grain-l) 0 0 / 180px 180px,
-    repeating-linear-gradient(0deg, rgba(120, 90, 50, .04) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
-    radial-gradient(130% 90% at 50% 38%, #fbf5e7, #efe3c8 70%, #e0cfac) !important;
+  --cv-weave-d: .018;
+  --cv-weave-l: .25;
+  color: #2a1d14 !important;
+  box-shadow: 0 12px 26px rgba(45, 31, 17, .24);
 }
 html body :is(.cover, .cover-art).cover-manuscript:not(#_)::after {
-  content: "" !important;
-  inset: 4.5% 5% 4.5% 11% !important;
-  border: 1px solid rgba(110, 80, 45, .45) !important;
-}
-html body :is(.cover, .cover-art).cover-manuscript:not(#_)::before {
-  background:
-    linear-gradient(90deg, rgba(80, 55, 30, .28) 0, rgba(80, 55, 30, .06) 2.2%, rgba(255, 255, 255, .55) 3.6%, rgba(80, 55, 30, .1) 5.4%, rgba(0, 0, 0, 0) 9%),
-    linear-gradient(112deg, rgba(255, 255, 255, .25) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0) 70%, rgba(80, 55, 30, .1) 100%) !important;
+  width: 13% !important;
+  aspect-ratio: auto;
+  height: 2px !important;
+  background: #8a3426 !important;
 }
 html body :is(.cover, .cover-art).cover-manuscript:not(#_) b { font-style: italic !important; font-weight: 500 !important; }
+
+/* ── foil titles on the dark boards ── */
+html body :is(.cover, .cover-art):is(.cover-nocturne, .cover-gilded):not(#_) b {
+  background: linear-gradient(180deg, #fff0c9 0%, #e6c47e 20%, #b28743 33%, #f2d99c 50%, #e6c47e 70%, #b28743 83%, #f2d99c 100%) 0 0 / 100% 200% !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important; -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)) !important;
+}
+
+/* ── motion: a slow gilt sheen on hover ── */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body :is(.cover, .cover-art):not(#_)::before { transition: background-position 1.3s cubic-bezier(.16, 1, .3, 1) !important; }
+  html body :is(.cover, .cover-art):not(#_) b { transition: background-position 1.4s cubic-bezier(.16, 1, .3, 1); }
+  html body :is(.card:hover, .ve-card:hover, .vh-front:hover, .vr-cover:hover, .vrv-card:hover) :is(.cover, .cover-art):not(#_)::before,
+  html body :is(button, label, a):hover > :is(.cover, .cover-art):not(#_)::before {
+    background-position: -30% 0, 0 12%, 0 13.6%, 0 86.4%, 0 88%, 0 0, 0 0 !important;
+  }
+  html body :is(.card:hover, .ve-card:hover, .vh-front:hover) :is(.cover, .cover-art):not(#_) b { background-position: 0 100% !important; }
+}
+/* small thumbnails: binding only */
+html body :is(.vr-mini, .vp-cover, .vrv-cover) .cover:not(#_)::after,
+html body :is(.vr-mini, .vp-cover, .vrv-cover) .cover:not(#_) small::before { display: none !important; }
 
 /* tiny shelf thumbnails: the illustration stays, unreadable text is hidden */
 html body :is(.vr-mini, .vp-cover, .vrv-cover) .cover:not(#_) { padding: 0 !important; }

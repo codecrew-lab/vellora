@@ -1,0 +1,247 @@
+/* =====================================================================
+   VELLORA DESIGN 2.0 · editorial refinement
+   Presentation only. Loaded last; removing this one file (and its <link>)
+   restores the previous look exactly.
+   Never touches: the opening (#landing and its doors), the reader's page
+   engine, page turns or the bookmark ribbon, layout or navigation
+   structure, data, Supabase, analytics, admin or publishing.
+   ===================================================================== */
+
+/* ------------------------------------------------------------ 1. tokens */
+:root {
+  /* the fore-edge of a real book: stacked page leaves on the right */
+  --d2-pages: 1px 0 0 #f4ede0, 2px 1px 0 #d7cbb4, 3px 1px 0 #efe7d7, 4px 2px 0 #c6b9a1;
+  --d2-gold: #c9ab72;
+  --d2-gold-soft: rgba(201, 171, 114, .28);
+  --d2-coffee: #16130f;
+  --d2-ease: cubic-bezier(.16, 1, .3, 1);
+  --d2-fade: clamp(64px, 9vw, 140px);
+}
+html[data-theme=manuscript] {
+  --vs-shadow-book: var(--d2-pages), 0 1px 0 rgba(255, 255, 255, .25) inset, 0 34px 54px -24px rgba(20, 12, 4, .55), 0 12px 20px -12px rgba(20, 12, 4, .32);
+}
+html[data-theme=heritage] {
+  --d2-pages: 1px 0 0 #d9cfbc, 2px 1px 0 #8f8471, 3px 1px 0 #cfc4b0, 4px 2px 0 #6d6354;
+  --vs-shadow-book: var(--d2-pages), 0 30px 50px -20px rgba(0, 0, 0, .85), 0 10px 18px -10px rgba(0, 0, 0, .6);
+}
+
+/* ------------------------------------------------------------ 2. hybrid
+   Light (manuscript) mode: a dark coffee masthead, featured hero, writer
+   invite and footer frame the warm ivory editorial sections between them.
+   Colour tokens only: sizes, spacing and layout are unchanged. */
+html[data-theme=manuscript] :is(body > .top, #discover.vh, #submitInvite, body > footer.vf) {
+  --bg: #16130f;
+  --surface: #221e18;
+  --text: #f2eadb;
+  --text2: #bcb09b;
+  --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .14);
+  --vs-ink: #0d0b08;
+  --vs-olive: #c6cc9f;
+  --vs-metal: #c9ab72;
+  --vs-line: rgba(242, 234, 219, .12);
+  --vs-line-strong: rgba(242, 234, 219, .26);
+  --vs-on-ink: #f5efe3;
+  --vs-shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 24px -12px rgba(0, 0, 0, .7);
+  --vs-shadow-2: 0 30px 60px -24px rgba(0, 0, 0, .8);
+  --d2-pages: 1px 0 0 #e6dccb, 2px 1px 0 #9c907c, 3px 1px 0 #ddd2bf, 4px 2px 0 #7a6f5f;
+  --vs-shadow-book: var(--d2-pages), 0 34px 56px -20px rgba(0, 0, 0, .85), 0 12px 20px -10px rgba(0, 0, 0, .6);
+  color: var(--text);
+  color-scheme: dark;
+}
+/* primary buttons inside the dark frame: ivory on coffee, as in dark mode */
+html[data-theme=manuscript] body :is(body > .top, #discover.vh, #submitInvite, body > footer.vf) .btn:not(.secondary) { background: var(--vs-on-ink); color: #17140f; border-color: var(--vs-on-ink); }
+html[data-theme=manuscript] body > .top { background: color-mix(in srgb, var(--d2-coffee) 92%, transparent); }
+html[data-theme=manuscript] body > .top.v2-scrolled { border-bottom-color: var(--d2-gold-soft); box-shadow: 0 14px 34px -22px rgba(10, 6, 2, .7); }
+
+/* the hero band runs edge to edge behind the existing hero grid */
+html[data-theme=manuscript] #discover.vh::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  bottom: calc(var(--d2-fade) * -.38);
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 78% 42%, rgba(201, 171, 114, .16), transparent 70%),
+    radial-gradient(50% 50% at 8% 78%, rgba(198, 204, 159, .07), transparent 70%),
+    linear-gradient(180deg, #1b1712 0%, #15120e 50%, #120f0b calc(100% - var(--d2-fade)), rgba(18, 15, 11, .5) calc(100% - var(--d2-fade) * .45), rgba(18, 15, 11, 0) 100%);
+}
+html[data-theme=manuscript] #discover .vh-v { opacity: .05; }
+html[data-theme=manuscript] #discover .vh-plinth { background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); }
+html[data-theme=manuscript] body > footer.vf {
+  border-image: linear-gradient(180deg, rgba(22, 19, 15, 0), var(--d2-coffee)) fill 0 / 0 / var(--d2-fade) 0 0 0;
+  background:
+    radial-gradient(50% 80% at 85% 0%, rgba(201, 171, 114, .1), transparent 70%),
+    var(--d2-coffee);
+}
+
+/* ------------------------------------------------------------ 3. typography */
+body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
+:is(.vh-desc, .vs-head p, .ve-card p, main.wrap .card p, .vs-invite p) { text-wrap: pretty; }
+:is(.vh-title, .vs-head h2, main.wrap .sec h2, .vs-invite h2) { font-feature-settings: "kern", "liga", "dlig"; }
+::selection { background: rgba(201, 171, 114, .32); color: inherit; }
+
+/* section kicker: a fine gold rule instead of a flat line */
+.vs-kicker::before, main.wrap .sec small::before, .vh-eyebrow::before {
+  background: linear-gradient(90deg, transparent, currentColor 40%, var(--d2-gold));
+}
+
+/* ------------------------------------------------------------ 4. covers
+   Ultra-premium finish on every cover that already exists: fore-edge page
+   leaves, a deeper cast shadow and a slow gilt sheen on hover. The six
+   cover designs, their artwork and their stored keys are unchanged. */
+main.wrap .card .cover {
+  box-shadow: var(--d2-pages), 0 1px 0 rgba(255, 255, 255, .2) inset, 0 20px 32px -18px rgba(20, 12, 4, .62), 0 5px 10px -4px rgba(20, 12, 4, .28) !important;
+}
+@media (hover: hover) {
+  main.wrap .card:hover .cover {
+    box-shadow: var(--d2-pages), 0 38px 54px -24px rgba(20, 12, 4, .68), 0 12px 20px -10px rgba(20, 12, 4, .34) !important;
+  }
+}
+html[data-theme=heritage] main.wrap .card .cover {
+  box-shadow: var(--d2-pages), 0 20px 34px -16px rgba(0, 0, 0, .85), 0 5px 10px -4px rgba(0, 0, 0, .5) !important;
+}
+.vr-cover .cover { box-shadow: var(--d2-pages), 0 24px 40px -18px rgba(0, 0, 0, .8) !important; }
+
+
+/* ------------------------------------------------------------ 5. cards */
+.ve-card { transition: box-shadow .5s var(--d2-ease), transform .5s var(--d2-ease), border-color .5s var(--d2-ease); }
+.ve-card:hover { border-color: var(--d2-gold-soft); box-shadow: var(--vs-shadow-2), inset 0 1px 0 rgba(201, 171, 114, .35); }
+html[data-theme=manuscript] .ve-card { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(30, 22, 12, .04); }
+html[data-theme=manuscript] .ve-card:hover { box-shadow: var(--vs-shadow-2), inset 0 1px 0 rgba(201, 171, 114, .4); }
+main.wrap .card h3 { transition: color .3s; }
+@media (hover: hover) { main.wrap .card:hover h3 { color: var(--accent); } }
+
+/* ------------------------------------------------------------ 6. search & filters */
+#library #search { transition: border-color .3s, box-shadow .3s, background-color .3s; }
+#library #search:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent) !important; outline: none; }
+#library .chip { transition: color .25s, border-color .25s, background-color .25s, box-shadow .25s; }
+#library .chip[aria-pressed=true] { box-shadow: 0 6px 14px -8px rgba(20, 12, 4, .45); }
+:is(#library .chip, .vh-link, .top .tl, .vf-col a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------ 7. motion
+   Gentle arrival of section heads and cards while scrolling. Only where
+   the browser supports scroll-driven animation and motion is welcome;
+   everywhere else everything is simply visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.vs-head, main.wrap .sec, .ve-card, main.wrap .book-card) {
+      animation: d2-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes d2-arrive { from { opacity: 0; translate: 0 22px; } }
+
+/* ------------------------------------------------------------ 8. reader chrome
+   Toolbar finish and the ribbon jump only. The pages, the page turn, the
+   ribbon on the page and the reading text are never touched. */
+#top #rj:not(.hide) { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#top #rj:not(.hide)::before { content: ""; display: inline-block; width: 6px; height: 10px; margin-right: 7px; vertical-align: -1px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+#prog { transition: width .45s var(--d2-ease); }
+/* ------------------------------------------------------------ 9. couture details
+   Small finishing touches that make the pages read like a fine edition. */
+/* the featured title is set in warm ivory with a champagne fall-off */
+#discover .vh-title {
+  background: linear-gradient(180deg, #f7f0e2 0%, #f1e6d0 55%, #d8c193 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme=manuscript] body > .top { box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .22); }
+html[data-theme=manuscript] body > .top.v2-scrolled { box-shadow: inset 0 -1px 0 rgba(201, 171, 114, .3), 0 14px 34px -22px rgba(10, 6, 2, .7); }
+
+/* editor's picks: a fine gilt book-plate frame inside each card */
+.ve-card { outline: 1px solid rgba(201, 171, 114, .2); outline-offset: -9px; transition: box-shadow .5s var(--d2-ease), transform .5s var(--d2-ease), border-color .5s var(--d2-ease), outline-color .5s var(--d2-ease); }
+.ve-card:hover { outline-color: rgba(201, 171, 114, .5); }
+.ve-num { font: italic 500 1rem/1 var(--display); letter-spacing: .06em; color: var(--accent); }
+.ve-genre, .vh-eyebrow { letter-spacing: .3em; }
+
+/* primary buttons: a quiet gilt edge on hover */
+body .btn:not(.secondary):hover { box-shadow: 0 0 0 1px rgba(201, 171, 114, .55), 0 18px 32px -16px rgba(20, 14, 6, .7); }
+
+/* footer: the tagline in the same champagne as the hero */
+html[data-theme=manuscript] body > footer.vf .vf-brand p { color: #d8c8a6; }
+
+/* ------------------------------------------------------------ 10. paper & light
+   Cards catch the light like heavy laid paper; nothing moves or changes size. */
+html[data-theme=manuscript] .ve-card {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #fcfaf5, #f7f2e8);
+}
+html[data-theme=heritage] .ve-card {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(201, 171, 114, .07), transparent 60%),
+    var(--surface);
+}
+/* section titles: a short gilt underline beneath each editorial heading */
+.vs-head h2::after, main.wrap .sec h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin-top: 18px;
+  background: linear-gradient(90deg, var(--d2-gold), rgba(201, 171, 114, 0));
+}
+
+/* ------------------------------------------------------------ 11. reader chrome
+   The toolbar and page controls only: frosted, gilt-edged, with smooth
+   hover. Sizes, positions, the page engine and the ribbon are untouched. */
+#top.ui {
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 22%, transparent);
+}
+#top.ui :is(a, button, select), #nav.ui button {
+  transition: transform .35s var(--d2-ease), box-shadow .35s var(--d2-ease), border-color .35s var(--d2-ease), background-color .35s var(--d2-ease), color .35s var(--d2-ease);
+}
+@media (hover: hover) {
+  #top.ui :is(a, button):hover, #nav.ui button:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 10px 20px -12px rgba(0, 0, 0, .45);
+  }
+}
+#top.ui :is(a, button):active, #nav.ui button:active { transform: translateY(0) scale(.97); }
+#nav.ui #pl { letter-spacing: .1em; }
+#nav.ui input { transition: border-color .3s, box-shadow .3s; }
+#nav.ui input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  #top.ui :is(a, button, select), #nav.ui button { transition: none; }
+  #top.ui :is(a, button):hover, #nav.ui button:hover { transform: none; }
+}
+
+/* ------------------------------------------------------------ 12. hybrid rhythm
+   Full-width bands alternate ink and ivory down the page, like an
+   editorial magazine. Light mode adds a dark gallery band; dark mode adds
+   an ivory parchment band. Colour tokens and spacing only. The band is
+   drawn with a clipped box-shadow so the sections' own paint containment
+   and layout stay exactly as they are. */
+html[data-theme=manuscript] main.wrap > #recentlyPublished {
+  --bg: #16130f; --surface: #221e18; --text: #f2eadb; --text2: #bcb09b; --accent: #c9ab72;
+  --border: rgba(242, 234, 219, .14); --vs-olive: #c6cc9f; --vs-metal: #c9ab72;
+  --vs-line: rgba(242, 234, 219, .12); --vs-line-strong: rgba(242, 234, 219, .26);
+  --d2-band: #17130f;
+  color: var(--text);
+  color-scheme: dark;
+}
+html[data-theme=heritage] main.wrap > #editorsSelection {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #6a6154; --accent: #8f7442;
+  --border: rgba(30, 26, 21, .14); --vs-olive: #535d36; --vs-metal: #a4864f;
+  --vs-line: rgba(30, 26, 21, .12); --vs-line-strong: rgba(30, 26, 21, .22);
+  --vs-shadow-2: 0 2px 6px rgba(30, 22, 12, .06), 0 28px 60px -26px rgba(30, 22, 12, .42);
+  --d2-band: #efe7d8;
+  color: var(--text);
+  color-scheme: light;
+}
+:is(html[data-theme=manuscript] main.wrap > #recentlyPublished, html[data-theme=heritage] main.wrap > #editorsSelection):not([hidden]) {
+  padding-block: calc(var(--d2-fade) + clamp(16px, 3vw, 40px));
+  border-image: linear-gradient(180deg, transparent 0, var(--d2-band) var(--d2-fade), var(--d2-band) calc(100% - var(--d2-fade)), transparent 100%) fill 0 / 0 / 0 100vmax;
+}
