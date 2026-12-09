@@ -340,7 +340,7 @@ new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!no
 </head>
 <body>
 <div id="top" class="ui">
-  <a class="back" href="index.html">&#8249; Library</a>
+  <a class="back" href="index.html#home">&#8249; Library</a>
   <div class="sp"><small>VELLORA</small><span id="ttl"></span></div>
   <div class="rtools">
     <button id="am" aria-label="Smaller text">A-</button><button id="ap" aria-label="Larger text">A+</button>
@@ -504,7 +504,7 @@ async function loadStory(){
   await applyStoryData(data);
  }catch(error){
   try{const cached=await offlineStory(id);if(cached&&String(cached.manuscript_content||"").trim()){await applyStoryData(cached);return}}catch(cacheError){console.warn("VELLORA offline story:",cacheError)}
-  $("#ttl").textContent="Story unavailable";document.title="Story unavailable – VELLORA";if(window.VELLORA_SEO)window.VELLORA_SEO.hide();$("#book").className="book";$("#book").innerHTML='<div class="pg" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><h2>Unable to open this story</h2><p>'+safeText(error.message||"Please return to the Library and try again.")+'</p><p><a href="index.html">Return to VELLORA Library</a></p></div>';$("#pl").textContent="";$("#pv").disabled=true;$("#nx").disabled=true;console.error("VELLORA reader:",error);
+  $("#ttl").textContent="Story unavailable";document.title="Story unavailable – VELLORA";if(window.VELLORA_SEO)window.VELLORA_SEO.hide();$("#book").className="book";$("#book").innerHTML='<div class="pg" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><h2>Unable to open this story</h2><p>'+safeText(error.message||"Please return to the Library and try again.")+'</p><p><a href="index.html#home">Return to VELLORA Library</a></p></div>';$("#pl").textContent="";$("#pv").disabled=true;$("#nx").disabled=true;console.error("VELLORA reader:",error);
  }
 }
 
