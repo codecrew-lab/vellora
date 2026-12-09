@@ -238,20 +238,46 @@
   }
 })();
 
-/* Install the Admin Hub as its own app (VELLORA Admin). The button shows
-   only when the browser offers installation, and hides once installed. */
+/* Install the Admin Hub as its own app (VELLORA Admin). The button shows when
+   the browser offers installation, always on phones, and hides once installed. */
 (() => {
   const btn = document.querySelector('[data-av-install]');
   if (!btn) return;
   let prompt = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  /* Phones: the browser often never offers installation by itself (iPhone never
+     does; Android may not when the main VELLORA app is already installed), so the
+     button always shows there and falls back to a short how-to for that phone. */
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua);
+  if ((ios || android) && !standalone()) btn.hidden = false;
+  const guide = () => {
+    let d = document.getElementById('avInstallGuide');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'avInstallGuide';
+      d.className = 'av-install-guide';
+      d.setAttribute('aria-labelledby', 'avIgTitle');
+      document.body.appendChild(d);
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    }
+    const notSafari = ios && /crios|fxios|edgios|opios/i.test(ua);
+    const steps = ios
+      ? (notSafari
+        ? ['Open this page in <b>Safari</b>. iPhone only installs apps from Safari.', 'Tap the <b>Share</b> button at the bottom.', 'Choose <b>Add to Home Screen</b>, then <b>Add</b>.']
+        : ['Tap the <b>Share</b> button at the bottom of Safari.', 'Scroll down and choose <b>Add to Home Screen</b>.', 'Keep the name <b>VELLORA Admin</b> and tap <b>Add</b>.'])
+      : ['Tap the <b>&#8942;</b> menu at the top right of Chrome.', 'Choose <b>Add to Home screen</b> or <b>Install app</b>.', 'Tap <b>Install</b> and keep the name <b>VELLORA Admin</b>.'];
+    d.innerHTML = '<div class="av-ig-card"><img src="icons/vellora-admin-192.png" alt="" width="76" height="76"><h2 id="avIgTitle">Install VELLORA Admin</h2><p>Add the Admin Hub to your home screen as its own app.</p><ol>' + steps.map(s => '<li><span>' + s + '</span></li>').join('') + '</ol><button type="button" data-close>Got it</button></div>';
+    if (!d.open) d.showModal();
+  };
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     prompt = e;
     if (!standalone()) btn.hidden = false;
   });
   btn.addEventListener('click', async () => {
-    if (!prompt) return;
+    if (!prompt) { guide(); return; }
     prompt.prompt();
     try { await prompt.userChoice; } catch (_) {}
     prompt = null;
