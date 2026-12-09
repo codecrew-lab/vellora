@@ -259,3 +259,16 @@ body.av-locked .logo { background: linear-gradient(100deg, #1e1a15, #8f7442); -w
 .av-side-foot { border-top-color: rgba(201, 171, 114, .25); }
 .av-badge { background: linear-gradient(145deg, #e9cf95, #c9a764); }
 .av-head { box-shadow: 0 1px 0 rgba(164, 134, 79, .28); }
+
+/* Install guide for phones (VELLORA Admin) */
+.av-install-guide{border:0;padding:0;background:transparent;max-width:min(420px,calc(100vw - 32px));width:100%}
+.av-install-guide::backdrop{background:rgba(8,6,4,.72);backdrop-filter:blur(6px)}
+.av-ig-card{background:linear-gradient(180deg,#221a14,#16110d);color:#efe3c8;border:1px solid rgba(217,185,119,.4);border-radius:22px;padding:30px 26px 24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.av-ig-card img{border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.av-ig-card h2{margin:16px 0 6px;font:600 1.6rem/1.15 "Cormorant Garamond",Georgia,serif;color:#f3dfa8}
+.av-ig-card p{margin:0 0 18px;font:400 .95rem/1.45 "DM Sans",system-ui,sans-serif;color:#cdbfa6}
+.av-ig-card ol{margin:0 0 22px;padding:0;list-style:none;counter-reset:s;text-align:left;display:grid;gap:12px}
+.av-ig-card li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;font:400 .95rem/1.45 "DM Sans",system-ui,sans-serif}
+.av-ig-card li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f3d9a0,#c99c55);color:#1a130e;font:700 .8rem/1 "DM Sans",sans-serif}
+.av-ig-card b{color:#f3dfa8;font-weight:600}
+.av-ig-card button{width:100%;padding:14px;border:0;border-radius:99px;background:linear-gradient(180deg,#f3d9a0,#c99c55);color:#1a130e;font:600 .95rem/1 "DM Sans",system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
