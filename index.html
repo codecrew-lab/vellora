@@ -382,7 +382,8 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <link rel="stylesheet" href="book-quality.css?v=20261129-quality-v1">
 <link rel="stylesheet" href="vellora-studio.css?v=20261207-perf2">
 <link rel="stylesheet" href="vellora-covers.css?v=20261208-d2-bound">
-</head>
+<style>/* Safety badge on the home hero: opens the VELLORA safety check (vellora-safety.js). */.vh-safe{position:relative;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;margin:18px 0 6px;padding:11px 14px 11px 12px;border-radius:16px;border:1px solid rgba(217,176,106,.75);background:linear-gradient(135deg,rgba(243,217,160,.16),rgba(201,156,85,.06));color:var(--text,#f3e8d2);text-align:left;cursor:pointer;font:inherit;box-shadow:0 0 0 0 rgba(217,176,106,.45),0 14px 30px -18px rgba(0,0,0,.6);overflow:hidden;animation:vhSafePulse 2.8s ease-out 1.2s 3}.vh-safe::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,240,205,.22) 50%,transparent 65%);transform:translateX(-100%);animation:vhSafeSheen 4.5s ease-in-out 2s infinite;pointer-events:none}.vh-safe:hover{border-color:#f3d9a0;background:linear-gradient(135deg,rgba(243,217,160,.24),rgba(201,156,85,.1))}.vh-safe:focus-visible{outline:2px solid #f3d9a0;outline-offset:3px}.vh-safe-ic{flex:none}.vh-safe-t{flex:1;min-width:0}.vh-safe-t b{display:block;font:600 1rem/1.25 var(--ui,"DM Sans",system-ui,sans-serif);letter-spacing:.01em;color:color-mix(in srgb,#c99c55 72%,var(--text,#f3e8d2))}.vh-safe-t small{display:block;margin-top:2px;font:400 .78rem/1.35 var(--ui,"DM Sans",system-ui,sans-serif);color:var(--text2,#cdbb9a)}.vh-safe-go{flex:none;font:400 1.6rem/1 system-ui;color:color-mix(in srgb,#c99c55 72%,var(--text,#f3e8d2))}@keyframes vhSafePulse{0%{box-shadow:0 0 0 0 rgba(217,176,106,.5),0 14px 30px -18px rgba(0,0,0,.6)}100%{box-shadow:0 0 0 14px rgba(217,176,106,0),0 14px 30px -18px rgba(0,0,0,.6)}}@keyframes vhSafeSheen{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}@media (prefers-reduced-motion:reduce){.vh-safe,.vh-safe::after{animation:none}}</style>
+<script src="vellora-safety.js?v=20261209-safe4" async></script></head>
 <body>
 <div id="landing" hidden>
   <div class="glow"></div>
@@ -437,7 +438,8 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
         <a class="btn" href="#library">Explore the Library</a>
         <a class="btn secondary" href="submit.html">Submit your book</a>
       </div>
-      <div class="vh-utility"><a class="vh-link shelf-cta" href="#myShelf" aria-label="Go to My Shelf">My Shelf</a><button class="vh-link vh-safe" type="button" data-vellora-safety aria-label="Open the VELLORA safety check">✓ Safe &amp; verified</button><button class="vh-link" id="installApp" type="button" hidden>Install VELLORA</button></div>
+      <button class="vh-safe" type="button" data-vellora-safety aria-label="Safe and verified: open the VELLORA safety check"><svg class="vh-safe-ic" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 4 54 12v18c0 14-9.5 25-22 30C19.5 55 10 44 10 30V12z" fill="#d9b06a"/><path d="M32 9.5 49 15.8V30c0 11.4-7.4 20.3-17 24.6C22.4 50.3 15 41.4 15 30V15.8z" fill="#1d150e"/><path d="m22.5 32 6.5 6.5 13-13.5" fill="none" stroke="#f3d9a0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh-safe-t"><b>Safe &amp; verified</b><small>HTTPS · 0 blacklists · No malware · Tap to see the proof</small></span><span class="vh-safe-go" aria-hidden="true">›</span></button>
+      <div class="vh-utility"><a class="vh-link shelf-cta" href="#myShelf" aria-label="Go to My Shelf">My Shelf</a><button class="vh-link" id="installApp" type="button" hidden>Install VELLORA</button></div>
       <a class="vh-write" href="submit.html" aria-label="Submit your book to VELLORA"><span class="vh-write-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="vh-write-copy"><small>For writers</small><b>Submit your book</b><em>Your story deserves to be read. Upload a PDF or write it chapter by chapter.</em></span><span class="vh-write-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     </div>
     <div class="vh-stage" id="vhStage" aria-hidden="true"><div class="vh-plinth"></div></div>
@@ -543,7 +545,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";s.crossOrigin="anonymous";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
 <script src="analytics-queue.js?v=20261207-offline-v2"></script><script src="vellora-analytics.js?v=20261207-offline-v1" defer></script>
-<script src="app.js?v=20261209-return2"></script>
+<script src="app.js?v=20261209-return3"></script>
 <script src="book-quality.js?v=20261129-quality-v1"></script><link rel="stylesheet" href="author-letters.css?v=20261127-letters-visible"><script src="author-letters.js?v=20261127-letters-visible"></script>
 <script>
 /* Soft cinematic sliding-door sound, generated locally after the visitor's click. */
@@ -634,7 +636,6 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script src="reading-analytics.js?v=20261207-session-checkpoint-v1"></script>
-<script src="vellora-safety.js?v=20261209-safe2" defer></script>
 <script src="vellora-home.js?v=20261206-studio2"></script>
 <script src="vellora-motion.js?v=20261205-v2"></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><script src="vellora-grand.js?v=20261209-g1" defer></script>
