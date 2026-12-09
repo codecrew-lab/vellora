@@ -128,7 +128,7 @@
     <div class="as-done-actions"><a class="as-btn" href="index.html#home">Back to the Library</a><button type="button" class="as-ghost" id="submitAnother">Submit another book</button></div>
   </section>
 </main>
-<footer class="as-foot">© 2026 VELLORA · A beautiful world where stories come to life.<br><a href="about.html">About</a> · <a href="trust.html">Trust &amp; Safety</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></footer>
+<footer class="as-foot">© 2026 VELLORA · A beautiful world where stories come to life.<br><a href="about.html">About</a> · <a href="trust.html">Trust &amp; Safety</a> · <a href="trust.html" data-vellora-safety>Safety check</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js" integrity="sha384-rONULF7BcIpU+mBrW9/e9DhAVbCUwcewd5ivsb4/z3qqi1anKKkZ+KZpFRHHM3pG" crossorigin="anonymous"></script><script src="config.js"></script><script src="vellora-analytics.js?v=20261207-ga3" defer></script>
 <script>
@@ -150,7 +150,7 @@ pages.forEach((s,i)=>{let p=6+i*2,q=p+1;kids.push(p+" 0 R");o[p]="<< /Type /Page
 o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let out="%PDF-1.4\n",off=[0];for(let i=1;i<o.length;i++){off[i]=out.length;out+=i+" 0 obj\n"+o[i]+"\nendobj\n"}let x=out.length;out+="xref\n0 "+o.length+"\n0000000000 65535 f \n";for(let i=1;i<o.length;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";out+="trailer\n<< /Size "+o.length+" /Root 1 0 R /Info << /Title ("+esc(title)+") /Author ("+esc(author)+") /Creator (VELLORA Editions) >> >>\nstartxref\n"+x+"\n%%EOF";return new Blob([out],{type:"application/pdf"});
 }
 </script>
-<script src="author-studio.js?v=20261207-eco1"></script>
+<script src="author-studio.js?v=20261207-eco1"></script><script src="vellora-safety.js?v=20261209-safe2" defer></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
 </body>
 </html>
