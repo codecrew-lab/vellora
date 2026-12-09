@@ -61,6 +61,7 @@ function musicFadeIn(){const target=musicStore().volume;musicPlay();velloraMusic
 const landing=$("#landing");
 function showLanding(){
   landing.hidden=false;
+  try{sessionStorage.setItem("vellora.landing","1")}catch(_){}
   landing.className="";
   const dust=$("#dust");
   dust.innerHTML="";
@@ -81,9 +82,9 @@ $("#open").onclick=()=>{
 };
 /* Always show the signature opening on a fresh page load, even if a
    previous preview already set the old one-time seen flag. */
-/* Coming back from the reader or the Author Studio (a "#home" or "#library" link, or the Back button in the same tab) opens straight into the library. A fresh visit still gets the full opening. */
-(function(){let back=false;try{const nav=performance.getEntriesByType("navigation")[0];back=location.hash==="#home"||location.hash==="#library"||(!!nav&&nav.type==="back_forward"&&sessionStorage.getItem("vellora.opened")==="1")}catch(_){}
- if(!back){showLanding();return}
+/* Coming back from the reader or the Author Studio (a "#home" or "#library" link, or the Back button in the same tab) opens straight into the library. A fresh visit still gets the full opening, and so does a visitor who left the opening page (for example via the safety check) before opening the doors. */
+(function(){let back=false;try{const nav=performance.getEntriesByType("navigation")[0];back=location.hash==="#home"||location.hash==="#library"||(!!nav&&nav.type==="back_forward"&&sessionStorage.getItem("vellora.opened")==="1");if(sessionStorage.getItem("vellora.landing")==="1"&&sessionStorage.getItem("vellora.opened")!=="1")back=false}catch(_){}
+ if(!back){if(location.hash==="#home")history.replaceState(null,"",location.pathname+location.search);showLanding();return}
  musicCollapse();landing.hidden=true;document.body.classList.add("library-ready");landingFinished=true;
  try{sessionStorage.setItem("vellora.opened","1")}catch(_){}
  if(location.hash==="#home")history.replaceState(null,"",location.pathname+location.search);
