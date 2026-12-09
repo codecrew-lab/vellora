@@ -337,7 +337,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('contentsPanel');if(!p||!window.MutationObserver)return;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)'),was=p.classList.contains('show'),t=0;
 new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!now&&!(reduce&&reduce.matches)){p.classList.add('rd-closing');clearTimeout(t);t=setTimeout(function(){p.classList.remove('rd-closing')},230)}if(now&&p.classList.contains('rd-closing')){clearTimeout(t);p.classList.remove('rd-closing')}was=now}).observe(p,{attributes:true,attributeFilter:['class']});});</script>
 <link rel="stylesheet" href="reader-studio.css?v=20261206-studio1">
-</head>
+<script src="vellora-safety.js?v=20261209-safe4" async></script></head>
 <body>
 <div id="top" class="ui">
   <a class="back" href="index.html#home">&#8249; Library</a>
@@ -389,7 +389,7 @@ new MutationObserver(function(){var now=p.classList.contains('show');if(was&&!no
 
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js" integrity="sha384-rONULF7BcIpU+mBrW9/e9DhAVbCUwcewd5ivsb4/z3qqi1anKKkZ+KZpFRHHM3pG" crossorigin="anonymous"></script>
-<script src="config.js"></script><script src="vellora-safety.js?v=20261209-safe2" defer></script>
+<script src="config.js"></script>
 <script src="vellora-seo.js?v=20261207-seo1"></script>
 <script src="analytics-queue.js?v=20261207-offline-v2"></script><script src="vellora-analytics.js?v=20261207-offline-v1" defer></script>
 <script src="author-letters.js?v=20261127-letters2"></script>
