@@ -1,0 +1,135 @@
+/* VELLORA reader: Focus mode for phones (max-width 767px). Desktop is untouched.
+   - The page keeps its size; the toolbars and floating buttons glide away
+     while reading (html.rf-calm). Tap the middle of the page to bring them back.
+   - A gilt hairline keeps the reading progress at the very top.
+   - One "Aa" button gathers text size, quote card and report.
+   - A lighter page: no double frame lines inside the page.
+   No re-pagination when the toolbars show or hide. */
+
+@media (max-width: 767px) {
+  /* the hidden page the reader measures with is exactly the size of the page
+     you see (it was smaller on most phones and larger on short ones), so pages
+     fill properly and text is never cut off at the bottom. The page itself
+     keeps its original size, floating in its room like a book. */
+  html body .pg.probe {
+    width: min(440px, calc(100vw - 24px)) !important;
+    height: calc(100dvh - 142px) !important;
+    max-height: none !important; min-height: 0 !important;
+    padding: clamp(18px, 2.8vh, 30px) clamp(18px, 4.5vw, 28px) 46px !important;
+  }
+
+  /* lighter page: the two inner frame lines go */
+  html body .pg::before, html body .pg::after { display: none !important; }
+
+  /* toolbars glide away in focus */
+  #top, #nav {
+    transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, visibility 0s 0s;
+    will-change: transform;
+  }
+  html.rf-calm #top {
+    transform: translateY(calc(-100% - 10px)); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .55s cubic-bezier(.4, 0, .2, 1), opacity .4s ease, visibility 0s .55s;
+  }
+  html.rf-calm #nav {
+    transform: translateY(calc(100% + 10px)); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .55s cubic-bezier(.4, 0, .2, 1), opacity .4s ease, visibility 0s .55s;
+  }
+
+  /* gilt progress hairline: under the toolbar normally, at the very top in focus */
+  #prog { transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+  html.rf-calm #prog {
+    transform: translateY(calc(-62px + env(safe-area-inset-top, 0px)));
+    box-shadow: 0 0 10px rgba(243, 223, 168, .55);
+  }
+
+  /* floating theme and music buttons rest while reading */
+  #rmThemeFab, #readerVelloraMusicFab { transition: opacity .4s ease, transform .5s cubic-bezier(.2, .8, .2, 1), visibility 0s 0s; }
+  html.rf-calm #rmThemeFab, html.rf-calm #readerVelloraMusicFab {
+    opacity: 0; transform: translateY(14px) scale(.82); visibility: hidden; pointer-events: none;
+    transition: opacity .35s ease, transform .5s cubic-bezier(.4, 0, .2, 1), visibility 0s .5s;
+  }
+
+  /* the toolbar keeps Library, the title, Aa and Settings */
+  html body #top .rtools :is(#am, #ap, #vxQuoteBtn, #reportBookProblem) { display: none !important; }
+  #top .sp { min-width: 0; }
+}
+
+@media (max-width: 639px) {
+  /* Review pill: in the empty strip under the text in focus; above the page bar when the bar shows */
+  #reviewOpen.thought-review-tab { transition: bottom .55s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+  html.rf-calm #reviewOpen.thought-review-tab { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); opacity: .92; }
+}
+
+/* ---------------------------------------------------------------- Aa button and card */
+#rfAa { display: none; }
+@media (max-width: 767px) {
+  #rfAa {
+    display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+    min-width: 44px; height: 40px; padding: 0 12px; border-radius: 999px; text-transform: none !important;
+    font: 500 1.05rem/1 var(--display); letter-spacing: .02em;
+  }
+  #rfAa small { font-size: .78em; }
+}
+.rf-card {
+  position: fixed; z-index: 121; top: calc(70px + env(safe-area-inset-top, 0px)); right: 12px;
+  width: min(270px, calc(100vw - 24px)); padding: 14px;
+  border-radius: 16px; border: 1px solid rgba(185, 154, 101, .55);
+  background: linear-gradient(180deg, #2a2018, #1a140f); color: #f2eadb;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .7); font-family: var(--ui);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.97); transform-origin: 100% 0;
+  transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s .22s;
+}
+.rf-card.open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1); }
+.rf-card h3 { margin: 2px 4px 10px; font: 500 .6875rem/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: #c9b48a; }
+.rf-size { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px; margin-bottom: 10px; }
+.rf-size button {
+  height: 44px; border-radius: 12px; border: 1px solid rgba(242, 234, 219, .18); background: rgba(242, 234, 219, .05);
+  color: #f2eadb; font-family: var(--display); font-weight: 500;
+}
+.rf-size button:first-child { font-size: .95rem; }
+.rf-size button:last-child { font-size: 1.35rem; }
+.rf-size output { text-align: center; font: 500 .8rem/1.2 var(--ui); color: #c9b48a; letter-spacing: .08em; }
+.rf-dots { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
+.rf-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(242, 234, 219, .2); }
+.rf-dots i.on { background: #d9b97a; box-shadow: 0 0 6px rgba(217, 185, 122, .6); }
+.rf-card .rf-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border-radius: 10px;
+  color: #f2eadb; font: 500 .92rem/1.2 var(--ui); text-align: left;
+}
+.rf-card .rf-row:hover { background: rgba(242, 234, 219, .06); }
+.rf-card .rf-row span[aria-hidden] { width: 22px; text-align: center; color: #d9b97a; font-family: var(--display); font-size: 1.15rem; }
+.rf-card .rf-sep { height: 1px; margin: 4px 6px; background: rgba(185, 154, 101, .25); }
+.rf-card :is(button):focus-visible, #rfAa:focus-visible { outline: 2px solid #e3c486; outline-offset: 2px; }
+
+/* first-visit hint */
+.rf-hint {
+  position: fixed; z-index: 122; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0; padding: 10px 16px; border-radius: 999px;
+  background: rgba(26, 20, 15, .92); color: #f2eadb; border: 1px solid rgba(185, 154, 101, .5);
+  font: 500 .78rem/1.2 var(--ui); letter-spacing: .04em; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6);
+  animation: rf-hint 3.4s ease both;
+}
+@keyframes rf-hint { 0% { opacity: 0; translate: -50% 8px; } 12%, 80% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #top, #nav, #prog, #rmThemeFab, #readerVelloraMusicFab, #reviewOpen.thought-review-tab { transition: none !important; }
+  .rf-hint { animation: none; }
+}
+@media print { #rfAa, .rf-card, .rf-hint { display: none !important; } }
+
+/* gold handle at the top in focus: a quiet way back to the controls */
+#rfHandle { display: none; }
+@media (max-width: 767px) {
+  #rfHandle {
+    display: block; position: fixed; z-index: 25; top: env(safe-area-inset-top, 0px); left: 50%;
+    width: 72px; height: 26px; translate: -50% 0; padding: 0; border: 0; background: none;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .5s ease .25s, visibility 0s .75s;
+  }
+  #rfHandle::before {
+    content: ""; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; translate: -50% 0; border-radius: 99px;
+    background: linear-gradient(90deg, #a77d3e, #f3dfa8, #a77d3e); box-shadow: 0 0 10px rgba(243, 223, 168, .45);
+  }
+  html.rf-calm #rfHandle { opacity: .8; visibility: visible; pointer-events: auto; transition: opacity .6s ease .35s, visibility 0s 0s; }
+}
