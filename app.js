@@ -76,11 +76,18 @@ $("#open").onclick=()=>{
   musicFadeIn();
   landing.classList.add("opening");
   store.set("vellora.seen",1);
+  try{sessionStorage.setItem("vellora.opened","1")}catch(_){}
   setTimeout(()=>{landing.hidden=true;document.body.classList.add("library-ready");landingFinished=true;finishOpeningExperience()},window.matchMedia("(prefers-reduced-motion: reduce)").matches?40:2250);
 };
 /* Always show the signature opening on a fresh page load, even if a
    previous preview already set the old one-time seen flag. */
-showLanding();
+/* Coming back from the reader or the Author Studio (a "#home" or "#library" link, or the Back button in the same tab) opens straight into the library. A fresh visit still gets the full opening. */
+(function(){let back=false;try{const nav=performance.getEntriesByType("navigation")[0];back=location.hash==="#home"||location.hash==="#library"||(!!nav&&nav.type==="back_forward"&&sessionStorage.getItem("vellora.opened")==="1")}catch(_){}
+ if(!back){showLanding();return}
+ musicCollapse();landing.hidden=true;document.body.classList.add("library-ready");landingFinished=true;
+ try{sessionStorage.setItem("vellora.opened","1")}catch(_){}
+ if(location.hash==="#home")history.replaceState(null,"",location.pathname+location.search);
+})();
 
 
 function isIOSDevice(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
