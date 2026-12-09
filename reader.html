@@ -557,6 +557,8 @@ function openReadingDiary(){
 }
 const probe=document.createElement("div");probe.className="pg probe";document.body.appendChild(probe);
 const fits=h=>{probe.innerHTML=h;return probe.scrollHeight<=probe.clientHeight+1};
+/* thoughts are shown in their own centred layout, so they are measured in it too */
+const fitsThought=h=>{probe.classList.add("thought-page");probe.innerHTML="<div>"+h+"</div>";const d=probe.firstElementChild,ok=probe.scrollHeight<=probe.clientHeight+1&&d.scrollHeight<=d.clientHeight+1;probe.classList.remove("thought-page");return ok};
 function paginate(){
   const buildPages=includeIndexes=>{
     const built=[];let cur="",curW=0,w=0,curChapterIndex=0,curThoughtPage=false;
@@ -566,7 +568,12 @@ function paginate(){
       const indexMarkup=includeIndexes&&c.s==="Part"&&c.indexMarkup?c.indexMarkup:"";
       const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);
       const titleOnly=c.s==="Chapter"&&!c.p.length;
-      cur=c.thoughtPage?`<div class="thought-content">${c.h}</div>`:`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      const opening=sc=>c.thoughtPage?`<div class="thought-content">${sc?c.h.replace('<div class="thought-lines">','<div class="thought-lines" style="font-size:calc(var(--thought-fs,16px) * '+sc+')!important">'):c.h}</div>`:`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}"${sc?' style="font-size:'+sc+'em!important"':""}>${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      cur=opening(0);
+      /* Never cut off: a chapter title or a long thought that is too big for the
+         page at this text size is drawn a little smaller on that page only. */
+      const fitsHere=c.thoughtPage?fitsThought:fits;
+      if(!fitsHere(cur)){const steps=c.thoughtPage?[.92,.85,.78,.7,.62,.56,.5]:(malayalamHeading?[1.25,1.1,.98,.88]:[1.45,1.25,1.1,.98,.88]);for(const sc of steps){cur=opening(sc);if(fitsHere(cur))break}}
       c.p.forEach((para,pi)=>{
         const words=para.split(" ");let i=0,cont=false;
         while(i<words.length){
@@ -574,7 +581,9 @@ function paginate(){
           const mk=k=>`<p class="${cls()}">${words.slice(i,i+k).join(" ")}</p>`;
           let lo=0,hi=words.length-i;
           while(lo<hi){const m=Math.ceil((lo+hi)/2);fits(cur+mk(m))?lo=m:hi=m-1}
-          if(lo===0){if(cur.includes("<p")){flush();curW=w;continue}lo=1}
+          /* Nothing more fits on this page: start a new one (a chapter title that
+             fills its page keeps it). A word is forced only onto an empty page. */
+          if(lo===0){if(cur){flush();curW=w;continue}lo=1}
           cur+=mk(lo);i+=lo;w+=lo;
           if(i<words.length){flush();curW=w;cont=true}
         }
