@@ -949,5 +949,53 @@ setTimeout(()=>{step();veil.className="in out"},700);
 setTimeout(()=>{step();veil.className="";busy=false;root.classList.add("rm-settle");setTimeout(()=>root.classList.remove("rm-settle"),1200)},1500)};
 sync()})();
 </script>
+<link rel="stylesheet" href="reader-focus.css?v=20261209-f5">
+<div id="rfAaCard" class="rf-card" role="group" aria-label="Text and tools">
+  <h3>Text size</h3>
+  <div class="rf-size"><button type="button" data-rf="am" aria-label="Smaller text">A</button><div><output id="rfSize" aria-live="polite">Medium</output><div class="rf-dots" aria-hidden="true"></div></div><button type="button" data-rf="ap" aria-label="Larger text">A</button></div>
+  <div class="rf-sep"></div>
+  <button type="button" class="rf-row" data-rf="vxQuoteBtn"><span aria-hidden="true">&ldquo;</span>Quote card</button>
+  <button type="button" class="rf-row" data-rf="reportBookProblem"><span aria-hidden="true">!</span>Report a problem</button>
+</div>
+<script>
+/* Focus mode (phones): toolbars glide away while reading; tap the middle of the page to bring them back. */
+(()=>{const root=document.documentElement,book=document.getElementById("book"),top=document.getElementById("top"),nav=document.getElementById("nav"),card=document.getElementById("rfAaCard");if(!book||!top||!nav||!card)return;
+const mq=matchMedia("(max-width: 767px)");
+/* Aa button sits beside Settings */
+const gear=document.getElementById("gear"),aa=document.createElement("button");aa.type="button";aa.id="rfAa";aa.setAttribute("aria-label","Text and tools");aa.setAttribute("aria-haspopup","true");aa.setAttribute("aria-expanded","false");aa.setAttribute("aria-controls","rfAaCard");aa.innerHTML='A<small>a</small>';
+if(gear&&gear.parentNode)gear.parentNode.insertBefore(aa,gear);
+const sizes=[14,16,18,20,22,24,26],names=["Smallest","Small","Medium","Comfortable","Large","Larger","Largest"],out=document.getElementById("rfSize"),dots=card.querySelector(".rf-dots");dots.innerHTML=sizes.map(()=>"<i></i>").join("");
+const showSize=()=>{const thought=!!document.querySelector(".pg.thought-page"),v=parseFloat(getComputedStyle(root).getPropertyValue(thought?"--thought-fs":"--fs"))||18,lo=thought?12:14,hi=thought?30:26;let i=Math.round((v-lo)/(hi-lo)*6);i=Math.max(0,Math.min(6,i));out.textContent=names[i];dots.querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k<=i))};
+const openCard=v=>{card.classList.toggle("open",v);aa.setAttribute("aria-expanded",v);if(v){showSize();show(true)}};
+aa.addEventListener("click",e=>{e.stopPropagation();openCard(!card.classList.contains("open"))});
+card.addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(!b)return;const target=document.getElementById(b.dataset.rf);if(!target)return;
+  if(b.dataset.rf==="am"||b.dataset.rf==="ap"){proxying=true;try{target.click()}finally{proxying=false}setTimeout(showSize,60);return}
+  openCard(false);target.click()});
+let proxying=false;
+document.addEventListener("click",e=>{if(proxying)return;if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==aa&&!aa.contains(e.target))openCard(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){openCard(false);aa.focus()}});
+/* calm state */
+let timer=null,lastBar=0;
+const open=el=>el&&el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden";
+const somethingOpen=()=>card.classList.contains("open")||document.querySelector("#panel.show,.rm-card.open,.vellora-music-player.active,dialog[open]")||open(document.getElementById("reviewSheet"))||open(document.getElementById("contentsPanel"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#top,#nav")&&document.activeElement.matches("input,select"));
+const calm=on=>{root.classList.toggle("rf-calm",!!on&&mq.matches)};
+const later=ms=>{clearTimeout(timer);timer=setTimeout(()=>{if(somethingOpen())later(2500);else calm(true)},ms)};
+const show=keep=>{calm(false);if(keep)clearTimeout(timer);else later(4000)};
+/* tap the middle of the page: show or hide the toolbars */
+book.addEventListener("click",e=>{if(!mq.matches)return;if(e.target.closest("button,a,input,select,textarea,label,[role=button],.rb,.va-envelope,[data-va-act],[contenteditable]"))return;const s=getSelection&&getSelection();if(s&&String(s).trim())return;
+  const r=book.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.2||x>.8)return;
+  if(root.classList.contains("rf-calm"))show();else{clearTimeout(timer);calm(true)}});
+/* turning a page by swipe settles back into focus; using the page bar keeps it open */
+[top,nav].forEach(el=>el.addEventListener("pointerdown",()=>{lastBar=Date.now();show()},{passive:true}));
+top.addEventListener("focusin",()=>show(true));nav.addEventListener("focusin",()=>show(true));
+top.addEventListener("focusout",()=>later(3000));nav.addEventListener("focusout",()=>later(3000));
+new MutationObserver(()=>{if(!mq.matches||somethingOpen())return;if(Date.now()-lastBar<1500)later(4000);else{clearTimeout(timer);calm(true)}}).observe(nav,{subtree:true,childList:true,characterData:true});
+mq.addEventListener?mq.addEventListener("change",()=>{if(!mq.matches)calm(false);else later(3000)}):0;
+/* the gold handle at the top also brings the controls back */
+const handle=document.createElement("button");handle.type="button";handle.id="rfHandle";handle.setAttribute("aria-label","Show reading controls");document.body.appendChild(handle);handle.addEventListener("click",()=>show());
+/* start with the toolbars shown, then settle into focus */
+if(mq.matches){later(3500);try{if(!localStorage.getItem("vellora.focusHint")){localStorage.setItem("vellora.focusHint","1");setTimeout(()=>{if(!root.classList.contains("rf-calm"))return;const h=document.createElement("div");h.className="rf-hint";h.setAttribute("role","status");h.textContent="Tap the middle of the page for controls";document.body.appendChild(h);setTimeout(()=>h.remove(),3600)},3900)}}catch(e){}}
+})();
+</script>
 </body>
 </html>
