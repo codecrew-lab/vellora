@@ -2,6 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://codecrew-lab.github.io/vellora/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://codecrew-lab.github.io/vellora/submit.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://codecrew-lab.github.io/vellora/about.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://codecrew-lab.github.io/vellora/trust.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://codecrew-lab.github.io/vellora/privacy.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://codecrew-lab.github.io/vellora/terms.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://codecrew-lab.github.io/vellora/contact.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://codecrew-lab.github.io/vellora/reader.html?id=62462abe-e333-4fe4-9e87-39bacb12c57b</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://codecrew-lab.github.io/vellora/reader.html?id=37ae7897-e51f-4fe0-b0bf-bf10ea80c949</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://codecrew-lab.github.io/vellora/reader.html?id=86df2b86-5f1b-4029-9c83-439f8564533f</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>

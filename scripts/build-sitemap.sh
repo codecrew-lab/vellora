@@ -20,6 +20,7 @@ TMP=$(mktemp)
   echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   echo "  <url><loc>${SITE}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"
   echo "  <url><loc>${SITE}submit.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>"
+  for page in about trust privacy terms contact; do echo "  <url><loc>${SITE}${page}.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>"; done
   printf '%s\n' "$ROWS" | while IFS=, read -r id updated; do
     day=$(printf '%s' "$updated" | tr -d '"' | cut -c1-10)
     if printf '%s' "$day" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then lm="<lastmod>${day}</lastmod>"; else lm=""; fi
