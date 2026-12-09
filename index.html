@@ -437,7 +437,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
         <a class="btn" href="#library">Explore the Library</a>
         <a class="btn secondary" href="submit.html">Submit your book</a>
       </div>
-      <div class="vh-utility"><a class="vh-link shelf-cta" href="#myShelf" aria-label="Go to My Shelf">My Shelf</a><button class="vh-link" id="installApp" type="button" hidden>Install VELLORA</button></div>
+      <div class="vh-utility"><a class="vh-link shelf-cta" href="#myShelf" aria-label="Go to My Shelf">My Shelf</a><button class="vh-link vh-safe" type="button" data-vellora-safety aria-label="Open the VELLORA safety check">✓ Safe &amp; verified</button><button class="vh-link" id="installApp" type="button" hidden>Install VELLORA</button></div>
       <a class="vh-write" href="submit.html" aria-label="Submit your book to VELLORA"><span class="vh-write-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="vh-write-copy"><small>For writers</small><b>Submit your book</b><em>Your story deserves to be read. Upload a PDF or write it chapter by chapter.</em></span><span class="vh-write-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     </div>
     <div class="vh-stage" id="vhStage" aria-hidden="true"><div class="vh-plinth"></div></div>
@@ -513,7 +513,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
     <nav class="vf-col" aria-label="Explore"><h3>Explore</h3><a href="#discover">Discover</a><a href="#library">Library</a><a href="#myShelf">My Shelf</a><a href="#readingActivity">Reading Activity</a></nav>
     <nav class="vf-col" aria-label="For authors"><h3>For authors</h3><a href="submit.html">Submit your book</a><a href="submit.html#upload">Upload a PDF</a><a href="submit.html#write">Write chapter by chapter</a></nav>
     <div class="vf-col"><h3>Reading</h3><p>Your shelf, progress and reading time stay privately on this device. No account needed.</p></div>
-    <nav class="vf-col" aria-label="About VELLORA"><h3>VELLORA</h3><a href="about.html">About</a><a href="trust.html">Trust &amp; Safety</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
+    <nav class="vf-col" aria-label="About VELLORA"><h3>VELLORA</h3><a href="about.html">About</a><a href="trust.html">Trust &amp; Safety</a><a href="trust.html" data-vellora-safety>Safety check</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
   </div>
   <div class="vf-base"><span>© 2026 VELLORA. A world of stories.</span><span>Every edition is read like a real book.</span></div>
 </footer>
@@ -634,6 +634,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script src="reading-analytics.js?v=20261207-session-checkpoint-v1"></script>
+<script src="vellora-safety.js?v=20261209-safe2" defer></script>
 <script src="vellora-home.js?v=20261206-studio2"></script>
 <script src="vellora-motion.js?v=20261205-v2"></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><script src="vellora-grand.js?v=20261209-g1" defer></script>
