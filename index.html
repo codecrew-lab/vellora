@@ -2,6 +2,7 @@
 <html lang="en" data-theme="manuscript">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://sfxmint.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://sfxmint.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'self' blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VELLORA – A beautiful world where stories come to life</title>
 <meta name="description" content="VELLORA is a manuscript-inspired digital library of original stories.">
@@ -537,8 +538,8 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
   <div class="notification-invite-actions"><button type="button" class="btn" id="enableNotifications">Enable notifications</button><button type="button" class="btn secondary" id="skipNotifications">Maybe later</button></div>
   <p id="notificationInviteStatus" role="status" aria-live="polite"></p>
 </dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
-<script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js" integrity="sha384-rONULF7BcIpU+mBrW9/e9DhAVbCUwcewd5ivsb4/z3qqi1anKKkZ+KZpFRHHM3pG" crossorigin="anonymous"></script>
+<script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";s.crossOrigin="anonymous";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
 <script src="analytics-queue.js?v=20261207-offline-v2"></script><script src="vellora-analytics.js?v=20261207-offline-v1" defer></script>
 <script src="app.js?v=20261207-notif1"></script>
