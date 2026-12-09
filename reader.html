@@ -557,6 +557,8 @@ function openReadingDiary(){
 }
 const probe=document.createElement("div");probe.className="pg probe";document.body.appendChild(probe);
 const fits=h=>{probe.innerHTML=h;return probe.scrollHeight<=probe.clientHeight+1};
+/* thoughts are shown in their own centred layout, so they are measured in it too */
+const fitsThought=h=>{probe.classList.add("thought-page");probe.innerHTML="<div>"+h+"</div>";const d=probe.firstElementChild,ok=probe.scrollHeight<=probe.clientHeight+1&&d.scrollHeight<=d.clientHeight+1;probe.classList.remove("thought-page");return ok};
 function paginate(){
   const buildPages=includeIndexes=>{
     const built=[];let cur="",curW=0,w=0,curChapterIndex=0,curThoughtPage=false;
@@ -566,7 +568,12 @@ function paginate(){
       const indexMarkup=includeIndexes&&c.s==="Part"&&c.indexMarkup?c.indexMarkup:"";
       const malayalamHeading=/[\u0D00-\u0D7F]/.test(c.h);
       const titleOnly=c.s==="Chapter"&&!c.p.length;
-      cur=c.thoughtPage?`<div class="thought-content">${c.h}</div>`:`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}">${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      const opening=sc=>c.thoughtPage?`<div class="thought-content">${sc?c.h.replace('<div class="thought-lines">','<div class="thought-lines" style="font-size:calc(var(--thought-fs,16px) * '+sc+')!important">'):c.h}</div>`:`<div class="${titleOnly?"chapter-title-only":""}"><h2 class="${malayalamHeading?"ml-heading":""}"${sc?' style="font-size:'+sc+'em!important"':""}>${c.h}</h2><div class="sub">${c.s||""}</div><div class="orn">&#10086;</div>${indexMarkup}</div>`;
+      cur=opening(0);
+      /* Never cut off: a chapter title or a long thought that is too big for the
+         page at this text size is drawn a little smaller on that page only. */
+      const fitsHere=c.thoughtPage?fitsThought:fits;
+      if(!fitsHere(cur)){const steps=c.thoughtPage?[.92,.85,.78,.7,.62,.56,.5]:(malayalamHeading?[1.25,1.1,.98,.88]:[1.45,1.25,1.1,.98,.88]);for(const sc of steps){cur=opening(sc);if(fitsHere(cur))break}}
       c.p.forEach((para,pi)=>{
         const words=para.split(" ");let i=0,cont=false;
         while(i<words.length){
@@ -574,7 +581,9 @@ function paginate(){
           const mk=k=>`<p class="${cls()}">${words.slice(i,i+k).join(" ")}</p>`;
           let lo=0,hi=words.length-i;
           while(lo<hi){const m=Math.ceil((lo+hi)/2);fits(cur+mk(m))?lo=m:hi=m-1}
-          if(lo===0){if(cur.includes("<p")){flush();curW=w;continue}lo=1}
+          /* Nothing more fits on this page: start a new one (a chapter title that
+             fills its page keeps it). A word is forced only onto an empty page. */
+          if(lo===0){if(cur){flush();curW=w;continue}lo=1}
           cur+=mk(lo);i+=lo;w+=lo;
           if(i<words.length){flush();curW=w;cont=true}
         }
@@ -906,7 +915,7 @@ if(previewMode){
 <section class="vq-reader-reports" aria-labelledby="myBookQualityTitle"><div class="vq-reader-reports-head"><div><h3 id="myBookQualityTitle">Your reports</h3><p class="vq-muted">Reports submitted from this device.</p></div><button type="button" id="refreshMyQualityReports">Refresh</button></div><p id="myQualityReportsStatus" class="vq-status" role="status" aria-live="polite"></p><div id="myQualityReportsList" class="vq-reader-report-list"><p class="vq-muted">Choose “Refresh” to view your reports.</p></div></section>
 </div></dialog>
 <script src="book-quality.js?v=20261129-quality-v3"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m4">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261207-fix2"><script src="vellora-ecosystem.js?v=20261207-fix2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="reader-moods.css?v=20261209-m5">
 <button type="button" id="rmThemeFab" class="rm-fab" aria-label="Reading theme" aria-haspopup="true" aria-expanded="false" aria-controls="rmThemeCard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span class="rm-dot"></span></button>
 <div id="rmThemeCard" class="rm-card" role="group" aria-label="Reading theme">
   <h3>Reading theme</h3>
@@ -926,20 +935,76 @@ card.addEventListener("click",e=>{const b=e.target.closest("[data-theme-pick]");
 document.addEventListener("click",e=>{if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==fab)open(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){open(false);fab.focus()}});
 let px=null,py=null;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-theme-pick]")){px=e.clientX;py=e.clientY}},true);
-const apply=sel.onchange;let want=null,active=null;
+const apply=sel.onchange;let want=null,busy=false;
 /* always applies the latest choice, so quick repeated picks can never land on an older theme */
 const run=()=>{if(want!==null)sel.value=want;apply.call(sel,{target:sel});sync()};
-if(typeof apply==="function")sel.onchange=function(){want=sel.value;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!document.startViewTransition||calm||active){run();return}
-const r=fab.getBoundingClientRect();root.style.setProperty("--rm-x",(px??r.left+r.width/2)+"px");root.style.setProperty("--rm-y",(py??r.top+r.height/2)+"px");px=py=null;
-fab.classList.remove("rm-spin");void fab.offsetWidth;fab.classList.add("rm-spin");root.classList.add("rm-switching");
-let ran=false;const step=()=>{if(ran)return;ran=true;run()};
-try{active=document.startViewTransition(step)}catch(err){active=null;root.classList.remove("rm-switching");run();return}
-/* the theme must land even if the browser delays the animation */
-setTimeout(()=>{if(!ran){try{active&&active.skipTransition()}catch(e){}step()}},350);
-const mine=active;let done=false;const end=()=>{if(done)return;done=true;if(active===mine)active=null;root.classList.remove("rm-switching");root.classList.add("rm-settle");setTimeout(()=>root.classList.remove("rm-settle"),1200)};
-mine.finished.catch(()=>{}).finally(end);setTimeout(end,1500)};
+/* theme change: a disc in the new room's colours spreads from the tap, the theme's
+   name appears in gilt, the theme changes underneath while covered, then the veil
+   dissolves. Plain CSS animation, so it works in every browser. */
+const ROOMS={"manuscript":["#3a2c20","#241a13","#140f0b","Manuscript"],"heritage":["#2d231c","#1a1410","#0d0a08","Dark Mode"],"midnight":["#1d2740","#111829","#080b14","Midnight"],"sage-mist":["#2d3d31","#1b261e","#0d130f","Sage Mist"],"rose-paper":["#4a2a31","#2e1a1f","#170d10","Rose Paper"]};
+const veil=document.createElement("div");veil.id="rmVeil";veil.setAttribute("aria-hidden","true");veil.innerHTML='<div class="rm-veil-disc"></div><div class="rm-veil-name"><small>Reading theme</small><b></b><i></i></div>';document.body.appendChild(veil);
+const disc=veil.querySelector(".rm-veil-disc"),label=veil.querySelector("b");
+if(typeof apply==="function")sel.onchange=function(){want=sel.value;const room=ROOMS[want]||ROOMS.manuscript;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){run();return}
+if(busy){label.textContent=room[3];run();return}
+busy=true;const r=fab.getBoundingClientRect(),x=px??r.left+r.width/2,y=py??r.top+r.height/2;px=py=null;
+const R=Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+40;
+disc.style.cssText="left:"+x+"px;top:"+y+"px;width:"+2*R+"px;height:"+2*R+"px;background:radial-gradient(circle at 50% 50%,"+room[0]+" 0%,"+room[1]+" 45%,"+room[2]+" 100%)";
+label.textContent=room[3];
+fab.classList.remove("rm-spin");void fab.offsetWidth;fab.classList.add("rm-spin");
+veil.className="";void veil.offsetWidth;veil.className="in";
+let ran=false;const step=()=>{if(!ran){ran=true;run()}};
+setTimeout(()=>{step();veil.className="in out"},700);
+setTimeout(()=>{step();veil.className="";busy=false;root.classList.add("rm-settle");setTimeout(()=>root.classList.remove("rm-settle"),1200)},1500)};
 sync()})();
+</script>
+<link rel="stylesheet" href="reader-focus.css?v=20261209-f5">
+<div id="rfAaCard" class="rf-card" role="group" aria-label="Text and tools">
+  <h3>Text size</h3>
+  <div class="rf-size"><button type="button" data-rf="am" aria-label="Smaller text">A</button><div><output id="rfSize" aria-live="polite">Medium</output><div class="rf-dots" aria-hidden="true"></div></div><button type="button" data-rf="ap" aria-label="Larger text">A</button></div>
+  <div class="rf-sep"></div>
+  <button type="button" class="rf-row" data-rf="vxQuoteBtn"><span aria-hidden="true">&ldquo;</span>Quote card</button>
+  <button type="button" class="rf-row" data-rf="reportBookProblem"><span aria-hidden="true">!</span>Report a problem</button>
+</div>
+<script>
+/* Focus mode (phones): toolbars glide away while reading; tap the middle of the page to bring them back. */
+(()=>{const root=document.documentElement,book=document.getElementById("book"),top=document.getElementById("top"),nav=document.getElementById("nav"),card=document.getElementById("rfAaCard");if(!book||!top||!nav||!card)return;
+const mq=matchMedia("(max-width: 767px)");
+/* Aa button sits beside Settings */
+const gear=document.getElementById("gear"),aa=document.createElement("button");aa.type="button";aa.id="rfAa";aa.setAttribute("aria-label","Text and tools");aa.setAttribute("aria-haspopup","true");aa.setAttribute("aria-expanded","false");aa.setAttribute("aria-controls","rfAaCard");aa.innerHTML='A<small>a</small>';
+if(gear&&gear.parentNode)gear.parentNode.insertBefore(aa,gear);
+const sizes=[14,16,18,20,22,24,26],names=["Smallest","Small","Medium","Comfortable","Large","Larger","Largest"],out=document.getElementById("rfSize"),dots=card.querySelector(".rf-dots");dots.innerHTML=sizes.map(()=>"<i></i>").join("");
+const showSize=()=>{const thought=!!document.querySelector(".pg.thought-page"),v=parseFloat(getComputedStyle(root).getPropertyValue(thought?"--thought-fs":"--fs"))||18,lo=thought?12:14,hi=thought?30:26;let i=Math.round((v-lo)/(hi-lo)*6);i=Math.max(0,Math.min(6,i));out.textContent=names[i];dots.querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k<=i))};
+const openCard=v=>{card.classList.toggle("open",v);aa.setAttribute("aria-expanded",v);if(v){showSize();show(true)}};
+aa.addEventListener("click",e=>{e.stopPropagation();openCard(!card.classList.contains("open"))});
+card.addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(!b)return;const target=document.getElementById(b.dataset.rf);if(!target)return;
+  if(b.dataset.rf==="am"||b.dataset.rf==="ap"){proxying=true;try{target.click()}finally{proxying=false}setTimeout(showSize,60);return}
+  openCard(false);target.click()});
+let proxying=false;
+document.addEventListener("click",e=>{if(proxying)return;if(card.classList.contains("open")&&!card.contains(e.target)&&e.target!==aa&&!aa.contains(e.target))openCard(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card.classList.contains("open")){openCard(false);aa.focus()}});
+/* calm state */
+let timer=null,lastBar=0;
+const open=el=>el&&el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden";
+const somethingOpen=()=>card.classList.contains("open")||document.querySelector("#panel.show,.rm-card.open,.vellora-music-player.active,dialog[open]")||open(document.getElementById("reviewSheet"))||open(document.getElementById("contentsPanel"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#top,#nav")&&document.activeElement.matches("input,select"));
+const calm=on=>{root.classList.toggle("rf-calm",!!on&&mq.matches)};
+const later=ms=>{clearTimeout(timer);timer=setTimeout(()=>{if(somethingOpen())later(2500);else calm(true)},ms)};
+const show=keep=>{calm(false);if(keep)clearTimeout(timer);else later(4000)};
+/* tap the middle of the page: show or hide the toolbars */
+book.addEventListener("click",e=>{if(!mq.matches)return;if(e.target.closest("button,a,input,select,textarea,label,[role=button],.rb,.va-envelope,[data-va-act],[contenteditable]"))return;const s=getSelection&&getSelection();if(s&&String(s).trim())return;
+  const r=book.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.2||x>.8)return;
+  if(root.classList.contains("rf-calm"))show();else{clearTimeout(timer);calm(true)}});
+/* turning a page by swipe settles back into focus; using the page bar keeps it open */
+[top,nav].forEach(el=>el.addEventListener("pointerdown",()=>{lastBar=Date.now();show()},{passive:true}));
+top.addEventListener("focusin",()=>show(true));nav.addEventListener("focusin",()=>show(true));
+top.addEventListener("focusout",()=>later(3000));nav.addEventListener("focusout",()=>later(3000));
+new MutationObserver(()=>{if(!mq.matches||somethingOpen())return;if(Date.now()-lastBar<1500)later(4000);else{clearTimeout(timer);calm(true)}}).observe(nav,{subtree:true,childList:true,characterData:true});
+mq.addEventListener?mq.addEventListener("change",()=>{if(!mq.matches)calm(false);else later(3000)}):0;
+/* the gold handle at the top also brings the controls back */
+const handle=document.createElement("button");handle.type="button";handle.id="rfHandle";handle.setAttribute("aria-label","Show reading controls");document.body.appendChild(handle);handle.addEventListener("click",()=>show());
+/* start with the toolbars shown, then settle into focus */
+if(mq.matches){later(3500);try{if(!localStorage.getItem("vellora.focusHint")){localStorage.setItem("vellora.focusHint","1");setTimeout(()=>{if(!root.classList.contains("rf-calm"))return;const h=document.createElement("div");h.className="rf-hint";h.setAttribute("role","status");h.textContent="Tap the middle of the page for controls";document.body.appendChild(h);setTimeout(()=>h.remove(),3600)},3900)}}catch(e){}}
+})();
 </script>
 </body>
 </html>
