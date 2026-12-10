@@ -105,6 +105,8 @@
   /* ------------------------------------------------------------ hero */
   function drawHero() {
     const books = lib.books;
+    // A special feature (vellora-spotlight.js) can take over the hero while it is on.
+    if (window.VelloraSpotlight && window.VelloraSpotlight.drawHero(books, cover)) return;
     const f = books.find(b => b.is_featured) || books[0];
     const stage = $('#vhStage');
     if (!f) { // an empty library keeps the welcoming default copy
@@ -164,7 +166,9 @@
   /* ------------------------------------------------------------ editor's selection */
   function drawEditors() {
     const host = $('#editorsSelection');
-    const hero = lib.books.find(b => b.is_featured) || lib.books[0];
+    // While the special feature is on, it is the only featured story.
+    if (window.VelloraSpotlight && window.VelloraSpotlight.isOn(lib.books)) { host.hidden = true; host.innerHTML = ''; return; }
+    const hero =lib.books.find(b => b.is_featured) || lib.books[0];
     const picks = lib.books.filter(b => b.is_featured && b !== hero).slice(0, 3);
     if (!picks.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.hidden = false;
