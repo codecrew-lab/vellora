@@ -13,7 +13,15 @@ const dayShift=(key,n)=>{const d=new Date(key+"T12:00:00Z");d.setUTCDate(d.getUT
 const niceDate=ts=>new Intl.DateTimeFormat("en-IN",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"}).format(new Date(ts));
 /* ---------- storage ---------- */
 const fresh=()=>({v:1,unlocked:{},pages:0,focusPages:0,musicPages:0,opened:0,themeChanges:0,themes:[],days:{},flags:{}});
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=fresh()}
+/* saved data is checked field by field, so damaged or old data can never break the page */
+const num=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0,obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+const clean=raw=>{const r=obj(raw),o=fresh();["pages","focusPages","musicPages","opened","themeChanges"].forEach(k=>o[k]=num(r[k]));
+ Object.entries(obj(r.unlocked)).forEach(([k,v])=>{if(num(v))o.unlocked[k]=num(v)});
+ o.themes=Array.isArray(r.themes)?[...new Set(r.themes.filter(t=>typeof t==="string"))].slice(0,5):[];
+ Object.entries(obj(r.days)).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(v))o.days[k]=Math.min(num(v),86400)});
+ Object.entries(obj(r.flags)).forEach(([k,v])=>{if(v)o.flags[k]=1});return o};
+const load=txt=>{try{return clean(JSON.parse(txt||"{}"))}catch(e){return fresh()}};
+let S;try{S=load(localStorage.getItem(KEY))}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const diary=()=>{try{const v=JSON.parse(localStorage.getItem(DIARY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
 const finished=()=>diary().length;
@@ -27,7 +35,7 @@ const B=[
  {id:"first-steps",t:"bronze",i:"📖",n:"First Steps",d:"Open your first book.",p:()=>[S.opened,1]},
  {id:"page-flipper",t:"bronze",i:"📄",n:"Page Flipper",d:"Turn 10 pages.",p:()=>[S.pages,10]},
  {id:"dress-up",t:"bronze",i:"🎨",n:"Dress Up",d:"Change the reading theme.",p:()=>[S.themeChanges,1]},
- {id:"ten-minutes",t:"bronze",i:"⏱️",n:"Ten-Minute Reader",d:"Read for 10 minutes in one day.",p:()=>[Math.max(todayMin(),S.flags.tenMin?10:0),10]},
+ {id:"ten-minutes",t:"bronze",i:"⏱️",n:"Ten-Minute Reader",d:"Read for 10 minutes in one day.",p:()=>[S.flags.tenMin||Object.values(S.days).some(v=>v>=STREAK_SEC)?10:Math.min(todayMin(),10),10]},
  {id:"the-end",t:"silver",i:"🏁",n:"The End",d:"Finish a whole story.",p:()=>[finished(),1]},
  {id:"streak-3",t:"silver",i:"🔥",n:"On Fire",d:"3-day streak (10 min a day).",p:()=>[streakBest(),3]},
  {id:"night-owl",t:"silver",i:"🦉",n:"Night Owl",d:"Read after 9 PM.",p:()=>[S.flags.night?1:0,1]},
@@ -114,20 +122,26 @@ const css=`
 .vbg-card .vbg-bar{height:5px;margin-top:8px}
 .vbg-card.today{border-color:#b99ad6;box-shadow:0 0 0 2px rgba(185,154,214,.25)}
 .vbg-note{margin:18px 0 0;font-size:12px;opacity:.65;text-align:center}
+html.vbg-lock,html.vbg-lock body{overflow:hidden!important}
+.vbg-panel:focus{outline:none}.vbg-x:focus-visible,.vbg-toast button:focus-visible,.vbg-open:focus-visible{outline:2px solid #f3d9a0;outline-offset:2px}
+@media(max-width:380px){.vbg-stats{grid-template-columns:1fr 1fr}.vbg-stats .vbg-stat:last-child{grid-column:1/-1}.vbg-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.vbg-toast,.vbg-legend,.vbg-legend .vbg-big,.vbg-panel,.vbg-shelf,.vbg-mystery span{animation:none!important}.vbg-toast::after{display:none}}
 `;
 const COLOR={bronze:"#d49a62",silver:"#cfd6de",gold:"#e9c27a",legend:"#ffcf6e",secret:"#b99ad6"};
 const style=()=>{if($("#vbgStyle"))return;const s=doc.createElement("style");s.id="vbgStyle";s.textContent=css;doc.head.appendChild(s)};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- celebrations ---------- */
-let host,queue=[],busy=false;
+let host,queue=[],busy=false;const shown=[];/* names of recent celebrations, for checks */
 function confetti(n){const c=doc.createElement("div");c.className="vbg-confetti";const cols=["#f3d9a0","#e9c27a","#c99c55","#fff4d8","#b99ad6","#8fb57a"];for(let i=0;i<n;i++){const p=doc.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%cols.length];p.style.animationDuration=(1.8+Math.random()*1.6)+"s";p.style.animationDelay=Math.random()*.5+"s";c.appendChild(p)}doc.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
 function next(){
- if(busy||!queue.length)return;busy=true;const b=queue.shift();style();const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(busy||!queue.length)return;
+ /* a burst of many badges at once (e.g. a returning reader) becomes one celebration */
+ if(queue.length>3&&!queue.some(q=>q.t==="legend")){const n=queue.length,best=["gold","silver","secret","bronze"].find(t=>queue.some(q=>q.t===t));queue=[{t:best==="secret"?"gold":best,i:"🎉",n:"You unlocked "+n+" badges!",d:"Open your badge shelf to see them all.",burst:1}]}
+ busy=true;const b=queue.shift();shown.push(b.n);if(shown.length>20)shown.shift();style();const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(b.t==="legend"){const o=doc.createElement("div");o.className="vbg-legend";o.setAttribute("role","alert");o.innerHTML='<div><div class="vbg-big">'+b.i+'</div><small>LEGENDARY BADGE UNLOCKED</small><h2>'+esc(b.n)+'</h2><p>'+esc(b.d)+'</p><p style="margin-top:18px;font-size:13px;opacity:.6">Tap anywhere to continue</p></div>';doc.body.appendChild(o);if(!reduce)confetti(120);const done=()=>{o.remove();busy=false;next()};o.addEventListener("click",done);setTimeout(()=>{if(o.isConnected)done()},6500);return}
  if(!host){host=doc.createElement("div");host.className="vbg-toasts";host.setAttribute("aria-live","polite");doc.body.appendChild(host)}
  const t=doc.createElement("div");t.className="vbg-toast";t.style.setProperty("--vbg-c",COLOR[b.t]);t.setAttribute("role","status");
- t.innerHTML='<span class="vbg-medal">'+b.i+'</span><span><small>'+(b.t==="secret"?"SECRET BADGE FOUND":TIERS[b.t][0].toUpperCase()+" BADGE UNLOCKED")+'</small><b>'+esc(b.n)+'</b>'+esc(b.d)+'</span><button type="button">See all</button>';
+ t.innerHTML='<span class="vbg-medal">'+b.i+'</span><span><small>'+(b.burst?"WELCOME BACK, READER":b.t==="secret"?"SECRET BADGE FOUND":TIERS[b.t][0].toUpperCase()+" BADGE UNLOCKED")+'</small><b>'+esc(b.n)+'</b>'+esc(b.d)+'</span><button type="button">See all</button>';
  t.querySelector("button").addEventListener("click",()=>{t.remove();openShelf()});host.appendChild(t);
  if(!reduce&&(b.t==="gold"||b.t==="secret"))confetti(b.t==="gold"?70:40);
  setTimeout(()=>{t.classList.add("out");setTimeout(()=>{t.remove();busy=false;next()},400)},b.t==="bronze"?3200:4400);
@@ -164,11 +178,17 @@ function renderShelf(){
 function openShelf(){
  style();if(shelf)return;lastFocus=doc.activeElement;
  shelf=doc.createElement("div");shelf.className="vbg-shelf";shelf.setAttribute("role","dialog");shelf.setAttribute("aria-modal","true");shelf.setAttribute("aria-label","Your badge shelf");
- shelf.innerHTML='<div class="vbg-panel"></div>';doc.body.appendChild(shelf);renderShelf();
+ shelf.innerHTML='<div class="vbg-panel" tabindex="-1"></div>';doc.body.appendChild(shelf);renderShelf();root.classList.add("vbg-lock");
  shelf.addEventListener("click",e=>{if(e.target===shelf)closeShelf()});shelf.querySelector(".vbg-x").focus();
 }
-function closeShelf(){if(!shelf)return;shelf.remove();shelf=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-doc.addEventListener("keydown",e=>{if(e.key==="Escape"&&shelf)closeShelf()});
+function closeShelf(){if(!shelf)return;shelf.remove();shelf=null;root.classList.remove("vbg-lock");if(lastFocus&&lastFocus.focus&&lastFocus.isConnected)lastFocus.focus()}
+/* while the shelf is open, keys belong to it: no page turns underneath, focus stays inside */
+addEventListener("keydown",e=>{if(!shelf)return;const p=shelf.querySelector(".vbg-panel"),x=shelf.querySelector(".vbg-x");
+ if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();closeShelf();return}
+ if(e.key==="Tab"){e.preventDefault();e.stopImmediatePropagation();(doc.activeElement===x?p:x).focus();return}
+ const step={ArrowDown:60,ArrowUp:-60,PageDown:p.clientHeight*.9,PageUp:-p.clientHeight*.9," ":p.clientHeight*.9,Home:-1e6,End:1e6}[e.key];
+ if(step!==undefined){e.preventDefault();e.stopImmediatePropagation();p.scrollBy({top:e.shiftKey&&e.key===" "?-step:step});return}
+ if(/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* ---------- entry points ---------- */
 const btnText=()=>{const c=count();return '<span class="vbg-mini" aria-hidden="true">🏅</span><span>My badges<br><small style="opacity:.75;font-weight:500">'+esc(level().name)+'</small></span><em>'+c+" / "+B.length+'</em>'};
 function refreshButton(){doc.querySelectorAll("[data-vbg-open]").forEach(b=>{if(b.classList.contains("vbg-open"))b.innerHTML=btnText()})}
@@ -204,10 +224,11 @@ function reader(){
   save();if((S.days[k]||0)%60===0||S.days[k]===STREAK_SEC)check();if(shelf&&S.days[k]%60===0)renderShelf()},5000);
 }
 addEventListener("vellora:diary-updated",()=>check());
-addEventListener("storage",e=>{if(e.key===KEY){try{S=Object.assign(fresh(),JSON.parse(e.newValue||"{}"))}catch(_){}refreshButton();if(shelf)renderShelf()}});
+/* another tab saved badges or the diary: stay in step */
+addEventListener("storage",e=>{if(e.key===KEY){S=load(e.newValue);refreshButton();if(shelf)renderShelf()}else if(e.key===DIARY)check()});
 function start(){ready=true;addButtons();reader();check();
- /* buttons that other scripts build later (Aa card, hero) */
- let n=0;const iv=setInterval(()=>{addButtons();if(++n>20)clearInterval(iv)},500)}
-window.VelloraBadges={open:openShelf,check};
+ /* buttons that other scripts build or rebuild later (Aa card, home hero) */
+ let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;if((!$(".vbg-open")&&$(".vh-safe"))||($("#rfAaCard")&&!$("#rfAaCard [data-vbg-open]")))addButtons()})}).observe(doc.body,{childList:true,subtree:true})}
+window.VelloraBadges={open:openShelf,check,shown};
 if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",start);else start();
 })();
