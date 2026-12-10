@@ -33,21 +33,21 @@ const todayMin=()=>Math.floor((S.days[today()]||0)/60);
 const TIERS={bronze:["Bronze","Easy"],silver:["Silver","Medium"],gold:["Gold","Hard"],legend:["Legendary","Very hard"],secret:["Secret","Find them"]};
 const B=[
  {id:"first-steps",t:"bronze",i:"📖",n:"First Steps",d:"Open your first book.",p:()=>[S.opened,1]},
- {id:"page-flipper",t:"bronze",i:"📄",n:"Page Flipper",d:"Turn 10 pages.",p:()=>[S.pages,10]},
+ {id:"page-flipper",u:"pages",t:"bronze",i:"📄",n:"Page Flipper",d:"Turn 10 pages.",p:()=>[S.pages,10]},
  {id:"dress-up",t:"bronze",i:"🎨",n:"Dress Up",d:"Change the reading theme.",p:()=>[S.themeChanges,1]},
  {id:"ten-minutes",t:"bronze",i:"⏱️",n:"Ten-Minute Reader",d:"Read for 10 minutes in one day.",p:()=>[S.flags.tenMin||Object.values(S.days).some(v=>v>=STREAK_SEC)?10:Math.min(todayMin(),10),10]},
  {id:"the-end",t:"silver",i:"🏁",n:"The End",d:"Finish a whole story.",p:()=>[finished(),1]},
- {id:"streak-3",t:"silver",i:"🔥",n:"On Fire",d:"3-day streak (10 min a day).",p:()=>[streakBest(),3]},
+ {id:"streak-3",u:"streak days",t:"silver",i:"🔥",n:"On Fire",d:"3-day streak (10 min a day).",p:()=>[streakBest(),3]},
  {id:"night-owl",t:"silver",i:"🦉",n:"Night Owl",d:"Read after 9 PM.",p:()=>[S.flags.night?1:0,1]},
  {id:"early-bird",t:"silver",i:"🌅",n:"Early Bird",d:"Read between 5 and 7 AM.",p:()=>[S.flags.early?1:0,1]},
- {id:"century",t:"silver",i:"💯",n:"Century",d:"Turn 100 pages.",p:()=>[S.pages,100]},
- {id:"bookworm",t:"gold",i:"🐛",n:"Bookworm",d:"Finish 5 stories.",p:()=>[finished(),5]},
- {id:"streak-7",t:"gold",i:"⚡",n:"Unstoppable",d:"7-day streak (10 min a day).",p:()=>[streakBest(),7]},
- {id:"marathon",t:"gold",i:"🏃",n:"Page Marathon",d:"Turn 500 pages.",p:()=>[S.pages,500]},
- {id:"style-master",t:"gold",i:"👑",n:"Style Master",d:"Try all 5 reading themes.",p:()=>[S.themes.length,5]},
- {id:"deep-focus",t:"gold",i:"🎯",n:"Deep Focus",d:"Turn 50 pages in Focus mode on a phone.",p:()=>[S.focusPages,50]},
- {id:"library-legend",t:"legend",i:"🏛️",n:"Library Legend",d:"Finish 15 stories.",p:()=>[finished(),15]},
- {id:"streak-30",t:"legend",i:"☄️",n:"The Comet",d:"30-day streak (10 min a day).",p:()=>[streakBest(),30]},
+ {id:"century",u:"pages",t:"silver",i:"💯",n:"Century",d:"Turn 100 pages.",p:()=>[S.pages,100]},
+ {id:"bookworm",u:"stories",t:"gold",i:"🐛",n:"Bookworm",d:"Finish 5 stories.",p:()=>[finished(),5]},
+ {id:"streak-7",u:"streak days",t:"gold",i:"⚡",n:"Unstoppable",d:"7-day streak (10 min a day).",p:()=>[streakBest(),7]},
+ {id:"marathon",u:"pages",t:"gold",i:"🏃",n:"Page Marathon",d:"Turn 500 pages.",p:()=>[S.pages,500]},
+ {id:"style-master",u:"themes",t:"gold",i:"👑",n:"Style Master",d:"Try all 5 reading themes.",p:()=>[S.themes.length,5]},
+ {id:"deep-focus",u:"Focus-mode pages",t:"gold",i:"🎯",n:"Deep Focus",d:"Turn 50 pages in Focus mode on a phone.",p:()=>[S.focusPages,50]},
+ {id:"library-legend",u:"stories",t:"legend",i:"🏛️",n:"Library Legend",d:"Finish 15 stories.",p:()=>[finished(),15]},
+ {id:"streak-30",u:"streak days",t:"legend",i:"☄️",n:"The Comet",d:"30-day streak (10 min a day).",p:()=>[streakBest(),30]},
  {id:"completionist",t:"legend",i:"🌟",n:"Completionist",d:"Earn every badge that isn't secret.",p:()=>{const all=B.filter(b=>b.t!=="secret"&&b.id!=="completionist");return[all.filter(b=>S.unlocked[b.id]).length,all.length]}},
  {id:"make-a-wish",t:"secret",i:"✨",n:"Make a Wish",d:"Turned a page at 11:11.",r:"When the clock shows the same numbers twice…",p:()=>[S.flags.wish?1:0,1]},
  {id:"soundtrack",t:"secret",i:"🎵",n:"Soundtrack Reader",d:"Turned 20 pages with VELLORA music playing.",r:"Some readers hum along while the pages turn…",p:()=>[S.musicPages,20]},
@@ -152,7 +152,7 @@ function check(){
  let changed=false;
  if((S.days[today()]||0)>=STREAK_SEC&&!S.flags.tenMin){S.flags.tenMin=1;changed=true}
  for(let round=0;round<2;round++)B.forEach(b=>{if(S.unlocked[b.id])return;const[v,max]=b.p();if(v>=max){S.unlocked[b.id]=Date.now();changed=true;if(ready)queue.push(b)}});
- if(changed){save();refreshButton();if(shelf)renderShelf()}
+ if(changed){save();refreshButton();if(shelf)renderShelf();announce()}
  next();
 }
 /* ---------- the shelf ---------- */
@@ -221,14 +221,22 @@ function reader(){
  /* reading time: counts only while the page is visible and the reader was active in the last 3 minutes */
  setInterval(()=>{if(doc.visibilityState!=="visible"||Date.now()-active>180000)return;const k=today();S.days[k]=(S.days[k]||0)+5;
   const keys=Object.keys(S.days).sort();if(keys.length>120)keys.slice(0,keys.length-120).forEach(x=>delete S.days[x]);
-  save();if((S.days[k]||0)%60===0||S.days[k]===STREAK_SEC)check();if(shelf&&S.days[k]%60===0)renderShelf()},5000);
+  save();if((S.days[k]||0)%60===0){check();announce()}if(shelf&&S.days[k]%60===0)renderShelf()},5000);
 }
 addEventListener("vellora:diary-updated",()=>check());
 /* another tab saved badges or the diary: stay in step */
-addEventListener("storage",e=>{if(e.key===KEY){S=load(e.newValue);refreshButton();if(shelf)renderShelf()}else if(e.key===DIARY)check()});
-function start(){ready=true;addButtons();reader();check();
+addEventListener("storage",e=>{if(e.key===KEY){S=load(e.newValue);refreshButton();if(shelf)renderShelf();announce()}else if(e.key===DIARY)check()});
+/* ---------- read-only summary for the notification centre and the home "Today" card ---------- */
+function announce(){try{dispatchEvent(new Event("vellora:badges"))}catch(e){}}
+function near(){let pick=null;B.forEach(b=>{if(!b.u||S.unlocked[b.id])return;const[v,max]=b.p(),left=max-v;if(v/max>=.8&&left>0&&(!pick||v/max>pick.r))pick={id:b.id,n:b.n,i:b.i,left,unit:left===1?(b.u==="stories"?"story":b.u.replace(/s$/,"")):b.u,r:v/max}});return pick}
+/* the 7 India-time days ending on endKey: minutes read, badges earned, stories finished */
+function week(endKey){const keys=[];for(let i=6;i>=0;i--)keys.push(dayShift(endKey,-i));const inWeek=ts=>{const p=parts(new Date(ts)),k=p.year+"-"+p.month+"-"+p.day;return keys.includes(k)};
+ return{from:keys[0],to:endKey,min:Math.floor(keys.reduce((a,k)=>a+(S.days[k]||0),0)/60),badges:B.filter(b=>S.unlocked[b.id]&&inWeek(S.unlocked[b.id])).length,stories:diary().filter(e=>e&&e.completed_at&&inWeek(Date.parse(e.completed_at))).length}}
+function info(){const m=mystery();return{streak:streak(),best:streakBest(),todayMin:todayMin(),needMin:STREAK_SEC/60,count:count(),total:B.length,level:level().name,
+ unlocked:B.filter(b=>S.unlocked[b.id]).map(b=>({id:b.id,n:b.n,d:b.d,i:b.i,t:b.t,at:S.unlocked[b.id]})),near:near(),clue:m?m.r:"",today:today(),week}}
+function start(){ready=true;addButtons();reader();check();announce();
  /* buttons that other scripts build or rebuild later (Aa card, home hero) */
  let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;if((!$(".vbg-open")&&$(".vh-safe"))||($("#rfAaCard")&&!$("#rfAaCard [data-vbg-open]")))addButtons()})}).observe(doc.body,{childList:true,subtree:true})}
-window.VelloraBadges={open:openShelf,check,shown};
+window.VelloraBadges={open:openShelf,check,shown,info};
 if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",start);else start();
 })();

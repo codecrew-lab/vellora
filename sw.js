@@ -11,7 +11,9 @@ self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;c
 self.addEventListener("push",event=>{
  let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
  const title=String(payload.title||"Your new book is ready! 📚");
- const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")}};
+ const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")},actions:[{action:"read",title:"Read now"},{action:"later",title:"Later"}]};
+ /* a cover picture, only when the server sends a secure image address */
+ if(typeof payload.image==="string"&&/^https:\/\//.test(payload.image))options.image=payload.image;
  // Keep a copy in this device's in-app inbox (the bell), then tell any open VELLORA tab.
  const item={id:"push-"+String(payload.bookId||"")+"-"+Date.now(),kind:"push",title:title.slice(0,140),body:options.body.slice(0,300),url:options.data.url,bookId:payload.bookId?String(payload.bookId):"",at:Date.now()};
  event.waitUntil(Promise.all([
@@ -29,6 +31,8 @@ function inboxAdd(item){return inboxDb().then(db=>new Promise((ok,fail)=>{const 
 
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
+ // "Later": the book stays unread in the bell (it was saved to the inbox when it arrived).
+ if(event.action==="later")return;
  const base=new URL(BASE,self.location.origin);
  let target;
  try{target=new URL(String(event.notification.data?.url||BASE),base)}catch(_){target=base}
