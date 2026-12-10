@@ -230,3 +230,39 @@ main.wrap .vx-list-btn.on{color:#8a5a22;border-color:#b8893f}
    Lift the music button above the bottom page bar so it never covers "Go". */
 @media (max-width:460px){#top .sp #ttl{display:none}}
 @media (max-width:639px){#readerVelloraMusicFab{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
+
+/* Notification centre 2: tabs, groups, dismiss, settings, badge kinds */
+.vx-nt-tabs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--vs-line,rgba(30,26,21,.12))}
+.vx-nt-tabs::-webkit-scrollbar{display:none}
+.vx-nt-tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--vs-line-strong,rgba(30,26,21,.2));background:transparent;color:inherit;font:600 .74rem 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.vx-nt-tabs button[aria-selected="true"]{background:var(--text,#1e1a15);color:var(--surface,#fbf8f2);border-color:var(--text,#1e1a15)}
+.vx-nt-tabs button:focus-visible{outline:2px solid var(--accent,#8f7442);outline-offset:2px}
+.vx-nt-tabs i{font-style:normal;min-width:18px;padding:1px 5px;border-radius:9px;background:#a2463a;color:#fff;font-size:.64rem;line-height:1.4;text-align:center}
+.vx-nt-head [data-nt-clear]{padding:7px 10px;border:0;border-radius:999px;background:transparent;color:var(--text2,#6a6154);font:600 .74rem 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.vx-nt-head [data-nt-clear]:disabled{opacity:.4;cursor:default}
+.vx-nt-head [data-nt-clear]:not(:disabled):hover{background:color-mix(in srgb,var(--text,#1e1a15) 7%,transparent)}
+.vx-nt-group{padding:12px 12px 4px;font:700 .64rem 'DM Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text2,#6a6154)}
+.vx-nt-li{position:relative;touch-action:pan-y;transition:transform .22s ease,opacity .22s ease}
+.vx-nt-li .vx-nt-item{padding-right:38px}
+.vx-nt-li.vx-nt-gone{opacity:0!important;max-height:0;overflow:hidden;transition:transform .22s ease,opacity .22s ease,max-height .22s ease .1s}
+.vx-nt-x{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--text2,#6a6154);font-size:18px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s,background .15s}
+.vx-nt-li:hover .vx-nt-x,.vx-nt-x:focus-visible{opacity:1}
+.vx-nt-x:hover{background:color-mix(in srgb,var(--text,#1e1a15) 9%,transparent)}
+.vx-nt-x:focus-visible{outline:2px solid var(--accent,#8f7442)}
+@media (hover:none){.vx-nt-x{opacity:.55}}
+.vx-nt-badge{color:#a06d10;background:rgba(233,176,74,.2)}
+.vx-nt-clue{color:#7a59a6;background:rgba(122,89,166,.15)}
+.vx-nt-near{color:#2f6b4a;background:rgba(47,107,74,.14)}
+.vx-nt-recap{color:#2c5d8a;background:rgba(44,93,138,.14)}
+.vx-nt-foot{max-height:46dvh;overflow-y:auto;overscroll-behavior:contain}
+.vx-nt-settings{display:grid;gap:10px}
+.vx-nt-settings[open]{padding-bottom:4px}
+.vx-nt-settings summary{cursor:pointer;font:600 .8rem 'DM Sans',system-ui,sans-serif;padding:4px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.vx-nt-settings summary::-webkit-details-marker{display:none}
+.vx-nt-settings summary::after{content:'›';font-size:1.1rem;transition:transform .2s;transform:rotate(90deg)}
+.vx-nt-settings[open] summary::after{transform:rotate(-90deg)}
+.vx-nt-settings summary:focus-visible{outline:2px solid var(--accent,#8f7442);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.vx-nt-li,.vx-nt-li.vx-nt-gone{transition:none}}
+.vx-notif .vx-nt-head,.vx-notif .vx-nt-tabs,.vx-notif .vx-nt-foot{flex:none}
+.vx-notif .vx-nt-list{flex:1 1 auto;min-height:120px}
+.vx-notif .vx-nt-tabs{gap:5px;padding:8px 10px}.vx-notif .vx-nt-tabs button{padding:6px 10px}

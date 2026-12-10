@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="vellora-app-shell-v74",BASE="/vellora/";
-const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"reader-moods.css",BASE+"reader-focus.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"vellora-design2.css",BASE+"vellora-grand.js",BASE+"vellora-safety.js"];
+const CACHE="vellora-app-shell-v75",BASE="/vellora/";
+const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"reader-moods.css",BASE+"reader-focus.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"vellora-design2.css",BASE+"vellora-grand.js",BASE+"vellora-safety.js",BASE+"vellora-badges.js"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith("vellora-app-shell-")&&x!==CACHE).map(x=>caches.delete(x)));await self.clients.claim()})()));
@@ -11,7 +11,9 @@ self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;c
 self.addEventListener("push",event=>{
  let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
  const title=String(payload.title||"Your new book is ready! 📚");
- const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")}};
+ const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")},actions:[{action:"read",title:"Read now"},{action:"later",title:"Later"}]};
+ /* a cover picture, only when the server sends a secure image address */
+ if(typeof payload.image==="string"&&/^https:\/\//.test(payload.image))options.image=payload.image;
  // Keep a copy in this device's in-app inbox (the bell), then tell any open VELLORA tab.
  const item={id:"push-"+String(payload.bookId||"")+"-"+Date.now(),kind:"push",title:title.slice(0,140),body:options.body.slice(0,300),url:options.data.url,bookId:payload.bookId?String(payload.bookId):"",at:Date.now()};
  event.waitUntil(Promise.all([
@@ -29,6 +31,8 @@ function inboxAdd(item){return inboxDb().then(db=>new Promise((ok,fail)=>{const 
 
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
+ // "Later": the book stays unread in the bell (it was saved to the inbox when it arrived).
+ if(event.action==="later")return;
  const base=new URL(BASE,self.location.origin);
  let target;
  try{target=new URL(String(event.notification.data?.url||BASE),base)}catch(_){target=base}
