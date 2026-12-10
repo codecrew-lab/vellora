@@ -499,7 +499,7 @@
       return '<li' + (i === 6 ? ' class="is-today"' : '') + '><i style="height:' + h + '%"></i><span aria-hidden="true">' + names[x.d.getDay()] + '</span><b class="vx-sr">' + esc(x.d.toLocaleDateString(undefined, { weekday: 'long' })) + ': ' + fmtMin(x.ms) + '</b></li>';
     }).join('');
     var streakNote = s.streak ? (s.readToday ? 'Kept today' : 'Read today to keep it') : 'Read a minute to start one';
-    /* one streak everywhere: the badge streak (10 minutes a day, India time) when it is available */
+    /* one streak everywhere: the badge streak (10 minutes a day) when it is available */
     var VBI = null; try { VBI = window.VelloraBadges && window.VelloraBadges.info ? window.VelloraBadges.info() : null; } catch (_) {}
     if (VBI) { var moreMin = Math.max(0, VBI.needMin - VBI.todayMin); s.streak = VBI.streak; streakNote = moreMin ? (VBI.streak ? 'Read ' + moreMin + ' more min today' : 'Read ' + VBI.needMin + ' min to start one') : 'Kept today ✓'; }
     var book;
@@ -575,23 +575,23 @@
       .catch(function () { return []; });
     function filter(list) { return list.filter(function (b) { var t = Date.parse(b.published_at || b.created_at || ''); return t && t > from; }); }
   }
-  /* India time for every reminder, nudge and group label */
-  var TZ = 'Asia/Kolkata';
-  function istParts(t) { var o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; }); return o; }
-  function istKey(t) { var p = istParts(t); return p.year + '-' + p.month + '-' + p.day; }
-  function istHour() { return +istParts(Date.now()).hour; }
-  function istAt(key, h) { return Date.parse(key + 'T' + String(h).padStart(2, '0') + ':00:00+05:30'); }
+  /* the device's own clock for every reminder, nudge and group label */
+
+  function localParts(t) { var o = {}; new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; }); return o; }
+  function localKey(t) { var p = localParts(t); return p.year + '-' + p.month + '-' + p.day; }
+  function localHour() { return +localParts(Date.now()).hour; }
+  function localAt(key, h) { var a = key.split('-'); return new Date(+a[0], +a[1] - 1, +a[2], h).getTime(); }
   function shiftKey(k, n) { var d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function notLater(t) { return Math.min(Date.now(), t); }
-  /* reader's choices: which kinds appear, and quiet hours (10 PM to 7 AM India time) */
+  /* reader's choices: which kinds appear, and quiet hours (10 PM to 7 AM) */
   var PREF_KEY = 'vellora.notif.prefs', DISMISS_KEY = 'vellora.notif.dismissed';
-  var PREFS = [['books', 'New books', 'New stories added to the Library.'], ['remind', 'Reading reminders', 'A nudge when you haven’t opened your current book for a day.'], ['streak', 'Streak nudges', 'An evening reminder when today’s 10 minutes aren’t done yet.'], ['badges', 'Badges & clues', 'Badges you earn, the daily mystery clue, and badges you’re close to.'], ['recap', 'Weekly recap', 'Every Sunday evening: your minutes, stories and badges.'], ['quiet', 'Quiet hours', 'No nudges between 10 PM and 7 AM (India time).']];
+  var PREFS = [['books', 'New books', 'New stories added to the Library.'], ['remind', 'Reading reminders', 'A nudge when you haven’t opened your current book for a day.'], ['streak', 'Streak nudges', 'An evening reminder when today’s 10 minutes aren’t done yet.'], ['badges', 'Badges & clues', 'Badges you earn, the daily mystery clue, and badges you’re close to.'], ['recap', 'Weekly recap', 'Every Sunday evening: your minutes, stories and badges.'], ['quiet', 'Quiet hours', 'No nudges between 10 PM and 7 AM.']];
   function prefs() {
     var d = { books: true, remind: read(REMIND_KEY, true) !== false, streak: true, badges: true, recap: true, quiet: true }, p = read(PREF_KEY, null);
     if (p && typeof p === 'object') Object.keys(d).forEach(function (k) { if (typeof p[k] === 'boolean') d[k] = p[k]; });
     return d;
   }
-  function quietNow() { var h = istHour(); return prefs().quiet && (h >= 22 || h < 7); }
+  function quietNow() { var h = localHour(); return prefs().quiet && (h >= 22 || h < 7); }
   function dismissedSet() { var a = read(DISMISS_KEY, []); return Array.isArray(a) ? a : []; }
   function dismiss(ids) { var s = dismissedSet(); ids.forEach(function (id) { if (s.indexOf(id) < 0) s.push(id); }); write(DISMISS_KEY, s.slice(-400)); }
   var CAT = { push: 'books', book: 'books', remind: 'remind', streak: 'remind', recap: 'remind', badge: 'badges', clue: 'badges', near: 'badges' };
@@ -599,13 +599,13 @@
   var TABS = [['all', 'All'], ['books', 'New books'], ['remind', 'Reminders'], ['badges', 'Badges']];
   var ntTab = 'all';
   function reminderItems() {
-    var out = [], s = todayStats(), ra = read(RA_KEY, null) || {}, today = istKey(Date.now());
+    var out = [], s = todayStats(), ra = read(RA_KEY, null) || {}, today = localKey(Date.now());
     if (s.cur && !quietNow()) {
       var last = Date.parse(((ra.books || {})[s.cur.id] || {}).lastReadAt || '') || 0;
       if (last && Date.now() - last > 86400000) {
         var title = ((ra.books || {})[s.cur.id] || {}).title || 'your book';
         var left = s.cur.pct >= 5 && s.cur.ms >= 120000 ? Math.max(1, Math.round(s.cur.ms * (100 - s.cur.pct) / s.cur.pct / 60000)) : 0;
-        out.push({ id: 'remind-' + s.cur.id + '-' + today, kind: 'remind', title: 'Continue “' + title + '”', body: 'You stopped on page ' + s.cur.page + ' of ' + s.cur.total + (left ? ', about ' + left + ' min left at your pace.' : '.'), url: 'reader.html?id=' + encodeURIComponent(s.cur.id), at: notLater(istAt(today, 9)) });
+        out.push({ id: 'remind-' + s.cur.id + '-' + today, kind: 'remind', title: 'Continue “' + title + '”', body: 'You stopped on page ' + s.cur.page + ' of ' + s.cur.total + (left ? ', about ' + left + ' min left at your pace.' : '.'), url: 'reader.html?id=' + encodeURIComponent(s.cur.id), at: notLater(localAt(today, 9)) });
       }
     }
     return out;
@@ -618,14 +618,14 @@
     I.unlocked.filter(function (u) { return now - u.at < 30 * 86400000; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 12).forEach(function (u) {
       out.push({ id: 'badge-' + u.id, kind: 'badge', title: (u.t === 'secret' ? 'Secret badge found: ' : 'Badge unlocked: ') + u.n + ' ' + u.i, body: u.d, url: '#badges', at: u.at });
     });
-    if (!quiet && istHour() >= 17 && I.streak >= 1 && I.todayMin < I.needMin) {
+    if (!quiet && localHour() >= 17 && I.streak >= 1 && I.todayMin < I.needMin) {
       var more = I.needMin - I.todayMin;
-      out.push({ id: 'streak-' + today, kind: 'streak', title: 'Keep your ' + I.streak + '-day streak 🔥', body: 'Read ' + more + ' more minute' + (more === 1 ? '' : 's') + ' today. ' + I.needMin + ' minutes a day keeps it going.', url: cur ? 'reader.html?id=' + encodeURIComponent(cur.id) : '#library', at: notLater(istAt(today, 17)) });
+      out.push({ id: 'streak-' + today, kind: 'streak', title: 'Keep your ' + I.streak + '-day streak 🔥', body: 'Read ' + more + ' more minute' + (more === 1 ? '' : 's') + ' today. ' + I.needMin + ' minutes a day keeps it going.', url: cur ? 'reader.html?id=' + encodeURIComponent(cur.id) : '#library', at: notLater(localAt(today, 17)) });
     }
-    if (!quiet && I.near) out.push({ id: 'near-' + I.near.id + '-' + today, kind: 'near', title: 'You’re ' + I.near.left + ' ' + I.near.unit + ' away from ' + I.near.n + ' ' + I.near.i, body: 'Keep reading to unlock it.', url: '#badges', at: notLater(istAt(today, 8)) });
-    if (!quiet && I.clue) out.push({ id: 'clue-' + today, kind: 'clue', title: 'Today’s mystery clue 🔮', body: '“' + I.clue + '” Can you find the secret badge?', url: '#badges', at: notLater(istAt(today, 7)) });
-    var sun = shiftKey(today, -new Date(today + 'T12:00:00Z').getUTCDay()), at = istAt(sun, 18);
-    if (now < at) { sun = shiftKey(sun, -7); at = istAt(sun, 18); }
+    if (!quiet && I.near) out.push({ id: 'near-' + I.near.id + '-' + today, kind: 'near', title: 'You’re ' + I.near.left + ' ' + I.near.unit + ' away from ' + I.near.n + ' ' + I.near.i, body: 'Keep reading to unlock it.', url: '#badges', at: notLater(localAt(today, 8)) });
+    if (!quiet && I.clue) out.push({ id: 'clue-' + today, kind: 'clue', title: 'Today’s mystery clue 🔮', body: '“' + I.clue + '” Can you find the secret badge?', url: '#badges', at: notLater(localAt(today, 7)) });
+    var sun = shiftKey(today, -new Date(today + 'T12:00:00Z').getUTCDay()), at = localAt(sun, 18);
+    if (now < at) { sun = shiftKey(sun, -7); at = localAt(sun, 18); }
     var w = I.week(sun);
     if (w.min || w.stories || w.badges) out.push({ id: 'recap-' + sun, kind: 'recap', title: 'Your reading week 📊', body: w.min + ' min read · ' + w.stories + ' ' + (w.stories === 1 ? 'story' : 'stories') + ' finished · ' + w.badges + ' ' + (w.badges === 1 ? 'badge' : 'badges') + ' earned', url: '#badges', at: at });
     return out;
@@ -671,7 +671,7 @@
     near: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
     recap: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'
   };
-  function groupOf(at) { var k = istKey(at), t = istKey(Date.now()); if (k === t) return 'Today'; if (k >= shiftKey(t, -6)) return 'This week'; return 'Earlier'; }
+  function groupOf(at) { var k = localKey(at), t = localKey(Date.now()); if (k === t) return 'Today'; if (k >= shiftKey(t, -6)) return 'This week'; return 'Earlier'; }
   function renderPanel() {
     var p = $('#vxNotif'); if (!p) return;
     var s = readSet(), list = p.querySelector('.vx-nt-list'), tabs = p.querySelector('.vx-nt-tabs');

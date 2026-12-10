@@ -1,16 +1,16 @@
 /* VELLORA — reading badges. Private and device-local: nothing leaves this browser.
    It only listens to the reader (page label, theme, focus, music, ribbon, diary) and never changes reading,
-   pagination or the opening animation. A streak day counts after 10 minutes of real reading (India time). */
+   pagination or the opening animation. A streak day counts after 10 minutes of real reading (the device's own clock). */
 (()=>{"use strict";
 if(window.VelloraBadges)return;
-const KEY="vellora.badges.v1",DIARY="vellora.readingDiary.v1",STREAK_SEC=600,TZ="Asia/Kolkata";
+const KEY="vellora.badges.v1",DIARY="vellora.readingDiary.v1",STREAK_SEC=600;
 const doc=document,root=doc.documentElement,$=s=>doc.querySelector(s);
-/* ---------- India time ---------- */
-const parts=d=>{const o={};new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o};
+/* ---------- the reader's own device clock ---------- */
+const parts=d=>{const o={};new Intl.DateTimeFormat("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o};
 const today=()=>{const p=parts(new Date());return p.year+"-"+p.month+"-"+p.day};
 const clock=()=>{const p=parts(new Date());return{h:+p.hour,m:+p.minute}};
 const dayShift=(key,n)=>{const d=new Date(key+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const niceDate=ts=>new Intl.DateTimeFormat("en-IN",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"}).format(new Date(ts));
+const niceDate=ts=>new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(ts));
 /* ---------- storage ---------- */
 const fresh=()=>({v:1,unlocked:{},pages:0,focusPages:0,musicPages:0,opened:0,themeChanges:0,themes:[],days:{},flags:{}});
 /* saved data is checked field by field, so damaged or old data can never break the page */
@@ -60,7 +60,7 @@ const B=[
 const LEVELS=[[0,"Curious Reader"],[3,"Story Explorer"],[7,"Book Adventurer"],[12,"Master Storyteller"],[18,"Legendary Reader"]];
 const count=()=>B.filter(b=>S.unlocked[b.id]).length;
 const level=()=>{const c=count();let L=LEVELS[0];LEVELS.forEach(l=>{if(c>=l[0])L=l});const nx=LEVELS.find(l=>l[0]>c);return{name:L[1],next:nx}};
-/* today's mystery: one locked secret shows its clue, changing every day (India time) */
+/* today's mystery: one locked secret shows its clue, changing every day */
 const mystery=()=>{const locked=B.filter(b=>b.t==="secret"&&!S.unlocked[b.id]);if(!locked.length)return null;let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return locked[h%locked.length]};
 /* ---------- styles ---------- */
 const css=`
@@ -172,7 +172,7 @@ function renderShelf(){
   (m?'<div class="vbg-mystery"><span>🔮</span><div><small>TODAY\'S MYSTERY CLUE</small>'+esc(m.r)+'</div></div>':"")+
   (L.next?'<div style="font-size:12.5px;opacity:.75">'+(L.next[0]-c)+' more badge'+(L.next[0]-c===1?"":"s")+' to become a <b style="color:#f3d9a0">'+esc(L.next[1])+'</b></div>':"")+'</div>'+
   '<div class="vbg-body">'+tiers.map(t=>{const list=B.filter(b=>b.t===t),got=list.filter(b=>S.unlocked[b.id]).length;return '<div class="vbg-tier" style="--vbg-c:'+COLOR[t]+'"><h3>'+TIERS[t][0]+'</h3><span>'+TIERS[t][1]+' · '+got+'/'+list.length+'</span></div><div class="vbg-grid">'+list.map(card).join("")+'</div>'}).join("")+
-  '<p class="vbg-note">Badges are saved only on this device. A streak day counts after 10 minutes of reading (India time).</p></div>';
+  '<p class="vbg-note">Badges are saved only on this device. A streak day counts after 10 minutes of reading.</p></div>';
  shelf.querySelector(".vbg-x").addEventListener("click",closeShelf);
 }
 function openShelf(){
@@ -229,7 +229,7 @@ addEventListener("storage",e=>{if(e.key===KEY){S=load(e.newValue);refreshButton(
 /* ---------- read-only summary for the notification centre and the home "Today" card ---------- */
 function announce(){try{dispatchEvent(new Event("vellora:badges"))}catch(e){}}
 function near(){let pick=null;B.forEach(b=>{if(!b.u||S.unlocked[b.id])return;const[v,max]=b.p(),left=max-v;if(v/max>=.8&&left>0&&(!pick||v/max>pick.r))pick={id:b.id,n:b.n,i:b.i,left,unit:left===1?(b.u==="stories"?"story":b.u.replace(/s$/,"")):b.u,r:v/max}});return pick}
-/* the 7 India-time days ending on endKey: minutes read, badges earned, stories finished */
+/* the 7 days ending on endKey: minutes read, badges earned, stories finished */
 function week(endKey){const keys=[];for(let i=6;i>=0;i--)keys.push(dayShift(endKey,-i));const inWeek=ts=>{const p=parts(new Date(ts)),k=p.year+"-"+p.month+"-"+p.day;return keys.includes(k)};
  return{from:keys[0],to:endKey,min:Math.floor(keys.reduce((a,k)=>a+(S.days[k]||0),0)/60),badges:B.filter(b=>S.unlocked[b.id]&&inWeek(S.unlocked[b.id])).length,stories:diary().filter(e=>e&&e.completed_at&&inWeek(Date.parse(e.completed_at))).length}}
 function info(){const m=mystery();return{streak:streak(),best:streakBest(),todayMin:todayMin(),needMin:STREAK_SEC/60,count:count(),total:B.length,level:level().name,
