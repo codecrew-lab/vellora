@@ -1,0 +1,139 @@
+/* VELLORA special feature: Three True Stories (see vellora-spotlight.js). */
+#discover.vsp-on { --vsp-gold: #e2c27e; --vsp-gold2: #b8893f; --vsp-ease: cubic-bezier(.2, .8, .2, 1); --vsp-move: cubic-bezier(.65, 0, .25, 1); }
+#discover.vsp-on .vh-plinth { display: none; }
+
+/* ---------- hero copy ---------- */
+#discover.vsp-on .vh-eyebrow { color: var(--vsp-gold); flex-wrap: wrap; white-space: normal; line-height: 1.5; }
+#discover.vsp-on .vh-title { font-size: clamp(2.6rem, 5.6vw, 5.2rem); overflow-wrap: break-word; }
+#discover.vsp-on .vh-desc { max-width: 46ch; }
+#discover.vsp-on > .vh-copy, #discover.vsp-on > .vh-stage { min-width: 0; max-width: 100%; }
+#discover .vsp-q { display: block; font: italic 500 clamp(1.25rem, 1.9vw, 1.6rem)/1.45 var(--display); color: var(--text); text-wrap: balance; }
+#discover .vsp-q::before, #discover .vsp-q::after { content: none; }
+#discover .vsp-q span:first-child::before { content: "“"; color: var(--vsp-gold); }
+#discover .vsp-q span:last-child::after { content: "”"; color: var(--vsp-gold); }
+#discover .vsp-q span { display: inline-block; }
+#discover .vsp-cite { display: block; margin-top: 12px; font: 500 .68rem/1.4 var(--ui); letter-spacing: .2em; text-transform: uppercase; font-style: normal; color: var(--text2); }
+@media (prefers-reduced-motion: no-preference) {
+  #discover .vsp-q span { animation: vsp-word .65s var(--vsp-ease) calc(.25s + var(--w) * 60ms) both; }
+}
+@keyframes vsp-word { from { opacity: 0; translate: 0 .35em; filter: blur(3px); } }
+
+/* tabs: the three stories, with a gold line that fills while each is shown */
+.vsp-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; max-width: 620px; }
+.vsp-tab { position: relative; display: grid; align-content: start; gap: 3px; text-align: left; padding: 12px 14px 15px; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text2); cursor: pointer; overflow: hidden; font: inherit;
+  transition: border-color .5s, background .5s, transform .5s var(--vsp-ease); }
+.vsp-tab small { font: 600 .6rem/1.2 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--vsp-gold); }
+.vsp-tab b { font: 600 1.02rem/1.15 var(--display); color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vsp-tab span { font: 400 .78rem/1.3 var(--ui); }
+.vsp-tab i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--vsp-gold2), var(--vsp-gold)); }
+.vsp-tab:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--vsp-gold) 55%, transparent); }
+.vsp-tab.on { border-color: var(--vsp-gold); background: color-mix(in srgb, var(--vsp-gold) 11%, transparent); }
+.vsp-tab.on i { transform: scaleX(1); }
+.vsp-tab:focus-visible, .vsp-book:focus-visible { outline: 2px solid var(--vsp-gold); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vsp-tab.on i { transform: scaleX(0); animation: vsp-fill 9s linear forwards; will-change: transform; }
+  #discover.vsp-hold .vsp-tab.on i { animation-play-state: paused; }
+}
+@keyframes vsp-fill { to { transform: scaleX(1); } }
+
+/* ---------- the stage ---------- */
+#discover.vsp-on .vh-stage { perspective: none; }
+.vsp { position: absolute; inset: 0; isolation: isolate; --bw: min(250px, 44%); }
+/* light from above, falling on the book in front */
+.vsp-beam { position: absolute; left: 50%; top: -12%; width: 78%; height: 100%; translate: -50% 0; pointer-events: none; z-index: 0;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 152deg, rgba(255, 226, 168, .16) 172deg, rgba(255, 232, 184, .24) 180deg, rgba(255, 226, 168, .16) 188deg, transparent 208deg);
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 92%); mask: linear-gradient(180deg, #000 30%, transparent 92%); }
+.vsp-dust { position: absolute; inset: 0 18%; z-index: 1; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.5px 1.5px at 20% 30%, #f6e3b4, transparent), radial-gradient(1px 1px at 62% 18%, #f6e3b4, transparent), radial-gradient(1.5px 1.5px at 40% 62%, #f6e3b4, transparent), radial-gradient(1px 1px at 78% 48%, #f6e3b4, transparent), radial-gradient(1px 1px at 30% 80%, #f6e3b4, transparent), radial-gradient(1.5px 1.5px at 70% 74%, #f6e3b4, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .vsp-dust { animation: vsp-dust 14s ease-in-out infinite alternate; }
+  .vsp-beam { animation: vsp-breathe 7s ease-in-out infinite alternate; }
+}
+@keyframes vsp-dust { to { transform: translate3d(0, -18px, 0); opacity: .35; } }
+@keyframes vsp-breathe { from { opacity: .75; } to { opacity: 1; } }
+/* the floor: a soft gold-lit pool with a fine horizon line */
+.vsp-floor { position: absolute; left: 4%; right: 4%; top: 80%; height: 16%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(226, 194, 126, .22), rgba(226, 194, 126, .06) 60%, transparent), linear-gradient(90deg, transparent, rgba(226, 194, 126, .45), transparent) center 22% / 100% 1px no-repeat; }
+
+/* gold seal */
+.vsp-seal { position: absolute; left: 2%; top: 3%; width: clamp(78px, 8.6vw, 104px); z-index: 6; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .45)); }
+.vsp-seal svg { display: block; width: 100%; }
+.vsp-seal circle { fill: #19140e; stroke: var(--vsp-gold); stroke-width: 1.4; }
+.vsp-seal .vsp-seal-in { fill: none; stroke-width: .8; opacity: .6; }
+.vsp-seal text { fill: var(--vsp-gold); font: 700 9.6px/1 var(--ui, sans-serif); letter-spacing: 1.6px; }
+.vsp-seal .vsp-v { font: 600 34px/1 var(--display, serif); letter-spacing: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .vsp-seal .vsp-ring { transform-origin: 60px 60px; animation: vsp-spin 30s linear infinite; }
+}
+@keyframes vsp-spin { to { transform: rotate(360deg); } }
+
+/* the three books: one in front, two turned in at the sides */
+.vsp-books { position: absolute; inset: 0; z-index: 3; perspective: 1500px; transform-style: preserve-3d; }
+.vsp-book { position: absolute; left: 50%; top: 46%; width: var(--bw); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit;
+  transform-style: preserve-3d; will-change: transform, filter;
+  transition: transform 1.15s var(--vsp-move), filter 1.15s var(--vsp-move); }
+.vsp-book[data-pos="front"] { z-index: 3; transform: translate3d(-50%, -50%, 0) rotateY(-7deg); }
+.vsp-book[data-pos="left"]  { z-index: 1; transform: translate3d(-128%, -47%, -220px) rotateY(26deg) scale(.86); filter: brightness(.55) saturate(.8); }
+.vsp-book[data-pos="right"] { z-index: 1; transform: translate3d(28%, -47%, -220px) rotateY(-26deg) scale(.86); filter: brightness(.55) saturate(.8); }
+.vsp-book:not([data-pos="front"]):hover { filter: brightness(.78) saturate(.95); }
+/* depth that follows the pointer (vellora-home.js sets --tx / --ty on the stage) */
+.vsp-book[data-pos="front"] .vsp-cover { transform: rotateY(calc(var(--tx, 0) * 10deg)) rotateX(calc(var(--ty, 0) * -6deg)); transition: transform .6s var(--vsp-ease); }
+.vsp-cover { position: relative; display: block; transform-style: preserve-3d; border-radius: 3px 8px 8px 3px;
+  -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, .16)); }
+.vsp-cover .cover { width: 100% !important; margin: 0 !important; transform: none !important; border-radius: 3px 8px 8px 3px;
+  box-shadow: 0 34px 60px -18px rgba(0, 0, 0, .7), 0 12px 24px -10px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(226, 194, 126, .18) !important; }
+/* spine: a soft fold of light and shade along the left edge */
+.vsp-cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; z-index: 2; pointer-events: none; border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(255, 255, 255, .14) 45%, rgba(0, 0, 0, .18)); }
+.vsp-gloss { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.vsp-gloss::after { content: ""; position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 246, 222, .32) 50%, transparent 58%); translate: -70% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .vsp-book[data-pos="front"] .vsp-gloss::after { animation: vsp-gloss 6s var(--vsp-ease) 1.4s infinite; }
+}
+@keyframes vsp-gloss { 0% { translate: -70% 0; } 38%, 100% { translate: 70% 0; } }
+/* the gold name plate under the book in front */
+.vsp-plate { position: absolute; left: 50%; top: calc(100% + 26px); translate: -50% 0; white-space: nowrap; padding: 7px 14px 7px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(226, 194, 126, .6); background: rgba(20, 16, 10, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #f3e6c8; font: 500 .74rem/1 var(--ui); letter-spacing: .06em; opacity: 0; transform: translateY(6px); transition: opacity .6s, transform .6s var(--vsp-ease); }
+.vsp-plate small { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(180deg, #f3dca6, #c4954a); color: #1d150e; font: 700 .58rem/1 var(--ui); letter-spacing: 0; }
+.vsp-book[data-pos="front"] .vsp-plate { opacity: 1; transform: none; transition-delay: .55s; }
+
+/* ---------- tablets and phones ---------- */
+@media (max-width: 920px) {
+  #discover.vsp-on .vh-stage { height: clamp(330px, 66vw, 470px); }
+  .vsp { --bw: min(220px, 34%); }
+  .vsp-book { top: 44%; }
+}
+@media (max-width: 640px) {
+  #discover.vsp-on .vh-stage { height: 330px; }
+  .vsp { --bw: 140px; }
+  .vsp-book { top: 43%; }
+  .vsp-book[data-pos="left"]  { transform: translate3d(-122%, -46%, -200px) rotateY(26deg) scale(.84); }
+  .vsp-book[data-pos="right"] { transform: translate3d(22%, -46%, -200px) rotateY(-26deg) scale(.84); }
+  .vsp-plate { top: calc(100% + 16px); font-size: .68rem; padding: 6px 12px 6px 8px; }
+  .vsp-seal { width: 72px; left: 0; top: 0; }
+  .vsp-tabs { gap: 8px; }
+  .vsp-tab { padding: 10px 10px 13px; }
+  .vsp-tab b { font-size: .9rem; }
+  .vsp-tab span { display: none; }
+  #discover.vsp-on .vh-title { font-size: clamp(2.2rem, 10vw, 3rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vsp-book, .vsp-plate, .vsp-tab { transition: none !important; }
+}
+/* short phones: a slightly shorter stage keeps the Read button on the first screen */
+@media (max-width: 640px) and (max-height: 700px) {
+  #discover.vsp-on .vh-stage { height: 232px; }
+  .vsp { --bw: 100px; }
+  .vsp-plate { top: calc(100% + 10px); }
+  .vsp-seal { width: 60px; }
+  #discover.vsp-on .vh-title { font-size: 2.1rem; margin: 14px 0 12px; }
+}
+@media (max-width: 380px) { #discover.vsp-on .vh-eyebrow { letter-spacing: .2em; gap: 10px; } #discover.vsp-on .vh-eyebrow::before { width: 22px; } }
+
+/* Steady pointer: only the book's own (unmoving) box reacts to the mouse. The tilting cover,
+   its reflection and the name plate never do, so hovering can't start a jitter loop. */
+.vsp-book > * { pointer-events: none; }
+.vsp-book { -webkit-tap-highlight-color: transparent; }
+.vsp-book[data-pos="front"] .vsp-cover { transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: none) { .vsp-book[data-pos="front"] .vsp-cover { transform: none; } }
