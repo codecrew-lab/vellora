@@ -266,3 +266,9 @@ main.wrap .vx-list-btn.on{color:#8a5a22;border-color:#b8893f}
 .vx-notif .vx-nt-head,.vx-notif .vx-nt-tabs,.vx-notif .vx-nt-foot{flex:none}
 .vx-notif .vx-nt-list{flex:1 1 auto;min-height:120px}
 .vx-notif .vx-nt-tabs{gap:5px;padding:8px 10px}.vx-notif .vx-nt-tabs button{padding:6px 10px}
+/* Story cards: size choice, Featured Gold swatch, and a preview that keeps the tall card on screen */
+.vx-sw-spotlight{background:radial-gradient(circle at 50% 20%,#f3dca6 0 18%,transparent 46%),linear-gradient(160deg,#21170e,#0a0705)}
+.vx-size label{gap:10px}
+.vx-sz{flex:none;display:inline-block;width:14px;border:2px solid currentColor;border-radius:3px;opacity:.75}
+.vx-sz-post{height:17px}.vx-sz-story{height:24px}
+.vx-q-preview canvas.vx-story{width:auto;max-width:100%;max-height:min(64dvh,600px);margin:0 auto}
