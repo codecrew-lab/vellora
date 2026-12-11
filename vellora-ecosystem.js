@@ -176,10 +176,82 @@
   /* ---------- Quote Cards (reader) ---------- */
   var TEMPLATES = {
     leather: { name: 'Leather & Gold', bg: ['#2a1810', '#140b07'], ink: '#f3e6c8', accent: '#c9a45c', sub: '#cdb48a', frame: '#c9a45c' },
-    ivory: { name: 'Ivory Edition', bg: ['#f6efe0', '#e9dcc3'], ink: '#2b1d14', accent: '#7a2b22', sub: '#6b5643', frame: '#7a2b22' },
+    ivory: { name: 'Ivory Edition', bg: ['#f6efe0', '#e9dcc3'], ink: '#2b1d14', accent: '#7a2b22', sub: '#6b5643', frame: '#7a2b22', light: true },
     midnight: { name: 'Midnight', bg: ['#16213f', '#0a0f22'], ink: '#eef1fa', accent: '#b9c6e6', sub: '#9aa8c9', frame: '#8796be' },
-    emerald: { name: 'Emerald', bg: ['#123a2e', '#08201a'], ink: '#f1ead6', accent: '#d8b86a', sub: '#bcc8b0', frame: '#d8b86a' }
+    emerald: { name: 'Emerald', bg: ['#123a2e', '#08201a'], ink: '#f1ead6', accent: '#d8b86a', sub: '#bcc8b0', frame: '#d8b86a' },
+    spotlight: { name: 'Featured Gold', bg: ['#21170e', '#0a0705'], ink: '#f6ead0', accent: '#e2c27e', sub: '#cbb489', frame: '#e2c27e', spot: true }
   };
+  var SIZE_KEY = 'vellora.quote.size';
+  function savedSize() { try { return localStorage.getItem(SIZE_KEY) === 'story' ? 'story' : 'post'; } catch (_) { return 'post'; } }
+  /* A soft beam of light from the top centre, with a few motes of dust (the "Featured Gold" look). */
+  function spotLight(ctx, W, H, top) {
+    ctx.save();
+    var beam = ctx.createLinearGradient(0, top, 0, H * .78);
+    beam.addColorStop(0, 'rgba(255,228,170,.20)'); beam.addColorStop(1, 'rgba(255,228,170,0)');
+    ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(W * .44, top); ctx.lineTo(W * .56, top); ctx.lineTo(W * .86, H * .78); ctx.lineTo(W * .14, H * .78); ctx.closePath(); ctx.fill();
+    var pool = ctx.createRadialGradient(W / 2, H * .5, 20, W / 2, H * .5, W * .62);
+    pool.addColorStop(0, 'rgba(226,194,126,.10)'); pool.addColorStop(1, 'rgba(226,194,126,0)');
+    ctx.fillStyle = pool; ctx.fillRect(0, 0, W, H);
+    var s = 11; for (var i = 0; i < 26; i++) { s = (s * 16807) % 2147483647; var x = W * .2 + (s % 1000) / 1000 * W * .6; s = (s * 16807) % 2147483647; var y = top + 80 + (s % 1000) / 1000 * H * .6; ctx.globalAlpha = .18 + (i % 5) * .08; ctx.fillStyle = '#f6e3b4'; ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  /* A round gold seal: the VELLORA mark in the middle, words set around the ring. */
+  function seal(ctx, cx, cy, r, T, img, words) {
+    ctx.save();
+    ctx.fillStyle = T.light ? 'rgba(255,252,244,.75)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = T.accent; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.globalAlpha = .55; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, r * .62, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = T.accent; ctx.font = '700 ' + Math.round(r * .2) + 'px "DM Sans", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var chars = words.split(''), step = Math.PI * 2 / chars.length;
+    chars.forEach(function (ch, i) { var a = -Math.PI / 2 + i * step; ctx.save(); ctx.translate(cx + Math.cos(a) * r * .8, cy + Math.sin(a) * r * .8); ctx.rotate(a + Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore(); });
+    if (img) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * .5, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, cx - r * .5, cy - r * .5, r, r); ctx.restore(); }
+    else { ctx.font = '600 ' + Math.round(r * .6) + 'px "Cormorant Garamond", Georgia, serif'; ctx.fillText('V', cx, cy + 2); }
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.restore();
+  }
+  /* Instagram Story size (1080 x 1920). Everything important stays inside the area that the
+     Story's own name bar (top) and reply bar (bottom) never cover. */
+  function drawStory(canvas, q, T, live) {
+    var W = 1080, H = 1920, ctx = canvas.getContext('2d'), serif = '"Cormorant Garamond", Georgia, serif';
+    canvas.width = W; canvas.height = H;
+    var g = ctx.createLinearGradient(0, 0, W * .35, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var rg = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, W * 1.05); rg.addColorStop(0, 'rgba(255,255,255,0.07)'); rg.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    if (T.spot) spotLight(ctx, W, H, 0);
+    ctx.strokeStyle = T.frame; ctx.globalAlpha = .9; ctx.lineWidth = 3; ctx.strokeRect(56, 56, W - 112, H - 112);
+    ctx.globalAlpha = .45; ctx.lineWidth = 1.5; ctx.strokeRect(74, 74, W - 148, H - 148); ctx.globalAlpha = 1;
+    return loadMark().then(function (img) {
+      if (live && !live()) return;
+      seal(ctx, W / 2, 360, 82, T, img, 'A LINE FROM VELLORA · A LINE FROM VELLORA · ');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T.accent; ctx.font = '600 150px ' + serif; ctx.fillText('“', W / 2, 640);
+      var maxW = 840, size = 76, lines, lh, box = 640;
+      for (; size >= 36; size -= 2) { ctx.font = 'italic 500 ' + size + 'px ' + serif; lines = wrapLines(ctx, q.text, maxW); lh = size * 1.3; if (lines.length * lh <= box) break; }
+      ctx.font = 'italic 500 ' + size + 'px ' + serif; ctx.fillStyle = T.ink;
+      var y = 640 + Math.max(0, (box - lines.length * lh) / 2) + size * .9;
+      lines.forEach(function (ln) { ctx.fillText(ln, W / 2, y); y += lh; });
+      var fy = 1318;
+      ctx.fillStyle = T.accent; ctx.fillRect(W / 2 - 45, fy, 90, 3);
+      ctx.fillStyle = T.ink; ctx.font = '600 52px ' + serif;
+      var title = q.title, tw = 860;
+      while (ctx.measureText(title).width > tw && title.length > 4) title = title.slice(0, -2);
+      if (title !== q.title) title = title.replace(/\s+\S*$/, '') + '…';
+      ctx.fillText(title, W / 2, fy + 78);
+      ctx.fillStyle = T.sub; ctx.font = '400 32px "Lora", Georgia, serif';
+      var by = 'by ' + (q.author || 'Unknown author') + (q.page ? '  ·  page ' + q.page : '');
+      while (ctx.measureText(by).width > tw && by.length > 4) by = by.slice(0, -2);
+      ctx.fillText(by, W / 2, fy + 132);
+      if (q.manual) { ctx.font = 'italic 400 25px "Lora", Georgia, serif'; ctx.globalAlpha = .8; ctx.fillText('Typed by a reader. Check the book for the exact wording.', W / 2, fy + 178); ctx.globalAlpha = 1; }
+      // the invitation, inside the safe area above the reply bar
+      var py = 1556, pw = 520, ph = 84;
+      ctx.strokeStyle = T.accent; ctx.lineWidth = 2.5; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(W / 2 - pw / 2, py, pw, ph, ph / 2); else ctx.rect(W / 2 - pw / 2, py, pw, ph);
+      ctx.stroke();
+      ctx.fillStyle = T.accent; ctx.font = '600 36px ' + serif; ctx.fillText('Read it on  V E L L O R A', W / 2, py + 54);
+      ctx.fillStyle = T.sub; ctx.font = '400 26px "Lora", Georgia, serif'; ctx.fillText((location.host + location.pathname.replace(/[^/]*$/, '')).replace(/\/$/, ''), W / 2, py + 136);
+      ctx.textAlign = 'left';
+    });
+  }
   var markImg = null;
   function loadMark() { if (markImg) return markImg; markImg = new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = 'icons/vellora-mark-128.png'; }); return markImg; }
   function wrapLines(ctx, text, maxW) {
@@ -196,13 +268,17 @@
     });
     return out;
   }
-  function drawCard(canvas, q, tplKey) {
-    var T = TEMPLATES[tplKey] || TEMPLATES.leather, W = 1080, H = 1350, ctx = canvas.getContext('2d');
+  function drawCard(canvas, q, tplKey, size) {
+    var gen = canvas._vxGen = (canvas._vxGen || 0) + 1, live = function () { return canvas._vxGen === gen; };
+    var T = TEMPLATES[tplKey] || TEMPLATES.leather;
+    if (size === 'story') return drawStory(canvas, q, T, live);
+    var W = 1080, H = 1350, ctx = canvas.getContext('2d');
     canvas.width = W; canvas.height = H;
     var g = ctx.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     var rg = ctx.createRadialGradient(W * .5, H * .38, 40, W * .5, H * .38, W * .9); rg.addColorStop(0, 'rgba(255,255,255,0.07)'); rg.addColorStop(1, 'rgba(0,0,0,0.18)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    if (T.spot) spotLight(ctx, W, H, 0);
     ctx.strokeStyle = T.frame; ctx.globalAlpha = .9; ctx.lineWidth = 3; ctx.strokeRect(54, 54, W - 108, H - 108);
     ctx.globalAlpha = .45; ctx.lineWidth = 1.5; ctx.strokeRect(70, 70, W - 140, H - 140); ctx.globalAlpha = 1;
     ctx.fillStyle = T.accent; ctx.font = '600 220px "Cormorant Garamond", Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -226,6 +302,7 @@
     ctx.fillText(by, 130, fy + 110);
     if (q.manual) { ctx.font = 'italic 400 24px "Lora", Georgia, serif'; ctx.globalAlpha = .8; ctx.fillText('Typed by a reader. Check the book for the exact wording.', 130, fy + 152); ctx.globalAlpha = 1; }
     return loadMark().then(function (img) {
+      if (!live()) return;
       var by2 = H - 128;
       if (img) { ctx.save(); ctx.beginPath(); ctx.arc(W - 160, by2 - 14, 30, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, W - 190, by2 - 44, 60, 60); ctx.restore(); }
       ctx.fillStyle = T.accent; ctx.textAlign = 'right'; ctx.font = '600 30px "Cormorant Garamond", Georgia, serif';
@@ -251,6 +328,9 @@
       '<div class="vx-q"><div class="vx-q-preview"><canvas id="vxCanvas" width="1080" height="1350" role="img" aria-label="Quote card preview"></canvas></div><div class="vx-q-side">' +
       '<label class="vx-lbl" for="vxQText">Quote</label><textarea id="vxQText" maxlength="420" rows="5"' + (manual ? ' data-vx-autofocus placeholder="Type a line from this book exactly as it appears"' : '') + '>' + esc(text || '') + '</textarea>' +
       '<p class="vx-src" id="vxQSrc"></p>' +
+      '<fieldset class="vx-tpl vx-size"><legend class="vx-lbl">Size</legend>' +
+        '<label><input type="radio" name="vxSize" value="post"' + (savedSize() === 'post' ? ' checked' : '') + '><span class="vx-sz vx-sz-post" aria-hidden="true"></span>Post · 4:5</label>' +
+        '<label><input type="radio" name="vxSize" value="story"' + (savedSize() === 'story' ? ' checked' : '') + '><span class="vx-sz vx-sz-story" aria-hidden="true"></span>Story · 9:16</label></fieldset>' +
       '<fieldset class="vx-tpl"><legend class="vx-lbl">Style</legend>' + Object.keys(TEMPLATES).map(function (k, i) { return '<label><input type="radio" name="vxTpl" value="' + k + '"' + (i === 0 ? ' checked' : '') + '><span class="vx-sw vx-sw-' + k + '"></span>' + esc(TEMPLATES[k].name) + '</label>'; }).join('') + '</fieldset>' +
       '<p class="vx-attr">' + esc(ctx.title) + (ctx.author ? ' · ' + esc(ctx.author) : '') + '</p>' +
       '<div class="vx-q-actions"><button type="button" class="vx-primary" data-vx-dl>Download PNG</button><button type="button" data-vx-share hidden>Share</button><button type="button" data-vx-copy>Copy</button></div>' +
@@ -263,15 +343,19 @@
       return { text: v, title: ctx.title, author: ctx.author, page: isManual ? null : pg, manual: isManual };
     }
     function tpl() { return (w.querySelector('input[name="vxTpl"]:checked') || {}).value || 'leather'; }
+    function size() { return (w.querySelector('input[name="vxSize"]:checked') || {}).value === 'story' ? 'story' : 'post'; }
     var drawing = null;
-    function redraw() { var q = state(); drawing = drawCard(canvas, q.text ? q : Object.assign({}, q, { text: 'Your quote will appear here.' }), tpl()); return drawing; }
+    function redraw() { var q = state(), sz = size(); canvas.classList.toggle('vx-story', sz === 'story'); drawing = drawCard(canvas, q.text ? q : Object.assign({}, q, { text: 'Your quote will appear here.' }), tpl(), sz); return drawing; }
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 40px "Cormorant Garamond"'), document.fonts.load('400 20px "Lora"'), document.fonts.load('italic 400 20px "Lora"')]).catch(function () {}) : Promise.resolve();
     fontsReady.then(redraw);
     redraw();
     var t; ta.addEventListener('input', function () { clearTimeout(t); t = setTimeout(redraw, 120); });
-    w.addEventListener('change', function (e) { if (e.target.name === 'vxTpl') redraw(); });
+    w.addEventListener('change', function (e) {
+      if (e.target.name === 'vxSize') { try { localStorage.setItem(SIZE_KEY, size()); } catch (_) {} }
+      if (e.target.name === 'vxTpl' || e.target.name === 'vxSize') redraw();
+    });
     function blob() { return redraw().then(function () { return new Promise(function (r) { canvas.toBlob(r, 'image/png'); }); }); }
-    function fileName() { return ('vellora-quote-' + ctx.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.png'; }
+    function fileName() { return ('vellora-quote-' + ctx.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + (size() === 'story' ? '-story' : '') + '.png'; }
     function plain() { var q = state(); return '“' + q.text + '”\n— ' + q.title + (q.author ? ', ' + q.author : '') + (q.page ? ' (page ' + q.page + ')' : '') + (q.manual ? ' [typed by a reader]' : '') + '\nRead on VELLORA: ' + location.origin + location.pathname + '?id=' + encodeURIComponent(ctx.id || ''); }
     function needText() { if (state().text) return false; toast('Add a quote first.'); ta.focus(); return true; }
     w.querySelector('[data-vx-dl]').addEventListener('click', function () {
@@ -334,13 +418,26 @@
       var pg = node.closest && node.closest('.pg[data-n]');
       return { text: text.slice(0, 420), page: pg ? Number(pg.dataset.n) + 1 : currentPageNumber(), rect: r.getBoundingClientRect() };
     }
-    var st;
+    var st, coarse = window.matchMedia('(pointer: coarse)');
     document.addEventListener('selectionchange', function () {
       clearTimeout(st);
       st = setTimeout(function () {
         var s = selectionInBook();
         if (!s) { pill.hidden = true; return; }
         pill.hidden = false;
+        if (coarse.matches) {
+          // Phones put their own Copy / Share menu right next to the selection, so the button
+          // docks at the bottom of the screen (above the page controls), or at the top when the
+          // selection itself is down there.
+          pill.classList.add('vx-dock'); pill.textContent = '“ Make a quote card';
+          var nav = $('#nav'), nr = nav && nav.offsetParent !== null ? nav.getBoundingClientRect() : null;
+          var floor = nr && nr.top > window.innerHeight * .5 ? nr.top : window.innerHeight;
+          var bottomY = floor - 14 - 46, head = $('#top'), hr = head ? head.getBoundingClientRect() : null;
+          var topY = Math.max(12, (hr && hr.bottom > 0 ? hr.bottom : 0) + 12);
+          pill.style.left = ''; pill.style.top = Math.round(s.rect.bottom > bottomY - 24 ? topY : bottomY) + 'px';
+          return;
+        }
+        pill.classList.remove('vx-dock'); pill.textContent = '“ Quote card';
         var top = s.rect.top - 48; if (top < 64) top = s.rect.bottom + 12;
         pill.style.top = Math.round(top) + 'px';
         pill.style.left = Math.round(Math.max(12, Math.min(window.innerWidth - 160, s.rect.left + s.rect.width / 2 - 70))) + 'px';
