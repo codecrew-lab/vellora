@@ -272,3 +272,8 @@ main.wrap .vx-list-btn.on{color:#8a5a22;border-color:#b8893f}
 .vx-sz{flex:none;display:inline-block;width:14px;border:2px solid currentColor;border-radius:3px;opacity:.75}
 .vx-sz-post{height:17px}.vx-sz-story{height:24px}
 .vx-q-preview canvas.vx-story{width:auto;max-width:100%;max-height:min(64dvh,600px);margin:0 auto}
+/* phones: the selection button docks away from the phone's own Copy / Share menu */
+.vx-sel-pill.vx-dock{left:50%;transform:translateX(-50%);height:46px;padding:0 22px;display:inline-flex;align-items:center;gap:6px;font-size:.92rem;letter-spacing:.02em;border-color:#e2c27e;background:linear-gradient(180deg,#2a1d12,#140d08);box-shadow:0 16px 36px -12px rgba(0,0,0,.7),0 0 0 4px rgba(226,194,126,.12);white-space:nowrap}
+.vx-sel-pill.vx-dock[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.vx-sel-pill.vx-dock:not([hidden]){animation:vx-dock-in .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes vx-dock-in{from{opacity:0;transform:translate(-50%,12px)}}

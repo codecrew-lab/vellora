@@ -418,13 +418,26 @@
       var pg = node.closest && node.closest('.pg[data-n]');
       return { text: text.slice(0, 420), page: pg ? Number(pg.dataset.n) + 1 : currentPageNumber(), rect: r.getBoundingClientRect() };
     }
-    var st;
+    var st, coarse = window.matchMedia('(pointer: coarse)');
     document.addEventListener('selectionchange', function () {
       clearTimeout(st);
       st = setTimeout(function () {
         var s = selectionInBook();
         if (!s) { pill.hidden = true; return; }
         pill.hidden = false;
+        if (coarse.matches) {
+          // Phones put their own Copy / Share menu right next to the selection, so the button
+          // docks at the bottom of the screen (above the page controls), or at the top when the
+          // selection itself is down there.
+          pill.classList.add('vx-dock'); pill.textContent = '“ Make a quote card';
+          var nav = $('#nav'), nr = nav && nav.offsetParent !== null ? nav.getBoundingClientRect() : null;
+          var floor = nr && nr.top > window.innerHeight * .5 ? nr.top : window.innerHeight;
+          var bottomY = floor - 14 - 46, head = $('#top'), hr = head ? head.getBoundingClientRect() : null;
+          var topY = Math.max(12, (hr && hr.bottom > 0 ? hr.bottom : 0) + 12);
+          pill.style.left = ''; pill.style.top = Math.round(s.rect.bottom > bottomY - 24 ? topY : bottomY) + 'px';
+          return;
+        }
+        pill.classList.remove('vx-dock'); pill.textContent = '“ Quote card';
         var top = s.rect.top - 48; if (top < 64) top = s.rect.bottom + 12;
         pill.style.top = Math.round(top) + 'px';
         pill.style.left = Math.round(Math.max(12, Math.min(window.innerWidth - 160, s.rect.left + s.rect.width / 2 - 70))) + 'px';
