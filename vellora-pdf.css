@@ -1,0 +1,44 @@
+/* VELLORA PDF editions: the reader's style picker (vellora-pdf.js). */
+dialog.vpdf { width: min(520px, calc(100vw - 24px)); max-width: none; padding: 0; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)); }
+dialog.vpdf[open] { display: block; }
+dialog.vpdf::backdrop { background: rgba(10, 7, 4, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.vpdf-in { position: relative; display: grid; gap: 12px; padding: clamp(22px, 5vw, 34px); }
+.vpdf-x { position: absolute; top: 10px; right: 12px; width: 38px; height: 38px; border: 0; background: none; color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; opacity: .7; }
+.vpdf-x:hover, .vpdf-x:focus-visible { opacity: 1; }
+.vpdf-eyebrow { margin: 0; font: 600 .66rem var(--ui); letter-spacing: .26em; text-transform: uppercase; color: var(--accent); }
+.vpdf h3 { margin: 0; font: 600 clamp(1.6rem, 5vw, 2rem)/1.1 var(--display); color: var(--text); }
+.vpdf-book { margin: -4px 0 4px; font: italic 1rem var(--display); color: color-mix(in srgb, var(--text) 70%, transparent); overflow-wrap: anywhere; }
+.vpdf-styles { display: grid; gap: 10px; }
+.vpdf-style { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 92%, var(--accent)); cursor: pointer; transition: border-color .25s, box-shadow .25s, transform .25s; }
+.vpdf-style:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.vpdf-style input { position: absolute; opacity: 0; pointer-events: none; }
+.vpdf-style:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 26px -14px color-mix(in srgb, var(--accent) 70%, transparent); }
+.vpdf-style:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.vpdf-style:has(input:checked)::after { content: "✓"; position: absolute; top: 8px; right: 12px; font: 700 .8rem var(--ui); color: var(--accent); }
+.vpdf-txt { display: grid; gap: 3px; min-width: 0; }
+.vpdf-txt b { font: 600 1.18rem/1.15 var(--display); color: var(--text); }
+.vpdf-txt small { font: .8rem/1.4 var(--ui); color: color-mix(in srgb, var(--text) 68%, transparent); }
+.vpdf-only { margin: 2px 0 0; font: .8rem var(--ui); color: color-mix(in srgb, var(--text) 68%, transparent); }
+.vpdf-note { margin: 2px 0 0; font: .78rem/1.5 var(--ui); color: color-mix(in srgb, var(--text) 62%, transparent); }
+.vpdf-status { margin: 0; min-height: 1.2em; font: 600 .8rem var(--ui); color: var(--accent); }
+.vpdf-status:empty { display: none; }
+.vpdf-go { justify-self: stretch; min-height: 48px; }
+.vpdf-go:disabled { opacity: .6; cursor: progress; }
+
+/* Little book previews, one per edition. */
+.vpdf-mini { position: relative; flex: none; width: 50px; height: 74px; border-radius: 2px 4px 4px 2px; overflow: hidden; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .55), inset 3px 0 0 rgba(0, 0, 0, .18); }
+.vpdf-mini::before { content: ""; position: absolute; inset: 4px; border: 1px solid; opacity: .7; }
+.vpdf-mini i { position: absolute; left: 50%; top: 11px; width: 24px; height: 30px; margin-left: -12px; border-radius: 12px 12px 0 0; }
+.vpdf-mini::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 15px; height: 2px; border-top: 2px solid; border-bottom: 1px solid; opacity: .8; }
+.vpdf-mini-classic { background: #1d322a; color: #d6b878; }
+.vpdf-mini-classic i { background: linear-gradient(#f4ecd8 0 30%, #d6aa5c 30% 42%, #c4b48c 42% 62%, #3e5a4c 62%); }
+.vpdf-mini-gold { background: #18110b; color: #e2c27e; }
+.vpdf-mini-gold::before { box-shadow: inset 0 0 0 2px #18110b, inset 0 0 0 3px rgba(226, 194, 126, .6); }
+.vpdf-mini-gold i { background: linear-gradient(#3a2a18 0 34%, #e2c27e 34% 44%, #6b5230 44% 64%, #2a1d10 64%); box-shadow: 0 0 0 1px #e2c27e; }
+.vpdf-mini-memoir { background: #f5efe7; color: #b5643c; }
+.vpdf-mini-memoir::before { display: none; }
+.vpdf-mini-memoir i { left: 0; top: 0; width: 100%; height: 44%; margin: 0; border-radius: 0; background: radial-gradient(circle at 62% 46%, #b5643c 0 18%, transparent 19%), linear-gradient(#f2dcc4 0 50%, #e4c0a0 50% 72%, #8c4a2e 72%); }
+.vpdf-mini-memoir::after { left: 8px; right: auto; width: 16px; bottom: 18px; border-bottom: 0; }
+.vpdf-mini-poetry { background: #1b1e34; color: #cdb480; }
+.vpdf-mini-poetry i { top: 13px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 70% 32%, #343861 0 22%, transparent 23%), radial-gradient(circle at 60% 40%, #f4eace 0 22%, transparent 23%), linear-gradient(#2a2e52, #4a4a72); box-shadow: 0 0 0 1px #cdb480; }
+@media (prefers-reduced-motion: reduce) { .vpdf-style { transition: none; } }
