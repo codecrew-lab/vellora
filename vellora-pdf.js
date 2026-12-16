@@ -113,11 +113,13 @@
   const isPoetry = b => /poe(m|try)/i.test(String(b.genre || ""));
   function templateFor(b, wanted) { if (isPoetry(b)) return "poetry"; return ["classic", "gold", "memoir"].includes(wanted) ? wanted : "classic"; }
 
-  async function build(book, key) {
+  /* Tells the page how far the download has got, so the button can show a real percentage. */
+  const tell = (p, label, extra) => { try { window.dispatchEvent(new CustomEvent('vellora:pdf-progress', { detail: Object.assign({ p, label }, extra || {}) })); } catch (_) {} };
+  async function build(book, key, onStep) {
     bindLibs(); key = templateFor(book, key); const T = TEMPLATES[key];
     const doc = await PDFDocument.create(); doc.registerFontkit(fontkit);
-    const F = {}; for (const k of new Set([T.body, T.it, T.disp, T.dispIt, T.label, 'dms']))
-      F[k] = await doc.embedFont(await bytes(FONT_BASE + FONTS[k]), { subset: true });
+    const F = {}, faces = [...new Set([T.body, T.it, T.disp, T.dispIt, T.label, 'dms'])]; let got = 0;
+    for (const k of faces) { F[k] = await doc.embedFont(await bytes(FONT_BASE + FONTS[k]), { subset: true }); if (onStep) onStep(++got / faces.length); }
     const body = F[T.body], it = F[T.it], disp = F[T.disp], dispIt = F[T.dispIt], label = F[T.label];
     const logo = book.logo ? await doc.embedPng(await bytes(book.logo)) : null;
     const INK = col(T.ink), SOFT = col(T.soft), ACC = col(T.accent), X = T.m.x, TW = W - 2 * X;
@@ -463,9 +465,10 @@
   ];
   let libsReady = null;
   function loadLibs() {
+    let loaded = 0;
     return libsReady || (libsReady = LIBS.reduce((chain, src) => chain.then(() => new Promise((ok, fail) => {
       const s = document.createElement('script'); s.src = src; s.async = true; s.crossOrigin = 'anonymous';
-      s.onload = ok; s.onerror = () => { libsReady = null; fail(Error('Could not load the PDF tools. Check your connection and try again.')); };
+      s.onload = () => { tell(.04 + .26 * (++loaded / LIBS.length), 'Loading the PDF tools'); ok(); }; s.onerror = () => { libsReady = null; fail(Error('Could not load the PDF tools. Check your connection and try again.')); };
       document.head.appendChild(s);
     })), Promise.resolve()));
   }
@@ -523,17 +526,19 @@
     const d = picker(), go = d.querySelector('.vpdf-go'), status = d.querySelector('.vpdf-status'), b = current;
     const chosen = d.querySelector('input[name="vpdfStyle"]:checked'), key = chosen ? chosen.value : 'classic';
     if (!b || !String(b.manuscript_content || '').trim()) { status.textContent = 'This book has no text to make a PDF from.'; return; }
-    go.disabled = true; go.textContent = 'Preparing your edition…'; status.textContent = '';
+    go.disabled = true; go.textContent = 'Preparing your edition…'; status.textContent = ''; tell(.03, 'Preparing your edition');
     try {
       await loadLibs();
-      const book = bookFor(b), style = templateFor(book, key), bytes = await build(book, style);
+      tell(.32, 'Setting the type');
+      const book = bookFor(b), style = templateFor(book, key), bytes = await build(book, style, f => tell(.32 + .48 * f, f < 1 ? 'Setting the type' : 'Binding the pages'));
+      tell(.94, 'Saving your book');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       a.download = slug(book.title) + '-vellora-' + style + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 8000);
       if (style !== 'poetry') try { localStorage.setItem(STYLE_KEY, style); } catch (_) {}
-      status.textContent = 'Your ' + TEMPLATES[style].name + ' is downloading.';
+      status.textContent = 'Your ' + TEMPLATES[style].name + ' is downloading.'; tell(1, 'Saved', { done: true });
     } catch (e) {
-      console.warn('VELLORA PDF:', e); status.textContent = (e && /PDF tools/.test(e.message)) ? e.message : 'Could not make the PDF on this device. Please try again.';
+      console.warn('VELLORA PDF:', e); tell(0, '', { error: true }); status.textContent = (e && /PDF tools/.test(e.message)) ? e.message : 'Could not make the PDF on this device. Please try again.';
     } finally { go.disabled = false; go.textContent = 'Download PDF'; }
   }
   /* The button sits next to "Save for offline" and shows for the same books: those written on VELLORA. */
