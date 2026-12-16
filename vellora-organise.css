@@ -1,0 +1,17 @@
+/* VELLORA organised home page: chapter labels, two heading sizes, and one "Continue Reading".
+   Works with vellora-organise.js. Remove both files and the page returns to its old order. */
+
+/* ---------- Chapter labels ---------- */
+.vo-chapter { display: flex; align-items: center; gap: 16px; width: 100%; margin: clamp(56px, 8vw, 104px) 0 0;
+  font: 700 .72rem var(--ui); letter-spacing: .34em; text-transform: uppercase; color: var(--accent); }
+.vo-chapter b { font: 600 1.7rem/1 var(--display); letter-spacing: 0; }
+.vo-chapter::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), transparent); }
+.vo-chapter[hidden] { display: none; }
+
+/* ---------- Two heading sizes: one for the main sections, one for the sections inside them ---------- */
+.vo-on #submitInvite h2 { font-size: clamp(2.1rem, 1.55rem + 2.25vw, 3.6rem) !important; }
+.vo-on #vxToday h2, .vo-on #continueHome h2 { font-size: clamp(1.7rem, 1.37rem + 1.37vw, 2.6rem) !important; }
+
+/* ---------- One "Continue Reading": the bar under the featured stories. The copy inside My Shelf is tucked away. ---------- */
+.vo-on #myShelf #continue, .vo-on #myShelf .shelf-jump a[href="#continue"] { display: none !important; }
+.vo-on #continueHome { padding-block: clamp(20px, 3vw, 40px) !important; }
