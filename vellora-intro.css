@@ -106,7 +106,7 @@
 /* ---------- Stage 2: the landing waits, fully still, until the film hands over ---------- */
 #landing.vi-wait *, #landing.vi-wait::before, #landing.vi-wait::after { animation-play-state: paused !important; }
 /* while the film plays, the page behind it is neither drawn nor animated, so the film has the device to itself */
-html.vi-playing body > *:not(#vintro), html.vi-playing body > *:not(#vintro) * { animation-play-state: paused !important; }
+html.vi-playing body > *:not(#vintro):not(dialog), html.vi-playing body > *:not(#vintro):not(dialog) *:not(dialog):not(dialog *) { animation-play-state: paused !important; }
 html.vi-playing body > *:not(#vintro):not(dialog) { visibility: hidden !important; }
 html.vi-playing dialog { visibility: visible !important; }
 
