@@ -1,5 +1,5 @@
 /* VELLORA cinematic opening.
-   Stage 1: a seven-second 3D film on the first visit (vellora-intro.js builds and drives it).
+   Stage 1: a seven-second 3D film each time VELLORA is opened (vellora-intro.js builds and drives it).
    Stage 2: the existing landing screen, held still until the film hands over to it.
    Stage 3: the existing split, with a short lead-in when "Open the World" is pressed.
    Remove this file and vellora-intro.js and the opening is exactly as it was before. */
@@ -7,10 +7,13 @@
 /* ---------- Stage 1: the film ---------- */
 #vintro { position: fixed; inset: 0; z-index: 140; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #fdf8ea 0%, #f3e9d2 48%, #dfcfab 100%); contain: strict; touch-action: none; }
 /* the night that spreads from the book, and the last flood of ink from the centre of the screen */
-#vintro .vi-night { position: absolute; inset: 0; overflow: hidden; visibility: hidden; background: radial-gradient(ellipse at 50% 44%, #2b2018 0%, #17100c 55%, #0e0907 100%); will-change: clip-path; }
-#vintro .vi-flood { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 44%, #2b2018 0%, #17100c 55%, #0e0907 100%); will-change: clip-path, opacity; }
-#vintro .vi-light { position: absolute; left: 50%; top: 46%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, rgba(214, 170, 96, .34) 0%, rgba(150, 104, 50, .16) 22%, rgba(60, 40, 22, 0) 52%); will-change: opacity; }
+#vintro .vi-night, #vintro .vi-flood { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); will-change: transform;
+  background: radial-gradient(circle, #2b2018 0%, #17100c 46%, #0e0907 82%); box-shadow: 0 0 0 .8px rgba(230, 196, 128, .9), 0 0 9px 1px rgba(230, 196, 128, .45); }
+#vintro .vi-flood { z-index: 4; }
+#vintro .vi-rise { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #17100c; will-change: opacity; }
+/* the warm light and the shafts are painted into the night itself, so they cost nothing while it moves */
+#vintro .vi-light { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; pointer-events: none;
+  background: radial-gradient(circle, rgba(214, 170, 96, .34) 0%, rgba(150, 104, 50, .16) 22%, rgba(60, 40, 22, 0) 52%); }
 #vintro .vi-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 46%, rgba(6, 4, 2, .62) 100%); }
 #vintro .vi-stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 50%; }
 #vintro .vi-cam, #vintro .vi-book, #vintro .vi-cover, #vintro .vi-leaf { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform; }
@@ -49,13 +52,12 @@
 #vintro .vi-spill { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255, 232, 178, .5) 0%, rgba(224, 178, 100, .2) 30%, rgba(224, 178, 100, 0) 62%); }
 #vintro .vi-in::before { content: ""; position: absolute; inset: 7%; border: 1px solid rgba(160, 122, 58, .5); }
 #vintro .vi-in::after { content: "V"; position: absolute; left: 0; right: 0; top: 50%; margin-top: -.6em; text-align: center; font: 500 2.6em/1.2 "Cormorant Garamond", Georgia, serif; color: rgba(160, 122, 58, .38); }
-#vintro .vi-sweep { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: linear-gradient(104deg, transparent 40%, rgba(255, 226, 160, .5) 49%, rgba(255, 244, 214, .7) 50%, rgba(255, 226, 160, .5) 51%, transparent 60%) 135% 0 / 260% 100% no-repeat; }
+#vintro .vi-sweep { position: absolute; left: 0; top: 0; height: 100%; z-index: 3; pointer-events: none; opacity: 0; will-change: transform, opacity; background: linear-gradient(104deg, transparent 40%, rgba(255, 226, 160, .5) 49%, rgba(255, 244, 214, .7) 50%, rgba(255, 226, 160, .5) 51%, transparent 60%); }
 
-/* shafts of warm light turning slowly behind the book */
-#vintro .vi-rays { position: absolute; left: 50%; top: 46%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; pointer-events: none; opacity: 0; will-change: transform, opacity;
+/* shafts of warm light behind the book */
+#vintro .vi-rays { position: absolute; left: 7.5%; top: 7.5%; width: 85%; height: 85%; pointer-events: none; opacity: .9;
   background: repeating-conic-gradient(from 0deg, rgba(236, 200, 132, 0) 0deg, rgba(236, 200, 132, .085) 3.5deg, rgba(236, 200, 132, 0) 8deg, rgba(236, 200, 132, .04) 13deg, rgba(236, 200, 132, 0) 19deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%); mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%); animation: vi-turn 70s linear infinite; }
-@keyframes vi-turn { to { transform: rotate(360deg); } }
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%); mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%); }
 
 /* the thickness of the book: spine, the edges of the page block, and a ribbon */
 #vintro .vi-side { position: absolute; backface-visibility: visible; }
@@ -71,9 +73,8 @@
 #vintro .vi-strip.vi-last::after { right: 45%; }
 #vintro .vi-strip > .vi-sh { position: absolute; inset: 0; z-index: 1; background: #2a1a0e; opacity: 0; pointer-events: none; }
 
-/* light on the flying pages, and depth: far pages go soft */
-#vintro .vi-gl { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(102deg, transparent 26%, rgba(255, 247, 224, .85) 50%, transparent 72%); }
-#vintro.vi-dof .vi-page.vi-far:not(.vi-flat) { filter: blur(2.2px); }
+/* light on the flying pages; far pages sit in shadow */
+#vintro .vi-gl { position: absolute; inset: 0; pointer-events: none; opacity: 0; will-change: opacity; background: linear-gradient(102deg, transparent 26%, rgba(255, 247, 224, .85) 50%, transparent 72%); }
 #vintro .vi-mote { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255, 238, 196, .95), rgba(217, 182, 115, 0) 70%); animation: vi-twinkle 2.6s ease-in-out infinite alternate; }
 @keyframes vi-twinkle { from { opacity: .15; } to { opacity: .85; } }
@@ -85,8 +86,6 @@
 #vintro .vi-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 236, 190, .95), rgba(217, 182, 115, 0) 70%); animation: vi-float linear infinite; }
 @keyframes vi-float { 0% { transform: translate3d(0, 20px, 0) scale(var(--s, 1)); opacity: 0; } 15% { opacity: var(--o, .6); } 85% { opacity: var(--o, .6); } 100% { transform: translate3d(var(--dx, 10px), -70px, 0) scale(var(--s, 1)); opacity: 0; } }
 
-#vintro .vi-ring { position: absolute; z-index: 5; display: none; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(230, 196, 128, .9); box-shadow: 0 0 22px rgba(230, 196, 128, .55), inset 0 0 22px rgba(230, 196, 128, .3); }
-#vintro.vi-lite .vi-ring { box-shadow: none; }
 
 /* on the ivory stage the dust is a deeper gold, so it still reads */
 #vintro.vi-day .vi-dust i, #vintro.vi-day .vi-mote { background: radial-gradient(circle, rgba(160, 118, 48, .9), rgba(160, 118, 48, 0) 70%); }
@@ -102,11 +101,14 @@
 /* lighter version for slow devices: no soft shadows */
 #vintro.vi-lite .vi-page .vi-paper, #vintro.vi-lite .vi-back { box-shadow: none; }
 #vintro.vi-lite .vi-rays, #vintro.vi-lite .vi-mote, #vintro.vi-lite .vi-gl { display: none; }
-#vintro.vi-lite .vi-page { filter: none !important; }
 #vintro.vi-out-now { transition: opacity .5s ease; opacity: 0 !important; pointer-events: none; }
 
 /* ---------- Stage 2: the landing waits, fully still, until the film hands over ---------- */
 #landing.vi-wait *, #landing.vi-wait::before, #landing.vi-wait::after { animation-play-state: paused !important; }
+/* while the film plays, the page behind it is neither drawn nor animated, so the film has the device to itself */
+html.vi-playing body > *:not(#vintro), html.vi-playing body > *:not(#vintro) * { animation-play-state: paused !important; }
+html.vi-playing body > *:not(#vintro):not(dialog) { visibility: hidden !important; }
+html.vi-playing dialog { visibility: visible !important; }
 
 /* ---------- Stage 3: a short lead-in, then the existing split ---------- */
 #landing .vi-bloom { position: absolute; z-index: 4; left: 50%; bottom: 12%; width: 46vmin; height: 46vmin; margin: 0 0 -23vmin -23vmin; border-radius: 50%; pointer-events: none; opacity: 0;
