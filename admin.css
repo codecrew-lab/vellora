@@ -305,3 +305,12 @@ html,body{min-width:320px;max-width:100%;overflow-x:clip}
 .review-status-pending{color:#e5c18b}.review-status-approved{color:#b8d2b1}.review-status-rejected{color:#efb0a1}
 .book-review-row .submission-actions{min-width:170px}
 @media(max-width:700px){.book-review-row .submission-actions{grid-template-columns:1fr 1fr}.book-review-row .submission-actions button:last-child{grid-column:1/-1}}
+
+/* Book reviews: pending, approved and rejected shown as separate groups */
+.review-group{margin-top:22px}.review-group:first-child{margin-top:6px}
+.review-group-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 14px;padding:0 0 10px;margin-bottom:12px;border-bottom:1px solid rgba(201,173,116,.35)}
+.review-group-head h3{margin:0;font-size:1.02rem;letter-spacing:.02em}
+.review-group-head h3 span{display:inline-block;min-width:1.7em;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;text-align:center;vertical-align:middle}
+.review-group-head small{opacity:.7}
+.review-group-pending .review-group-head h3{color:#e5c18b}.review-group-approved .review-group-head h3{color:#b8d2b1}.review-group-rejected .review-group-head h3{color:#efb0a1}
+.review-group .submission-row+.submission-row{margin-top:12px}
