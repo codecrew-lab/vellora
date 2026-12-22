@@ -239,7 +239,8 @@
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       $('#doneBook').textContent = d.title + ' · ' + d.author;
       try { window.dispatchEvent(new CustomEvent('vellora:submitted', { detail: { title: d.title, author: d.author, genre: String(values.get('genre') || ''), method: selected, trackingCode } })); } catch (_) {}
-      $('#doneText').textContent = (selected === 'pdf' ? 'Your original PDF has been received securely. ' : 'Your chapters have been formatted into a book and received securely. ') + 'Your manuscript is waiting for private review. Save this private tracking code to check its status later: ' + trackingCode;
+      $('#doneText').textContent = selected === 'pdf' ? 'Your original PDF has been received securely.' : 'Your chapters have been formatted into a book and received securely.';
+      showTracking(trackingCode, d.title, d.author, client);
       form.hidden = true; done.hidden = false; done.focus(); window.scrollTo(0, 0);
       form.reset(); validPdf = null; fileCard.hidden = true; chapters = [{ title: 'Chapter 1', content: '' }]; activeIndex = 0; titleInput.value = 'Chapter 1'; body.value = ''; saveState.textContent = '';
       setStatus('');
@@ -249,7 +250,29 @@
       busy = false; form.classList.remove('is-busy'); updateMethod(); renderList();
     }
   });
-  $('#submitAnother').addEventListener('click', () => { done.hidden = true; landing.hidden = false; history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); });
+  /* The tracking code gets its own card: large, copyable, with its live status. Only its hash ever reaches the server. */
+  let trackInfo = null;
+  function showTracking(code, title, author, client) {
+    trackInfo = { code, title, author };
+    $('#trackCode').textContent = code; $('#trackPill').textContent = 'Waiting for private review'; $('#doneTrack').hidden = false;
+    let saved = false; try { saved = String(localStorage.getItem('vellora.mysubmissions.v1') || '').includes(code); } catch (_) {}
+    const note = $('#trackSaved'); note.textContent = saved ? '✓ Saved on this device' : 'Not saved on this device · copy or download it now'; note.classList.toggle('warn', !saved);
+    try { client.rpc('submission_status', { code }).then(r => { const row = Array.isArray(r.data) ? r.data[0] : r.data; if (r.error || !row || !trackInfo || trackInfo.code !== code) return; const st = String(row.status || '').toLowerCase(); $('#trackPill').textContent = st === 'approved' || st === 'published' ? 'Approved' : st === 'rejected' ? 'Not accepted' : 'Waiting for private review'; }).catch(() => {}); } catch (_) {}
+  }
+  $('#trackCopy').addEventListener('click', async e => {
+    if (!trackInfo) return; const b = e.currentTarget; let ok = false;
+    try { await navigator.clipboard.writeText(trackInfo.code); ok = true; } catch (_) { try { const t = document.createElement('textarea'); t.value = trackInfo.code; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (_) {} }
+    b.textContent = ok ? 'Copied' : 'Copy was blocked'; setTimeout(() => { b.textContent = 'Copy code'; }, 1800);
+  });
+  $('#trackDownload').addEventListener('click', () => {
+    if (!trackInfo) return;
+    const text = 'VELLORA · private tracking code\r\n\r\nBook: ' + trackInfo.title + '\r\nAuthor: ' + trackInfo.author + '\r\nSent: ' + new Date().toLocaleString() + '\r\n\r\nTracking code: ' + trackInfo.code + '\r\n\r\nTo check your book: open VELLORA, choose Submit Your Book, and enter this code under "Have a tracking code?".\r\nKeep this file private. Anyone with the code can see the status of this submission.\r\n';
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+    a.href = url; a.download = 'VELLORA-tracking-code.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+  const openSubs = () => { const s = document.getElementById('vxSubs'); if (s) { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; } return false; };
+  $('#trackOpen').addEventListener('click', () => { done.hidden = true; landing.hidden = false; history.replaceState(null, '', location.pathname); if (!openSubs()) { let n = 0; const t = setInterval(() => { if (openSubs() || ++n > 20) clearInterval(t); }, 150); } });
+  $('#submitAnother').addEventListener('click', () => { $('#doneTrack').hidden = true; trackInfo = null; done.hidden = true; landing.hidden = false; history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); });
   window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ------------------------------------------------------------ start */
