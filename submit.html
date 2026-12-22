@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cover-themes.css?v=20261202-original-manuscript">
-<link rel="stylesheet" href="author-studio.css?v=20261206-studio4">
+<link rel="stylesheet" href="author-studio.css?v=20261222-track1">
 <link rel="stylesheet" href="vellora-covers.css?v=20261208-d2-bound">
 <script src="vellora-safety.js?v=20261209-safe4" async></script></head>
 <body>
@@ -124,8 +124,14 @@
     <span class="as-kicker">Submission received</span>
     <h2 id="doneTitle">Your story is with the VELLORA editors.</h2>
     <p id="doneText"></p>
+    <div class="as-track" id="doneTrack" hidden>
+      <div class="as-track-top"><span class="as-kicker">Your private tracking code</span><span class="as-track-pill"><i aria-hidden="true"></i><span id="trackPill">Waiting for private review</span></span></div>
+      <code id="trackCode"></code>
+      <div class="as-track-actions"><button type="button" class="as-btn" id="trackCopy">Copy code</button><button type="button" class="as-ghost" id="trackDownload">Download as a file</button><span class="as-track-saved" id="trackSaved" role="status"></span></div>
+      <p class="as-track-hint">Come back to Submit Your Book on this device and your book’s status appears by itself. On another device, enter this code.</p>
+    </div>
     <dl class="as-done-meta"><div><dt>Book</dt><dd id="doneBook"></dd></div><div><dt>Status</dt><dd>Waiting for private review</dd></div></dl>
-    <div class="as-done-actions"><a class="as-btn" href="index.html#home">Back to the Library</a><button type="button" class="as-ghost" id="submitAnother">Submit another book</button></div>
+    <div class="as-done-actions"><button type="button" class="as-btn" id="trackOpen">Track this submission</button><a class="as-ghost as-ghost-link" href="index.html#home">Back to the Library</a><button type="button" class="as-ghost" id="submitAnother">Submit another book</button></div>
   </section>
 </main>
 <footer class="as-foot">© 2026 VELLORA · A beautiful world where stories come to life.<br><a href="about.html">About</a> · <a href="trust.html">Trust &amp; Safety</a> · <a href="trust.html" data-vellora-safety>Safety check</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></footer>
@@ -150,7 +156,7 @@ pages.forEach((s,i)=>{let p=6+i*2,q=p+1;kids.push(p+" 0 R");o[p]="<< /Type /Page
 o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let out="%PDF-1.4\n",off=[0];for(let i=1;i<o.length;i++){off[i]=out.length;out+=i+" 0 obj\n"+o[i]+"\nendobj\n"}let x=out.length;out+="xref\n0 "+o.length+"\n0000000000 65535 f \n";for(let i=1;i<o.length;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";out+="trailer\n<< /Size "+o.length+" /Root 1 0 R /Info << /Title ("+esc(title)+") /Author ("+esc(author)+") /Creator (VELLORA Editions) >> >>\nstartxref\n"+x+"\n%%EOF";return new Blob([out],{type:"application/pdf"});
 }
 </script>
-<script src="author-studio.js?v=20261207-eco1"></script>
+<script src="author-studio.js?v=20261222-track1"></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20261211-story3"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
 </body>
 </html>
