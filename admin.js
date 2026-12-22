@@ -203,7 +203,7 @@ async function loadBookReviews(){if(!sessionToken)return;const box=$("#bookRevie
 function renderBookReviews(){
  const box=$("#bookReviewList"),count=$("#bookReviewCount"),filter=$("#bookReviewStatusFilter")?.value||"all";
  const counts={pending:0,approved:0,rejected:0};bookReviewCache.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++});
- if(count)count.textContent=bookReviewCache.length+" total · "+counts.pending+" pending · "+counts.approved+" approved · "+counts.rejected+" rejected";
+ if(count)count.textContent=counts.pending+" pending · "+counts.approved+" approved · "+counts.rejected+" rejected";
  const rows=bookReviewCache.filter(r=>filter==="all"||r.status===filter);
  if(!rows.length){box.innerHTML='<p class="admin-note">'+(filter==="all"?"No reviews have been submitted yet.":'No '+escapeHtml(filter)+' reviews in history.')+'</p>';return}
  const rowHtml=r=>{
