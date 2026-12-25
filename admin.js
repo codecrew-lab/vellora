@@ -37,7 +37,7 @@ o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let
 }
 function status(el,msg,kind){el.textContent=msg;el.className="admin-status"+(kind?" "+kind:"")}
 function lock(){sessionToken="";try{localStorage.removeItem(SESSION_KEY)}catch(_){}$("#loginPanel").classList.remove("admin-hidden");$("#dashboard").classList.add("admin-hidden");$("#loginForm").reset()}
-function unlock(token){sessionToken=token;$("#loginPanel").classList.add("admin-hidden");$("#dashboard").classList.remove("admin-hidden");status($("#adminStatus"),"Private publishing workspace unlocked. Session valid for 7 days.","success");loadSeries().then(loadBooks);loadSubmissions();loadBookReviews();loadQualityReports()}
+function unlock(token){sessionToken=token;$("#loginPanel").classList.add("admin-hidden");$("#dashboard").classList.remove("admin-hidden");status($("#adminStatus"),"Private publishing workspace unlocked. Session valid for 7 days.","success");loadSeries().then(loadBooks);loadSubmissions();loadBookReviews();loadQualityReports();loadSuggestions()}
 async function callApi(body,token){const headers={};if(token)headers["X-Vellora-Admin-Session"]=token;const isForm=body instanceof FormData;if(!isForm)headers["Content-Type"]="application/json";const response=await fetch(API,{method:"POST",headers,body:isForm?body:JSON.stringify(body)});let data={};try{data=await response.json()}catch(_){}if(!response.ok){const err=new Error(data.error||"The request could not be completed.");err.status=response.status;throw err}return data}
 async function restore(){let s;try{s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){}if(!s||!s.token||!s.expiresAt||s.expiresAt<=Date.now()){lock();return}unlock(s.token);try{const renewed=await callApi({action:"verify"},s.token);const saved={token:renewed.token||s.token,expiresAt:Number(renewed.expiresAt)||s.expiresAt};sessionToken=saved.token;localStorage.setItem(SESSION_KEY,JSON.stringify(saved));status($("#adminStatus"),"Admin Hub unlocked on this device. Your 7-day sign-in is renewed while you use it.","success")}catch(err){if(err.status===401||err.status===403){lock();return}status($("#adminStatus"),"Your saved sign-in is kept on this device. Reconnecting to the admin service…","error")}}
 function expireAdminSession(message){lock();status($("#loginStatus"),message||"Your admin session is invalid or expired. Please sign in again.","error")}
@@ -260,6 +260,48 @@ function renderQualityReports(){const box=$("#qualityReportList"),count=$("#qual
 $("#refreshQualityReports")?.addEventListener("click",loadQualityReports);
 $("#qualityReportFilter")?.addEventListener("change",renderQualityReports);
 $("#qualityReportList")?.addEventListener("click",async e=>{const del=e.target.closest("[data-delete-quality-report]");if(del){const card=del.closest("[data-quality-report-id]");if(!card)return;if(!confirm("Permanently delete this reader report? This cannot be undone."))return;del.disabled=true;del.textContent="Deleting…";try{await callApi({action:"delete-quality-report",id:card.dataset.qualityReportId},sessionToken);status($("#adminStatus"),"Book quality report deleted.","success");await loadQualityReports()}catch(err){status($("#adminStatus"),err.message,"error");del.disabled=false;del.textContent="Delete"}return}const button=e.target.closest("[data-save-quality-report]");if(!button)return;const card=button.closest("[data-quality-report-id]");if(!card)return;const id=card.dataset.qualityReportId,statusValue=card.querySelector("[data-quality-status]")?.value,note=card.querySelector("[data-quality-note]")?.value||"";button.disabled=true;button.textContent="Saving…";try{await callApi({action:"update-quality-report",id,status:statusValue,admin_note:note},sessionToken);status($("#adminStatus"),"Book quality report updated successfully.","success");await loadQualityReports()}catch(err){status($("#adminStatus"),err.message,"error");button.disabled=false;button.textContent="Save"}});
+
+/* Story title ideas: private suggestions sent from submit.html#suggest. */
+let suggestionCache=[];
+const SUGGESTION_STATES=[["new","New"],["planned","Planned"],["written","Written"],["declined","Declined"]];
+async function loadSuggestions(){
+ if(!sessionToken)return;const box=$("#suggestionList");if(!box)return;box.textContent="Loading title ideas…";
+ try{const r=await callApi({action:"list-story-suggestions"},sessionToken);suggestionCache=r.suggestions||[];renderSuggestions()}
+ catch(err){box.textContent=err.message;$("#suggestionCount").textContent="Ideas could not be loaded";if(err.status===401)expireAdminSession(err.message)}
+}
+function renderSuggestions(){
+ const box=$("#suggestionList"),filter=$("#suggestionFilter").value,q=$("#suggestionSearch").value.trim().toLowerCase();
+ const n=s=>suggestionCache.filter(x=>x.status===s).length;
+ $("#suggestionCount").textContent=n("new")+" new · "+n("planned")+" planned · "+n("written")+" written · "+n("declined")+" declined";
+ const rows=suggestionCache.filter(s=>(filter==="all"||s.status===filter)&&(!q||[s.title,s.idea,s.suggested_by,s.genre].join(" ").toLowerCase().includes(q)));
+ if(!rows.length){box.innerHTML='<p class="vq-admin-empty">'+(suggestionCache.length?"No ideas match this view.":"No title ideas yet. New suggestions from readers will appear here.")+'</p>';return}
+ box.innerHTML=rows.map(s=>'<article class="vq-admin-card" data-suggestion-id="'+escapeHtml(s.id)+'"><div class="vq-admin-top"><div><strong>'+escapeHtml(s.title)+'</strong><div class="vq-admin-meta">'+escapeHtml(s.genre||"Any genre")+' · '+(s.suggested_by?'Suggested by '+escapeHtml(s.suggested_by):'No name given')+' · '+new Date(s.submitted_at).toLocaleString()+'</div></div></div>'+(s.idea?'<p class="vq-admin-details">'+escapeHtml(s.idea)+'</p>':'')+'<div class="vq-admin-controls"><select data-suggestion-status aria-label="Status of this idea">'+SUGGESTION_STATES.map(o=>'<option value="'+o[0]+'"'+(s.status===o[0]?' selected':'')+'>'+o[1]+'</option>').join("")+'</select><input data-suggestion-note maxlength="1000" value="'+escapeHtml(s.admin_note||"")+'" placeholder="Private note (optional)" aria-label="Private note"><button type="button" data-save-suggestion>Save</button><button type="button" data-write-suggestion>Write this book</button><button type="button" data-delete-suggestion>Delete</button></div></article>').join("");
+}
+/* Opens a brand-new book with the suggested title and genre filled in. */
+function writeSuggestion(s){
+ const form=$("#bookForm");
+ if(!form.hidden&&!confirm("A book is already open in the studio. Start a new one and lose any unsaved changes?"))return;
+ $("#cancelSubmissionReview").click();editingId=null;
+ document.querySelector('[data-open-creation="normal"]').click();
+ form.elements.namedItem("title").value=s.title;if(s.genre)form.elements.namedItem("genre").value=s.genre;
+ form.dispatchEvent(new Event("input"));
+ status($("#adminStatus"),'New book started from the idea "'+s.title+'".',"success");
+}
+$("#refreshSuggestions").addEventListener("click",loadSuggestions);
+$("#suggestionFilter").addEventListener("change",renderSuggestions);
+$("#suggestionSearch").addEventListener("input",renderSuggestions);
+$("#suggestionList").addEventListener("click",async e=>{
+ const button=e.target.closest("button"),card=e.target.closest("[data-suggestion-id]");if(!button||!card)return;
+ const id=card.dataset.suggestionId,row=suggestionCache.find(x=>x.id===id);if(!row)return;
+ if(button.matches("[data-write-suggestion]")){writeSuggestion(row);return}
+ const remove=button.matches("[data-delete-suggestion]");
+ if(remove&&!confirm('Permanently delete the idea "'+row.title+'"? This cannot be undone.'))return;
+ button.disabled=true;
+ try{
+  await callApi(remove?{action:"delete-story-suggestion",id}:{action:"update-story-suggestion",id,status:card.querySelector("[data-suggestion-status]").value,admin_note:card.querySelector("[data-suggestion-note]").value},sessionToken);
+  status($("#adminStatus"),(remove?"Title idea deleted: ":"Title idea saved: ")+row.title,"success");await loadSuggestions();
+ }catch(err){status($("#adminStatus"),err.message,"error");button.disabled=false}
+});
 
 restore();
 setTimeout(()=>{

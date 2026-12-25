@@ -18,6 +18,7 @@
     { id: 'drafts', label: 'Draft Studio', icon: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', title: 'Draft Studio', note: 'Private editions in progress. Nothing here is public until you publish it.' },
     { id: 'compose', label: 'Add New Book', icon: 'M12 5v14M5 12h14', title: 'Publishing Studio', note: 'Create a new VELLORA edition, or finish the one you are editing.' },
     { id: 'submissions', label: 'Submissions', icon: 'M4 7l8 6 8-6M4 7v10h16V7z', title: 'Reader submissions', note: 'Manuscripts sent by authors, waiting for your review.', count: '#submissionCount' },
+    { id: 'ideas', label: 'Title Ideas', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z', title: 'Story title ideas', note: 'Titles suggested by readers. Plan them, write them or decline them.', count: '#suggestionCount' },
     { id: 'reviews', label: 'Review Moderation', icon: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z', title: 'Review moderation', note: 'Reader reviews wait here until you approve them.', count: '#bookReviewCount' },
     { id: 'quality', label: 'Quality Reports', icon: 'M12 3l9 16H3zM12 10v4M12 17h.01', title: 'Book quality reports', note: 'Private reader reports about typos, missing chapters and formatting.', count: '#qualityReportCount' }
   ];
@@ -64,6 +65,7 @@
     drafts: ['#bookManagement'],
     compose: ['.creation-type-chooser', '#bookForm', '#adminStatus', '#dashboard > .admin-top'],
     submissions: ['#submissionManagement'],
+    ideas: ['#suggestionManagement'],
     reviews: ['#bookReviewManagement'],
     quality: ['#bookQualityManagement']
   };
@@ -104,7 +106,7 @@
     const open = e.target.closest('[data-av-open]');
     if (open) { const b = document.querySelector('[data-open-creation="' + open.dataset.avOpen + '"]'); b && b.click(); return; }
     if (e.target.closest('[data-av-refresh]')) {
-      ({ overview: ['#refreshBooks', '#refreshSubmissions', '#refreshBookReviews', '#refreshQualityReports'], published: ['#refreshBooks'], drafts: ['#refreshBooks'], compose: ['#refreshBooks'], submissions: ['#refreshSubmissions'], reviews: ['#refreshBookReviews'], quality: ['#refreshQualityReports'] })[current]
+      ({ overview: ['#refreshBooks', '#refreshSubmissions', '#refreshSuggestions', '#refreshBookReviews', '#refreshQualityReports'], published: ['#refreshBooks'], drafts: ['#refreshBooks'], compose: ['#refreshBooks'], submissions: ['#refreshSubmissions'], ideas: ['#refreshSuggestions'], reviews: ['#refreshBookReviews'], quality: ['#refreshQualityReports'] })[current]
         .forEach(sel => { const b = $(sel); b && b.click(); });
       toast('Refreshing…');
     }
@@ -144,7 +146,7 @@
     bars.setAttribute('aria-label', 'Catalogue: ' + pub + ' published, ' + (total - pub) + ' drafts, ' + feat + ' featured, ' + rec + ' recommended');
     bars.innerHTML = total ? '<div class="av-split-bar"><i class="pub" style="width:' + pct(pub) + '%"></i><i class="dra" style="width:' + (100 - pct(pub)) + '%"></i></div><div class="av-split-legend"><span class="pub">Published ' + pct(pub) + '%</span><span class="dra">Drafts ' + (100 - pct(pub)) + '%</span><span>Featured ' + feat + '</span><span>Recommended ' + rec + '</span></div>' : '';
   }
-  ['#submissionCount', '#bookReviewCount', '#qualityReportCount', '#statTotal', '#statDrafts', '#statPublished', '#statFeatured', '#statRecommended'].forEach(sel => {
+  ['#submissionCount', '#suggestionCount', '#bookReviewCount', '#qualityReportCount', '#statTotal', '#statDrafts', '#statPublished', '#statFeatured', '#statRecommended'].forEach(sel => {
     const el = $(sel); el && new MutationObserver(syncCounts).observe(el, { childList: true, characterData: true, subtree: true });
   });
 
