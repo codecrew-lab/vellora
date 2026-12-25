@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cover-themes.css?v=20261202-original-manuscript">
 <link rel="stylesheet" href="author-studio.css?v=20261222-track1">
+<link rel="stylesheet" href="suggest-title.css?v=20261225-suggest1">
 <link rel="stylesheet" href="vellora-covers.css?v=20261208-d2-bound">
 <script src="vellora-safety.js?v=20261209-safe4" async></script></head>
 <body>
@@ -29,6 +30,7 @@
       <span class="as-kicker">VELLORA Author Studio</span>
       <h1 id="asHeadline">Your story deserves to be read.</h1>
       <p>Every great story begins with an imagination. Give yours a place in the world.</p>
+      <a class="sg-jump" href="#suggest"><span>Only have a title?</span><b>Suggest a story title ↓</b></a>
     </div>
     <div class="as-ways">
       <button type="button" class="as-way" data-way="pdf">
@@ -47,6 +49,34 @@
       </button>
     </div>
     <p class="as-fine">Every submission is reviewed privately by the VELLORA editors before anything appears in the public Library. Please submit only work you own or have permission to share.</p>
+
+    <!-- A title idea only: private, read in the Admin Hub -->
+    <section class="sg" id="suggest" aria-labelledby="suggestTitle">
+      <div class="sg-copy">
+        <span class="as-kicker">Option C</span>
+        <h2 id="suggestTitle">Suggest a story title</h2>
+        <p>No book needed. Tell us the story you wish you could read, and it goes straight to the VELLORA team.</p>
+        <div class="sg-book" aria-hidden="true"><div class="cover cover-nocturne" id="suggestCover"><em>Any genre</em><b>Your title here</b><small>VELLORA</small></div></div>
+      </div>
+      <div>
+        <form id="suggestForm" class="sg-form" novalidate>
+          <label>Story title<input name="title" required maxlength="120" autocomplete="off"></label>
+          <div class="sg-pair">
+            <label><span>Genre <small>(optional)</small></span><select name="genre"><option value="">Any genre</option><option>Fantasy</option><option>Romance</option><option>Mystery</option><option>Thriller</option><option>Horror</option><option>Science Fiction</option><option>Adventure</option><option>Drama</option><option>Historical Fiction</option><option>Poetry</option><option>Children’s Fiction</option><option>Young Adult</option><option>Non-fiction</option></select></label>
+            <label><span>Your first name or pen name <small>(optional)</small></span><input name="suggested_by" maxlength="60" autocomplete="off"></label>
+          </div>
+          <label><span class="sg-row"><span>What could it be about? <small>(optional)</small></span><small id="suggestLeft" aria-hidden="true">0 / 600</small></span><textarea name="idea" maxlength="600" rows="4"></textarea></label>
+          <label class="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <p id="suggestStatus" class="sg-status" role="status" aria-live="polite"></p>
+          <div class="sg-send"><button type="submit" class="as-btn">Send my title</button><p>Only the VELLORA team sees this. Please don’t add phone numbers, addresses or other private details.</p></div>
+        </form>
+        <div id="suggestThanks" class="sg-thanks" tabindex="-1" hidden>
+          <h3 id="suggestSent"></h3>
+          <p>Your title is with the VELLORA team. We can’t promise every idea becomes a book, but thank you for sharing yours.</p>
+          <button type="button" class="as-ghost" id="suggestAgain">Suggest another title</button>
+        </div>
+      </div>
+    </section>
   </section>
 
   <!-- 2 · The studio (one form, two methods) -->
@@ -157,6 +187,7 @@ o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let
 }
 </script>
 <script src="author-studio.js?v=20261222-track1"></script>
+<script src="suggest-title.js?v=20261225-suggest1"></script>
 <link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20261211-story3"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
 </body>
 </html>
