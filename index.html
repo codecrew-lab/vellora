@@ -388,7 +388,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <style>html.vi-boot,html.vi-boot body{background:#17100c!important}html.vi-boot body>*:not(#vintro):not(dialog){visibility:hidden!important}html.vi-boot body::before,html.vi-boot body::after,html.vi-boot::before,html.vi-boot::after{display:none!important}</style>
 <script>try{if(sessionStorage.getItem("vellora.intro.v1")!=="1"&&!/^#(home|library)$/.test(location.hash)&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"animate" in Element.prototype){document.documentElement.classList.add("vi-boot");setTimeout(function(){document.documentElement.classList.remove("vi-boot")},6000)}}catch(_){}</script>
 <link rel="stylesheet" href="vellora-intro.css?v=20261217-intro3">
-</head>
+<style>@media(max-width:1279px){.top .tl.vn-suggest{display:none}}</style></head>
 <body>
 <div id="landing" hidden>
   <div class="glow"></div>
@@ -407,6 +407,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
     <a class="tl" href="#library" data-nav="library">Library</a>
     <a class="tl" href="#myShelf" data-nav="myShelf">My Shelf</a>
     <a class="tl" href="#readingActivity" data-nav="readingActivity">Activity</a>
+    <a class="tl vn-suggest" href="submit.html#suggest">Suggest a Title</a>
     <a class="tl vn-submit" href="submit.html">Submit Your Book</a>
   </nav>
   <div class="vn-actions">
@@ -427,6 +428,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
     <a href="#myShelf" data-close-drawer><small>03</small>My Shelf</a>
     <a href="#readingActivity" data-close-drawer><small>04</small>Activity</a>
     <a href="submit.html"><small>05</small>Submit Your Book</a>
+    <a href="submit.html#suggest"><small>06</small>Suggest a Title</a>
     <p class="vn-drawer-tag">A beautiful world where stories come to life.</p>
   </div>
 </div>
@@ -446,6 +448,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
       <button class="vh-safe" type="button" data-vellora-safety aria-label="Safe and verified: open the VELLORA safety check"><svg class="vh-safe-ic" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 4 54 12v18c0 14-9.5 25-22 30C19.5 55 10 44 10 30V12z" fill="#d9b06a"/><path d="M32 9.5 49 15.8V30c0 11.4-7.4 20.3-17 24.6C22.4 50.3 15 41.4 15 30V15.8z" fill="#1d150e"/><path d="m22.5 32 6.5 6.5 13-13.5" fill="none" stroke="#f3d9a0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh-safe-t"><b>Safe &amp; verified</b><small>HTTPS · 0 blacklists · No malware · Tap to see the proof</small></span><span class="vh-safe-go" aria-hidden="true">›</span></button>
       <div class="vh-utility"><a class="vh-link shelf-cta" href="#myShelf" aria-label="Go to My Shelf">My Shelf</a><button class="vh-link" id="installApp" type="button" hidden>Install VELLORA</button></div>
       <a class="vh-write" href="submit.html" aria-label="Submit your book to VELLORA"><span class="vh-write-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="vh-write-copy"><small>For writers</small><b>Submit your book</b><em>Your story deserves to be read. Upload a PDF or write it chapter by chapter.</em></span><span class="vh-write-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="vh-write vh-suggest" href="submit.html#suggest" style="margin-top:12px"><span class="vh-write-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span><span class="vh-write-copy"><small>For readers</small><b>Suggest a story title</b><em>Only have an idea? Tell us the story you wish you could read.</em></span><span class="vh-write-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     </div>
     <div class="vh-stage" id="vhStage" aria-hidden="true"><div class="vh-plinth"></div></div>
   </section>
@@ -462,7 +465,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
       <span class="vs-kicker">VELLORA Author Studio</span>
       <h2 id="inviteTitle">Your story deserves to be read.</h2>
       <p>Every great story begins with an imagination. Give yours a place in the world.</p>
-      <div class="vs-invite-ways"><a href="submit.html#upload"><b>Upload your book</b><small>Send a finished PDF manuscript</small></a><a href="submit.html#write"><b>Write chapter by chapter</b><small>Write directly in VELLORA</small></a></div>
+      <div class="vs-invite-ways"><a href="submit.html#upload"><b>Upload your book</b><small>Send a finished PDF manuscript</small></a><a href="submit.html#write"><b>Write chapter by chapter</b><small>Write directly in VELLORA</small></a><a href="submit.html#suggest" style="grid-column:1/-1"><b>Suggest a story title</b><small>No book needed, only an idea</small></a></div>
     </div>
   </section>
 
@@ -518,7 +521,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
   <div class="vf-inner">
     <div class="vf-brand"><img src="icons/vellora-mark-128.png" alt="" width="44" height="44"><span class="logo">VELLORA</span><p>A beautiful world where stories come to life.</p></div>
     <nav class="vf-col" aria-label="Explore"><h3>Explore</h3><a href="#discover">Discover</a><a href="#library">Library</a><a href="#myShelf">My Shelf</a><a href="#readingActivity">Reading Activity</a></nav>
-    <nav class="vf-col" aria-label="For authors"><h3>For authors</h3><a href="submit.html">Submit your book</a><a href="submit.html#upload">Upload a PDF</a><a href="submit.html#write">Write chapter by chapter</a></nav>
+    <nav class="vf-col" aria-label="For authors"><h3>For authors</h3><a href="submit.html">Submit your book</a><a href="submit.html#upload">Upload a PDF</a><a href="submit.html#write">Write chapter by chapter</a><a href="submit.html#suggest">Suggest a story title</a></nav>
     <div class="vf-col"><h3>Reading</h3><p>Your shelf, progress and reading time stay privately on this device. No account needed.</p></div>
     <nav class="vf-col" aria-label="About VELLORA"><h3>VELLORA</h3><a href="about.html">About</a><a href="trust.html">Trust &amp; Safety</a><a href="trust.html" data-vellora-safety>Safety check</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
   </div>
