@@ -324,4 +324,4 @@ $("#closeReader").onclick=closeReader;$("#prevPage").onclick=()=>draw(page-1,"pr
  load();
 })();
 /* Series view: loaded here so the page markup stays untouched. */
-(function(){if(!document.getElementById("dlg"))return;var s=document.createElement("script");s.src="vellora-series.js?v=20261229-series1";s.defer=true;document.head.appendChild(s)})();
+(function(){if(!document.getElementById("dlg"))return;var s=document.createElement("script");s.src="vellora-series.js?v=20270101-s10";s.defer=true;document.head.appendChild(s)})();

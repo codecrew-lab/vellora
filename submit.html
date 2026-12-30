@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="manuscript">
+<html class="v27" lang="en" data-theme="manuscript">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://sfxmint.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://sfxmint.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'self' blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,7 @@
 <meta name="robots" content="index,follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(JSON.parse(localStorage.getItem("vellora.theme"))==="heritage")document.documentElement.dataset.theme="heritage"}catch(_){}</script>
 <link rel="stylesheet" href="cover-themes.css?v=20261202-original-manuscript">
 <link rel="stylesheet" href="author-studio.css?v=20261222-track1">
 <link rel="stylesheet" href="suggest-title.css?v=20261225-suggest1">
@@ -150,7 +151,7 @@
 
   <!-- 3 · Confirmation (only after the upload and the submission record both succeed) -->
   <section class="as-done" id="asDone" hidden tabindex="-1" aria-labelledby="doneTitle">
-    <span class="as-done-seal" aria-hidden="true"></span>
+    <div id="vsDone" class="vs-done" aria-hidden="true"></div>
     <span class="as-kicker">Submission received</span>
     <h2 id="doneTitle">Your story is with the VELLORA editors.</h2>
     <p id="doneText"></p>
@@ -188,6 +189,6 @@ o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";let
 </script>
 <script src="author-studio.js?v=20261222-track1"></script>
 <script src="suggest-title.js?v=20261225-suggest1"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20261211-story3"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f">
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20261211-story3"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><link rel="stylesheet" href="vellora-string.css?v=20270101-s10"><script src="vellora-string.js?v=20270101-s10" defer></script>
 </body>
 </html>

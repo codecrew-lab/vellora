@@ -156,14 +156,14 @@ function check(){
  next();
 }
 /* ---------- the shelf ---------- */
-let shelf=null,lastFocus=null;
+let shelf=null,lastFocus=null,seenAt=0;/* badges earned since the shelf was last opened are marked as new */
 function renderShelf(){
  const c=count(),L=level(),m=mystery(),tm=todayMin(),sk=streak();
  const tiers=["bronze","silver","gold","legend","secret"];
  const card=b=>{const on=!!S.unlocked[b.id],[v,max]=b.p(),sec=b.t==="secret",isToday=m&&m.id===b.id;
   const name=sec&&!on?"???":b.n,desc=sec&&!on?(isToday?"Clue: "+b.r:"Clue hidden. A new clue appears each day."):b.d;
   const bar=!on&&max>1?'<div class="vbg-bar"><i style="width:'+Math.min(100,Math.round(v/max*100))+'%"></i></div><p>'+Math.min(v,max)+" / "+max+"</p>":"";
-  return '<div class="vbg-card'+(on?" on":"")+(sec?" secret":"")+(isToday&&!on?" today":"")+'" style="--vbg-c:'+COLOR[b.t]+'"><span class="vbg-medal">'+(on?b.i:sec?"❔":"🔒")+'</span><b>'+esc(name)+'</b><p>'+esc(desc)+'</p>'+bar+(on?'<span class="vbg-when">Earned '+niceDate(S.unlocked[b.id])+'</span>':"")+'</div>'};
+  return '<div class="vbg-card'+(on?" on":"")+(on&&S.unlocked[b.id]>seenAt?" vbg-new":"")+(sec?" secret":"")+(isToday&&!on?" today":"")+'" style="--vbg-c:'+COLOR[b.t]+'"><span class="vbg-medal">'+(on?b.i:sec?"❔":"🔒")+'</span><b>'+esc(name)+'</b><p>'+esc(desc)+'</p>'+bar+(on?'<span class="vbg-when">Earned '+niceDate(S.unlocked[b.id])+'</span>':"")+'</div>'};
  shelf.querySelector(".vbg-panel").innerHTML=
   '<div class="vbg-head"><div class="vbg-top"><div><small>YOUR BADGE SHELF</small><h2>'+esc(L.name)+'</h2></div><button type="button" class="vbg-x" aria-label="Close badges">×</button></div>'+
   '<div class="vbg-stats"><div class="vbg-stat"><b>'+c+' / '+B.length+'</b><span>badges</span><div class="vbg-bar"><i style="width:'+Math.round(c/B.length*100)+'%"></i></div></div>'+
@@ -176,7 +176,7 @@ function renderShelf(){
  shelf.querySelector(".vbg-x").addEventListener("click",closeShelf);
 }
 function openShelf(){
- style();if(shelf)return;lastFocus=doc.activeElement;
+ style();if(shelf)return;lastFocus=doc.activeElement;try{seenAt=Number(localStorage.getItem("vellora.badges.seen"))||0;localStorage.setItem("vellora.badges.seen",String(Date.now()))}catch{}
  shelf=doc.createElement("div");shelf.className="vbg-shelf";shelf.setAttribute("role","dialog");shelf.setAttribute("aria-modal","true");shelf.setAttribute("aria-label","Your badge shelf");
  shelf.innerHTML='<div class="vbg-panel" tabindex="-1"></div>';doc.body.appendChild(shelf);renderShelf();root.classList.add("vbg-lock");
  shelf.addEventListener("click",e=>{if(e.target===shelf)closeShelf()});shelf.querySelector(".vbg-x").focus();

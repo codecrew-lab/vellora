@@ -104,7 +104,7 @@
 
   /* Footer link so anyone can switch counting off (or back on) for their own browser. */
   function footerLink() {
-    var f = document.querySelector('footer'); if (!f || f.querySelector('.va-settings-link')) return;
+    var f = document.querySelector('body > footer') || document.querySelector('footer'); if (!f || f.querySelector('.va-settings-link')) return;
     var p = document.createElement('p'); p.style.cssText = 'margin:8px 0 0;font-size:12px';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'va-settings-link';
     b.style.cssText = 'background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;opacity:.8';

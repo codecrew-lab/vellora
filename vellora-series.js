@@ -62,6 +62,9 @@
       s.books.forEach(function (b) {
         var current = String(b.id) === String(id);
         var btn = el("button", "vseries-book"); btn.type = "button";
+        // VELLORA 2027: each book of the series hangs by its cover
+        var lib = window.VelloraLibrary, whole = lib && lib.books.find(function (x) { return String(x.id) === String(b.id); });
+        if (document.documentElement.classList.contains("v27") && lib && lib.cover) { var cv = el("span", "vseries-cover"); cv.setAttribute("aria-hidden", "true"); cv.innerHTML = lib.cover(whole || b); btn.appendChild(cv); }
         if (b.series_position) btn.appendChild(el("span", "vseries-num", String(b.series_position)));
         btn.appendChild(el("span", "", b.title));
         if (current) { btn.setAttribute("aria-current", "true"); seen = true; }

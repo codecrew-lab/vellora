@@ -11,7 +11,8 @@
   const rows=all().sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at));
   if(!rows.length){host.innerHTML='<div class="vd-empty"><span>✧</span><h3>Your first diary page is waiting.</h3><p>Finish a story and VELLORA will save the moment here.</p></div>';return}
   host.innerHTML=rows.map(e=>{let url="";try{const u=new URL(e.cover_url||"",location.href);if(/^https?:$/.test(u.protocol))url=u.href}catch{}
-   const cover=url?'<img src="'+esc(url)+'" alt="Cover of '+esc(e.title)+'" loading="lazy">':'<div class="vd-cover-fallback"><small>VELLORA</small><strong>'+esc(e.title)+'</strong><i>'+esc(e.author)+'</i></div>';
+   const lib=window.VelloraLibrary,own=lib&&lib.books.find(b=>String(b.id)===String(e.book_id));
+   const cover=own?lib.cover(own):url?'<img src="'+esc(url)+'" alt="Cover of '+esc(e.title)+'" loading="lazy">':'<div class="vd-cover-fallback"><small>VELLORA</small><strong>'+esc(e.title)+'</strong><i>'+esc(e.author)+'</i></div>';
    return '<article class="vd-page"><div class="vd-book-cover">'+cover+'</div><div class="vd-page-copy"><div class="vd-page-kicker">READING MEMORY · '+dateLabel(e.completed_at)+'</div><h3>'+esc(e.title)+'</h3><p class="vd-author">By '+esc(e.author)+'</p><div class="vd-rating">'+stars(e.rating)+'</div>'+(e.reflection?'<p class="vd-reflection">“'+esc(e.reflection)+'”</p>':'<p class="vd-reflection vd-muted">A little reflection is waiting to be added.</p>')+(e.favourite_character?'<p class="vd-detail"><b>Favourite character</b> '+esc(e.favourite_character)+'</p>':'')+(e.memorable_moment?'<p class="vd-detail"><b>Memorable moment</b> '+esc(e.memorable_moment)+'</p>':'')+'<p class="vd-closing">'+esc(e.closing_line||"Another story has found a place in my memories.")+'</p><button type="button" class="vd-edit" data-diary-edit="'+esc(e.book_id)+'">'+(e.rating?"Edit this memory":"Complete this diary page")+'</button></div></article>';
   }).join("");
  }
@@ -43,6 +44,6 @@
   return entry;
  }
  document.addEventListener("click",e=>{const b=e.target.closest("[data-diary-edit]");if(b)open(all().find(x=>String(x.book_id)===String(b.dataset.diaryEdit)))});
- window.addEventListener("storage",e=>{if(e.key===KEY)renderShelf()});
+ window.addEventListener("storage",e=>{if(e.key===KEY)renderShelf()});window.addEventListener("vellora:library",renderShelf);
  window.VelloraDiary={all,complete,open,renderShelf};renderShelf();window.dispatchEvent(new Event("vellora:diary-updated"));
 })();
