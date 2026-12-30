@@ -202,7 +202,7 @@ html.v27[data-theme=manuscript] .vbg-panel :is(.vbg-tier h3, .vbg-when) { color:
 .v27 .vbg-shelf .vbg-card:not(.on) .vbg-medal.vstr-item::before { background: color-mix(in srgb, var(--text) 20%, var(--surface)); }
 @media (prefers-reduced-motion: no-preference) {
   .v27 .vbg-toast .vbg-medal { transform-origin: 50% -26px; animation: vbg-hang 1.9s .25s cubic-bezier(.3, .1, .3, 1) both; }
-  @keyframes vbg-hang { 0% { transform: rotate(38deg); } 22% { transform: rotate(-24deg); } 44% { transform: rotate(15deg); } 64% { transform: rotate(-8deg); } 82% { transform: rotate(3deg); } 100% { transform: none; } }
+  @keyframes vbg-hang { 0% { transform: rotate(12deg); } 22% { transform: rotate(-9deg); } 44% { transform: rotate(6deg); } 64% { transform: rotate(-4deg); } 82% { transform: rotate(2deg); } 100% { transform: none; } }
 }
 
 /* ------------------------------------------------------------ 5. Author Studio: plain light or dark, and its strings */
@@ -238,7 +238,7 @@ html.v27 .as-track code { color: var(--text); } html.v27 .as-track-pill { backgr
 .v27 .vs-done .vstr-loose { margin: 0; }
 
 @media (max-width: 699px) {
-  .vcord { right: 8px; height: 62px; } .vcord-line { height: 30px; } .vcord-bead { top: 28px; width: 12px; height: 18px; margin-left: -6px; }
+  .vcord { right: 6px; height: 52px; } .vcord-line { height: 18px; } .vcord-bead { top: 16px; width: 12px; height: 18px; margin-left: -6px; }
   .v27 #dlg #dCover.vstr { padding: 34px 22px 10px; }
   .v27.v27 main.wrap .genre-tiles.vstr { flex-wrap: nowrap; gap: 14px !important; padding: 34px 12px 60px; margin-bottom: -40px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .v27 .genre-tiles.vstr::-webkit-scrollbar { display: none; }

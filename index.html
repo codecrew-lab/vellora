@@ -492,7 +492,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
   <section id="myShelf" class="my-shelf" aria-label="My Shelf">
     <div class="sec"><small>Your personal library</small><h2>My Shelf</h2></div>
     <nav class="shelf-jump" aria-label="My Shelf sections">
-      <a href="#continue">Continue Reading</a><a href="#recentShelf">Recently Read</a><a href="#savedShelf">Saved Books</a><a href="#offlineShelf">Offline Books</a>
+      <a href="#continue">Continue Reading</a><a href="#recentShelf">Recently Read</a><a href="#readingDiary">Reading Diary</a><a href="#savedShelf">Saved Books</a><a href="#offlineShelf">Offline Books</a>
     </nav>
     <section id="recentShelf" class="discovery-section" aria-label="Recently Read">
       <div class="shelf-heading"><div class="discovery-heading"><span class="eyebrow">Your reading history</span><h2>Recently Read</h2></div><button type="button" class="shelf-manage" id="manageRecent" aria-pressed="false">Manage</button></div>
@@ -557,7 +557,7 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 <script>/* pdf.js (about 300 KB) is only needed when a book is opened on this page; load it then. */window.loadPdfJs=function(){if(window.pdfjsLib)return Promise.resolve();return window.__pdfJsLoading||(window.__pdfJsLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";s.crossOrigin="anonymous";s.onload=ok;s.onerror=function(){window.__pdfJsLoading=null;fail(new Error("The PDF reader could not load. Check your connection and try again."))};document.head.appendChild(s)}))};</script>
 <script src="config.js"></script>
 <script src="analytics-queue.js?v=20261207-offline-v2"></script><script src="vellora-analytics.js?v=20261207-offline-v1" defer></script>
-<script src="app.js?v=20270101-s11"></script><script src="vellora-intro.js?v=20261217-intro3"></script>
+<script src="app.js?v=20270101-s12"></script><script src="vellora-intro.js?v=20261217-intro3"></script>
 <script src="book-quality.js?v=20261129-quality-v1"></script><link rel="stylesheet" href="author-letters.css?v=20261127-letters-visible"><script src="author-letters.js?v=20261127-letters-visible"></script>
 <script>
 /* Soft cinematic sliding-door sound, generated locally after the visitor's click. */
@@ -648,9 +648,9 @@ header.hero > .shelf-cta{min-width:0;padding-top:0;padding-bottom:0;box-shadow:0
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("VELLORA offline shell:",e)));}</script>
 <script src="reading-analytics.js?v=20261207-session-checkpoint-v1"></script>
-<link rel="stylesheet" href="vellora-spotlight.css?v=20261210-spot9"><script src="vellora-spotlight.js?v=20270101-s11"></script><script src="vellora-home.js?v=20270101-s11"></script>
+<link rel="stylesheet" href="vellora-spotlight.css?v=20261210-spot9"><script src="vellora-spotlight.js?v=20270101-s12"></script><script src="vellora-home.js?v=20270101-s12"></script>
 <script src="vellora-motion.js?v=20261205-v2"></script>
-<link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20270101-s11"></script><link rel="stylesheet" href="vellora-pdf.css?v=20261211-pdf1"><script src="vellora-pdf.js?v=20261216-pdf2"></script><link rel="stylesheet" href="vellora-liquid.css?v=20261216-liquid5"><script src="vellora-liquid.js?v=20261216-liquid5"></script><link rel="stylesheet" href="vellora-organise.css?v=20261216-org2"><script src="vellora-organise.js?v=20261216-org2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><script src="vellora-grand.js?v=20261209-g1" defer></script>
-<link rel="stylesheet" href="reading-diary.css"><script src="reading-diary.js?v=20270101-s11" defer></script><link rel="stylesheet" href="vellora-string.css?v=20270101-s11"><script src="vellora-string.js?v=20270101-s11" defer></script>
-<script src="vellora-badges.js?v=20270101-s11" defer></script></body>
+<link rel="stylesheet" href="vellora-ecosystem.css?v=20261211-story3"><script src="vellora-ecosystem.js?v=20270101-s12"></script><link rel="stylesheet" href="vellora-pdf.css?v=20261211-pdf1"><script src="vellora-pdf.js?v=20261216-pdf2"></script><link rel="stylesheet" href="vellora-liquid.css?v=20261216-liquid5"><script src="vellora-liquid.js?v=20261216-liquid5"></script><link rel="stylesheet" href="vellora-organise.css?v=20261216-org2"><script src="vellora-organise.js?v=20261216-org2"></script><link rel="stylesheet" href="vellora-design2.css?v=20261209-d2f"><script src="vellora-grand.js?v=20261209-g1" defer></script>
+<link rel="stylesheet" href="reading-diary.css"><script src="reading-diary.js?v=20270101-s12" defer></script><link rel="stylesheet" href="vellora-string.css?v=20270101-s12"><script src="vellora-string.js?v=20270101-s12" defer></script>
+<script src="vellora-badges.js?v=20270101-s12" defer></script></body>
 </html>
