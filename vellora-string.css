@@ -1,0 +1,128 @@
+/* VELLORA 2027: books on a string, and two plain themes (light is light everywhere, dark is dark everywhere). */
+
+/* ------------------------------------------------------------ 1. two plain themes, no blended bands */
+html.v27[data-theme=manuscript] {
+  --rope-edge: #5a3a1c; --rope: #a5743f; --rope-lit: #e6c691; --rope-shade: rgba(60, 40, 16, .13); --peg: linear-gradient(90deg, #a67637, #e2ba77 45%, #b9873f); --peg-line: #79551f;
+}
+html.v27[data-theme=heritage] {
+  --rope-edge: #2c1d0e; --rope: #a97c48; --rope-lit: #ecd09c; --rope-shade: rgba(0, 0, 0, .42); --peg: linear-gradient(90deg, #8e6731, #d9b26e 45%, #9f7539); --peg-line: #5b4019;
+}
+html.v27[data-theme=manuscript] :is(body > .top, #discover.vh, #submitInvite, body > footer.vf, main.wrap > #recentlyPublished, main.wrap > #readerReviews, main.wrap > #editorsSelection) {
+  --bg: #f3ede2; --surface: #fbf8f2; --text: #1e1a15; --text2: #5f5648; --accent: #7d6231; --border: rgba(30, 26, 21, .14);
+  --vs-ink: #17140f; --vs-olive: #535d36; --vs-metal: #86672f; --vs-line: rgba(30, 26, 21, .12); --vs-line-strong: rgba(30, 26, 21, .24); --vs-on-ink: #f5efe3;
+  --vsp-gold: #7a5c28; --vsp-gold2: #a4864f; --d2-band: transparent;
+  color: var(--text); color-scheme: light;
+}
+html.v27[data-theme=heritage] :is(body > footer.vf, main.wrap > #readerReviews, main.wrap > #editorsSelection) {
+  --bg: #13110d; --surface: #1c1914; --text: #ede5d5; --text2: #a69c8a; --accent: #c2a36b; --border: rgba(237, 229, 213, .12);
+  --vs-olive: #b5be8e; --vs-metal: #c2a36b; --vs-line: rgba(237, 229, 213, .1); --vs-line-strong: rgba(237, 229, 213, .2); --d2-band: transparent;
+  color: var(--text); color-scheme: dark;
+}
+html.v27 body::before, html.v27 body::after, html.v27 .d2-lamp, html.v27 #discover :is(.d2-spot, .vh-beam, .vsp-beam, .vsp-dust, .vsp-floor, .vh-plinth), html.v27 #discover.vh::after, html.v27 .vr-main::before, html.v27 .vs-invite::after { display: none !important; }
+html.v27[data-theme] #discover.vh::before,
+html.v27[data-theme] main.wrap > :is(#recentlyPublished, #editorsSelection, #readerReviews)::before,
+html.v27[data-theme] main.wrap > :is(#recentlyPublished, #editorsSelection, #readerReviews)::after { content: none !important; }
+html.v27[data-theme] main.wrap > :is(#recentlyPublished, #editorsSelection, #readerReviews):not([hidden]) { border-image: none !important; padding-block: clamp(20px, 3vw, 40px) !important; }
+html.v27[data-theme] body > .top { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--vs-line); box-shadow: none; }
+html.v27[data-theme] body:has(#discover) > footer.vf { border-image: none; background: var(--bg); border-top: 1px solid var(--vs-line); color: var(--text2); }
+html.v27[data-theme] body:has(#discover) > footer.vf .vf-brand .logo { color: var(--text) !important; }
+html.v27[data-theme] body:has(#discover) > footer.vf .vf-brand p { color: var(--text2); }
+html.v27[data-theme] body:has(#discover) > footer.vf::after { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: color-mix(in srgb, var(--accent) 34%, var(--bg)); -webkit-text-stroke: 0; }
+html.v27[data-theme] #discover .vh-title { background: none; color: var(--text); -webkit-text-fill-color: currentColor; }
+html.v27[data-theme=manuscript] body :is(#discover.vh, #submitInvite) .btn:not(.secondary) { background: #17140f; color: #f5efe3; border-color: #17140f; }
+html.v27 .vs-invite { background: var(--surface); color: var(--text); border: 1px solid var(--vs-line); }
+html.v27 .vs-invite::before { color: var(--text); }
+html.v27 .vs-invite .vs-kicker { color: var(--accent); }
+html.v27 .vs-invite :is(p, .vs-invite-ways small) { color: var(--text2); }
+html.v27 .vs-invite-ways a { color: var(--text); border-color: var(--vs-line-strong); }
+html.v27 .vs-invite-ways a:hover { background: var(--bg); border-color: var(--text2); }
+html.v27 .vr-main, html.v27 .vrv-card:first-child { background: var(--surface); color: var(--text); border: 1px solid var(--vs-line); }
+html.v27 .vrv-card:first-child .vrv-book { border-color: var(--vs-line); }
+html.v27[data-theme=manuscript] .vr-main .btn { background: #17140f !important; color: #f5efe3 !important; border-color: #17140f !important; }
+html.v27 .vr-main .btn.secondary { background: transparent !important; color: var(--text) !important; border-color: var(--vs-line-strong) !important; }
+
+/* ------------------------------------------------------------ 2. the string, the pegs and what hangs */
+.v27 .vstr { position: relative; }
+.v27 .vstr-line { position: absolute; left: 0; z-index: 1; overflow: visible; pointer-events: none; display: block; max-width: none; }
+.v27 .vstr-item { position: relative; overflow: visible !important; transform-origin: 50% -10px !important; animation: none !important; opacity: 1 !important; z-index: 2; }
+.v27 .vstr-item .cover { animation: none !important; }
+.v27 .vstr-near > .vstr-line { will-change: transform; } /* drawn once, then only moved */
+.v27 .vstr-item { transition: none !important; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.v27 .vstr-peg { position: absolute !important; z-index: 6; left: 50%; top: -21px; width: 11px; height: 32px; margin-left: -5.5px; border-radius: 3px; background: var(--peg); box-shadow: 0 2px 4px rgba(30, 18, 6, .38); pointer-events: none; font-size: 0; }
+.v27 .vstr-peg::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--peg-line); opacity: .75; }
+.v27 .vstr-rail { cursor: grab; scroll-snap-type: none !important; }
+.v27 .vstr-drag, .v27 .vstr-drag * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* room for the string above each row */
+.v27 main.wrap .cont.vstr { padding: 46px 14px 120px !important; margin-bottom: -90px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.v27 main.wrap .cont.vstr::-webkit-scrollbar { display: none; }
+.v27 #library .grid.vstr { padding: 46px 10px 8px; row-gap: 74px !important; }
+.v27 main.wrap .genre-tiles.vstr { padding: 42px 10px 8px; row-gap: 50px !important; }
+.v27 .ve-grid.vstr, .v27 .vrv-grid.vstr { padding-top: 42px; row-gap: 56px; }
+.v27 #readingDiaryEntries.vstr { padding-top: 42px; row-gap: 56px; }
+.v27 .vr-main.vstr { padding-top: 62px; }
+.v27 main.wrap .genre-tile.vstr-item { overflow: visible !important; }
+.v27 main.wrap .genre-tile.vstr-item::before { display: none; }
+.v27 .vrv-card.vstr-item, .v27 .ve-card.vstr-item { box-shadow: var(--vs-shadow-1); }
+
+/* Recently Published: the list becomes books on a string */
+.v27 .vp-list.vstr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 34px); padding: 50px 10px 30px; border: 0; }
+.v27 .vp-list.vstr > li { border: 0; min-width: 0; }
+.v27 .vp-list.vstr button { display: block; width: 100%; padding: 0; text-align: left; background: none !important; }
+.v27 .vp-list.vstr :is(.vp-n, .vp-arrow) { display: none; }
+.v27 .vp-list.vstr .vp-copy { margin-top: 18px; }
+.v27 .vp-list.vstr .vp-copy b { white-space: normal; font-size: 1.18rem; line-height: 1.16; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.v27 .vp-list.vstr .vp-meta { display: flex; gap: 10px; margin-top: 8px; }
+.v27 .vp-list.vstr .vp-meta time { font-size: .66rem; }
+@media (max-width: 899px) {
+  .v27 .vp-list.vstr { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding-inline: 14px; padding-bottom: 120px; margin-bottom: -90px; overscroll-behavior-x: contain; }
+  .v27 .vp-list.vstr::-webkit-scrollbar { display: none; }
+  .v27 .vp-list.vstr > li { flex: 0 0 clamp(132px, 38vw, 176px); }
+}
+
+/* Featured: three books on one string; the chosen story slides to the middle */
+.v27 #discover.vh > .vh-stage { perspective: none; touch-action: pan-y; overflow: visible; }
+.v27 .vstr-hero { cursor: grab; }
+.v27 .vsp-books { perspective: none; transform-style: flat; }
+.v27 #vhStage .vstr-item { position: absolute; left: 0; top: 0; filter: none !important; }
+.v27 #vhStage .vstr-item:is([data-pos=front], .vh-front) { z-index: 4; }
+.v27 #vhStage .vsp-cover { transform: none !important; -webkit-box-reflect: unset; }
+.v27 #vhStage .vsp-gloss { display: none; }
+.v27 #vhStage .cover { box-shadow: 0 22px 34px -16px rgba(24, 14, 4, .5), 0 4px 10px -3px rgba(24, 14, 4, .3) !important; }
+.v27 #vhStage .vsp-seal { left: 0; top: auto; bottom: 0; filter: none; z-index: 1; }
+.v27 #discover .vsp-seal circle { fill: var(--surface); }
+.v27 #discover .vsp-plate { background: var(--surface); color: var(--text); border-color: var(--vs-line-strong); -webkit-backdrop-filter: none; backdrop-filter: none; top: calc(100% + 16px); }
+.v27 #vhStage > .vstr-line { z-index: 1; }
+
+@media (max-width: 699px) {
+  .v27 .vstr-item { transform-origin: 50% -7px !important; }
+  .v27 .vstr-peg { width: 8px; height: 23px; margin-left: -4px; top: -15px; } .v27 .vstr-peg::after { top: 7px; height: 1.5px; }
+  .v27 #library .grid.vstr { row-gap: 54px !important; padding: 36px 6px 6px; }
+  .v27 main.wrap .cont.vstr { padding: 36px 12px 110px !important; }
+  .v27 .vp-list.vstr { padding-top: 38px; }
+  .v27 main.wrap .genre-tiles.vstr { padding: 34px 4px 6px; row-gap: 38px !important; }
+}
+
+/* the heart and the list button sit one above the other, clear of the peg */
+.v27 main.wrap .vstr-item > .fav-toggle { top: 12px; right: 9px; }
+.v27 main.wrap .vstr-item > .vx-list-btn { top: 54px; right: 9px; }
+.v27 main.wrap .cont.managing .vstr-item > .shelf-remove { top: 12px; right: 9px; }
+.v27 main.wrap .vstr-item > :is(.fav-toggle, .vx-list-btn, .shelf-remove) { width: 38px; height: 38px; min-width: 0; min-height: 0; padding: 0; }
+.v27 .vp-list .vp-hang { display: block; }
+
+/* ------------------------------------------------------------ 3. smoothness
+   The string is the movement now. The older scroll-linked effects were worked out again on every
+   scroll step, and the seal and the safety glow were redrawn every frame, so they rest here. */
+html.v27.v27 body :is(#discover.vh > .vh-copy, #discover.vh > .vh-stage, #discover.vh .vh-title, .vs-head, .vs-head > *, main.wrap .sec, main.wrap .sec > *, #submitInvite > *, #library #search, #library .chip, .vp-list > *, .ve-card):not(#_),
+html.v27.v27 body > footer.vf:not(#_), html.v27.v27 body > footer.vf:not(#_) > *, html.v27.v27 body > footer.vf:not(#_)::after,
+html.v27.v27 body :is(.vs-head h2, main.wrap .sec h2, .ve-card, .vs-kicker):not(#_)::after,
+html.v27.v27 body #discover .vsp-seal .vsp-ring, html.v27.v27 body #discover .vh-safe, html.v27.v27 body #discover .vh-safe:not(#_)::before, html.v27.v27 body #discover .vh-safe:not(#_)::after, html.v27.v27 body #discover .vh-safe * { animation: none !important; }
+html.v27 body:has(#discover) > .top::after { box-shadow: none; will-change: transform; }
+/* a pulled book may swing past the edge of its section */
+.v27 main.wrap > section, .v27 #myShelf > section { overflow-clip-margin: 60px; }
+html.v27.v27 body main.wrap .card:not(#_) { perspective: none; }
+html.v27.v27 body .vstr .cover:not(#_) :is(b, em, small, span) { filter: none !important; }
+.v27 .vsp-book, .v27 .vsp-cover { transform-style: flat !important; }
+.v27 .vr-main.vstr { align-items: start; }
+.v27 .vr-main .vr-copy { padding-top: 10px; }
+.v27 .vr-main .vr-meta { color: var(--text2) !important; opacity: 1; }

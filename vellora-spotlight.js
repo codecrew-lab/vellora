@@ -102,25 +102,28 @@
   }
 
   // Reserve the height of the tallest title and quote, so switching stories never shifts the page.
-  function reserve() {
+  // Measured in one go and remembered: measuring at every change froze slower phones for seconds.
+  let reserved = '';
+  function reserve(force) {
     const list = state.list; if (!list || !$('#discover.vsp-on')) return;
-    [['#vhTitle', list.map(x => esc(x.b.title || ''))],
+    const key = innerWidth + '|' + state.built; if (force !== true && key === reserved) return;
+    const sets = [['#vhTitle', list.map(x => esc(x.b.title || ''))],
      ['#vhDesc', list.flatMap(x => x.quotes.map(q => '<q class="vsp-q">' + esc(q[0]) + '</q><cite class="vsp-cite">From ' + esc(q[1]) + '</cite>'))],
      ['#vhEyebrow', [1, 2, 3].map(n => 'Featured by VELLORA · 0' + n + ' / 03')],
-     ['#vhBy', list.map(x => { const m = Number(x.b.reading_time_minutes) || 0; return 'by <b>' + esc(x.name) + '</b><span>A true story</span>' + (m ? '<span>' + m + ' min read</span>' : ''); })]].forEach(([sel, htmls]) => {
-      const el = $(sel); if (!el || !el.parentNode) return;
-      el.style.minHeight = '';
-      const c = el.cloneNode(false); c.removeAttribute('id');
-      const cs = getComputedStyle(el), pw = el.parentNode.clientWidth, mw = Math.min(pw, parseFloat(cs.maxWidth) || pw);
-      c.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;min-height:0;animation:none;width:auto;max-width:' + mw + 'px';
-      el.parentNode.appendChild(c);
-      let m = 0; htmls.forEach(h => { c.innerHTML = h; m = Math.max(m, c.getBoundingClientRect().height); });
-      c.remove(); if (m) el.style.minHeight = Math.ceil(m) + 'px';
-    });
+     ['#vhBy', list.map(x => { const m = Number(x.b.reading_time_minutes) || 0; return 'by <b>' + esc(x.name) + '</b><span>A true story</span>' + (m ? '<span>' + m + ' min read</span>' : ''); })]]
+      .map(([sel, htmls]) => ({ el: $(sel), htmls })).filter(o => o.el && o.el.parentNode);
+    sets.forEach(o => { const cs = getComputedStyle(o.el), pw = o.el.parentNode.clientWidth; o.mw = Math.min(pw, parseFloat(cs.maxWidth) || pw); });
+    sets.forEach(o => { o.copies = o.htmls.map(h => {
+      const c = o.el.cloneNode(false); c.removeAttribute('id'); c.innerHTML = h;
+      c.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;min-height:0;animation:none;width:auto;max-width:' + o.mw + 'px';
+      return c; }); o.el.parentNode.append(...o.copies); });
+    sets.forEach(o => { o.m = Math.max(0, ...o.copies.map(c => c.getBoundingClientRect().height)); });
+    sets.forEach(o => { o.copies.forEach(c => c.remove()); if (o.m) o.el.style.minHeight = Math.ceil(o.m) + 'px'; });
+    reserved = key;
   }
   let rT = 0;
   addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(reserve, 160); }, { passive: true });
-  if (document.fonts) { document.fonts.ready.then(reserve); document.fonts.addEventListener('loadingdone', () => setTimeout(reserve, 50)); }
+  if (document.fonts) { document.fonts.ready.then(() => reserve(true)); document.fonts.addEventListener('loadingdone', () => setTimeout(() => reserve(true), 50)); }
 
   function wire() {
     const d = $('#discover'); if (!d || d.dataset.vspWired) return; d.dataset.vspWired = '1';

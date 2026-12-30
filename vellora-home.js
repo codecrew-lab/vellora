@@ -186,7 +186,7 @@
     if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.hidden = false;
     host.innerHTML = head('New in the collection', 'Recently Published', 'publishedTitle') +
-      '<ol class="vp-list">' + list.map((b, i) => '<li><button type="button" data-id="' + esc(b.id) + '"><span class="vp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="vp-cover">' + cover(b) + '</span><span class="vp-copy"><b>' + esc(b.title) + '</b><small>' + esc(b.author || 'VELLORA') + (b.genre ? ' · ' + esc(b.genre) : '') + '</small></span><span class="vp-meta">' + (date(b.published_at || b.created_at) ? '<time>' + date(b.published_at || b.created_at) + '</time>' : '') + (minutes(b) ? '<small>' + minutes(b) + '</small>' : '') + '</span><span class="vp-arrow" aria-hidden="true">→</span></button></li>').join('') + '</ol>';
+      '<ol class="vp-list">' + list.map((b, i) => '<li><button type="button" class="card" data-id="' + esc(b.id) + '"><span class="vp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="vp-hang">' + cover(b) + '</span><span class="vp-copy"><b>' + esc(b.title) + '</b><small>' + esc(b.author || 'VELLORA') + (b.genre ? ' · ' + esc(b.genre) : '') + '</small></span><span class="vp-meta">' + (date(b.published_at || b.created_at) ? '<time>' + date(b.published_at || b.created_at) + '</time>' : '') + (minutes(b) ? '<small>' + minutes(b) + '</small>' : '') + '</span><span class="vp-arrow" aria-hidden="true">→</span></button></li>').join('') + '</ol>';
   }
 
   /* ------------------------------------------------------------ discover stories (genre tiles from app.js) */
