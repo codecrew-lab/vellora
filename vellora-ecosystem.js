@@ -789,7 +789,7 @@
     var clr = p.querySelector('[data-nt-clear]'); if (clr) clr.disabled = !items.some(function (i) { return s.indexOf(i.id) >= 0; });
     pushState().then(function (st) {
       var box = p.querySelector('.vx-nt-pushbox'); if (!box) return;
-      var btn = st.k === 'on' ? '<button type="button" data-nt-push="off">Turn off</button>' : st.k === 'off' ? '<button type="button" class="vx-nt-on" data-nt-push="on">Turn on</button>' : '';
+      var btn = st.k === 'on' ? '<button type="button" data-nt-push="test">Send a test</button><button type="button" data-nt-push="off">Turn off</button>' : st.k === 'off' ? '<button type="button" class="vx-nt-on" data-nt-push="on">Turn on</button>' : '';
       box.innerHTML = '<div><b>Push notifications</b><span class="vx-nt-state vx-nt-state-' + st.k + '">' + esc(st.text) + '</span></div>' + btn;
     });
     var P = prefs(); p.querySelectorAll('[data-nt-pref]').forEach(function (c) { c.checked = P[c.dataset.ntPref] !== false; });
@@ -855,9 +855,15 @@
         if (d && d.showModal) { if (!d.open) d.showModal(); } else { var en = $('#enableNotifications'); if (en) en.click(); }
         return;
       }
+      if (pb && pb.dataset.ntPush === 'test') {
+        pb.disabled = true; pb.textContent = 'Sending…';
+        window.VelloraPush.test().then(function () { toast('Test sent. It should appear now.'); }, function (err) { toast(err.message); })
+          .then(function () { setTimeout(function () { pb.disabled = false; pb.textContent = 'Send a test'; }, 5000); });
+        return;
+      }
       if (pb && pb.dataset.ntPush === 'off') {
         pb.disabled = true; pb.textContent = 'Turning off…';
-        navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) { return sub ? sub.unsubscribe() : true; })
+        window.VelloraPush.off()
           .then(function () { write('vellora.pushOff', true); write('vellora.pushEnabled', false); toast('Notifications turned off on this device'); renderPanel(); })
           .catch(function () { pb.disabled = false; pb.textContent = 'Turn off'; toast('Could not turn notifications off. Please try again.'); });
       }

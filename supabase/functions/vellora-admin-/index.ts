@@ -33,24 +33,35 @@ async function notifyBookReaders(db:any,book:{id:string,title:string,description
  try{webpush.setVapidDetails(subject,publicKey,privateKey)}catch(error){return {enabled:true,configured:false,sent:0,failed:0,error:"VAPID configuration is invalid: "+String(error)}}
  const {data:rows,error}=await db.from("vellora_push_subscriptions").select("endpoint,subscription");
  if(error){console.error("VELLORA push subscription lookup:",error);return {enabled:true,configured:true,sent:0,failed:0,error:"Could not load reader subscriptions."}}
- let sent=0,failed=0;
  const payload=JSON.stringify({title:"Your new book is ready! 📚",body:(String(book.title||"A new story")+" is now available in the VELLORA Library. Tap to start reading."),bookId:String(book.id),url:"/vellora/?book="+encodeURIComponent(String(book.id))});
- for(const row of rows||[]){
-  try{
-   const sub=typeof row.subscription==="string"?JSON.parse(row.subscription):row.subscription;
-   if(!sub||sub.endpoint!==row.endpoint)throw new Error("Stored push subscription is invalid.");
-   await webpush.sendNotification(sub,payload,{TTL:60*60*24});
-   sent++;
-  }catch(error){
-   failed++;
-   const status=Number((error as any)?.statusCode||0);
-   if(status===404||status===410){
-    const {error:removeError}=await db.from("vellora_push_subscriptions").delete().eq("endpoint",row.endpoint);
-    if(removeError)console.error("VELLORA expired subscription cleanup:",removeError);
-   }else console.error("VELLORA push delivery failed:",status,String(error));
+ // Urgency "high" makes a sleeping phone show it straight away; without it phones hold it back to save battery.
+ // Topic: if a phone was off and the same book is sent again, it only shows once.
+ const options={TTL:60*60*24,urgency:"high" as const,topic:String(book.id).replace(/[^A-Za-z0-9_-]/g,"").replace(/-/g,"").slice(0,32),timeout:8000};
+ const deliver=async(row:any):Promise<"sent"|"failed"|"expired">=>{
+  const sub=typeof row.subscription==="string"?JSON.parse(row.subscription):row.subscription;
+  if(!sub||sub.endpoint!==row.endpoint)throw new Error("Stored push subscription is invalid.");
+  for(let attempt=1;;attempt++){
+   try{await webpush.sendNotification(sub,payload,options);return "sent"}
+   catch(error){
+    const status=Number((error as any)?.statusCode||0);
+    if(status===404||status===410){
+     const {error:removeError}=await db.from("vellora_push_subscriptions").delete().eq("endpoint",row.endpoint);
+     if(removeError)console.error("VELLORA expired subscription cleanup:",removeError);
+     return "expired";
+    }
+    // a busy or unreachable push service gets one more try
+    if(attempt===1&&(status===0||status===429||status>=500)){await new Promise(r=>setTimeout(r,600));continue}
+    console.error("VELLORA push delivery failed:",new URL(row.endpoint).hostname,status,String((error as any)?.body||error).slice(0,300));return "failed";
+   }
   }
+ };
+ // Every device is sent to at the same time (50 at once), so one slow device never holds up the others.
+ let sent=0,failed=0,expired=0;const list=rows||[];
+ for(let i=0;i<list.length;i+=50){
+  const results=await Promise.allSettled(list.slice(i,i+50).map(deliver));
+  for(const r of results){if(r.status==="rejected"){failed++;console.error("VELLORA push delivery failed:",String(r.reason))}else if(r.value==="sent")sent++;else if(r.value==="expired")expired++;else failed++}
  }
- return {enabled:true,configured:true,sent,failed};
+ return {enabled:true,configured:true,sent,failed,expired};
 }
 
 Deno.serve(async(req:Request)=>{
@@ -154,7 +165,7 @@ Deno.serve(async(req:Request)=>{
  const title=String(form.get("title")||"").trim(),author=String(form.get("author")||"").trim(),genre=String(form.get("genre")||"").trim(),language=String(form.get("language")||"English").trim();
  const coverStyle=String(form.get("cover_style")||"");
  const allowedCovers=new Set(["nocturne","botanical","gilded","midnight","terracotta","manuscript"]);
- const allowedGenres=new Set(["Fantasy","Romance","Mystery","Thriller","Horror","Science Fiction","Adventure","Drama","Historical Fiction","Poetry","Children’s Fiction","Young Adult","Non-fiction"]);
+ const allowedGenres=new Set(["Fantasy","Romance","Mystery","Thriller","Horror","Science Fiction","Adventure","Drama","Historical Fiction","Poetry","Children’s Fiction","Young Adult","Non-fiction","Magical Realism","Cozy Mystery","Gothic Horror","Contemporary Romance","Historical Adventure","Space Opera","Dystopian Fiction","Mythological Retelling","Detective Noir","Survival Fiction","Campus Drama","Literary Fiction","Children’s Fantasy","Animal Fiction","Time-Travel Fiction","Legal Thriller","Sports Fiction","Eco-Fiction","Steampunk Adventure","Western Fiction"]);
  const pdf=form.get("pdf");
  if(!title||title.length>180||!author||author.length>160||!genre||genre.length>80||!language||language.length>80||!allowedCovers.has(coverStyle)||!allowedGenres.has(genre))return json({error:"Complete required book details, choose an available genre and choose a VELLORA cover."},400);
  if(!(pdf instanceof File)||pdf.size===0||pdf.type!=="application/pdf")return json({error:"The generated VELLORA PDF is missing or invalid. Please try publishing again."},400);

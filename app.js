@@ -121,15 +121,37 @@ function urlBase64ToUint8Array(value){
  const padding="=".repeat((4-value.length%4)%4),base=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
  const raw=atob(base);return Uint8Array.from(raw,c=>c.charCodeAt(0));
 }
-async function savePushSubscription(subscription){
+async function pushCall(body,fallback){
  if(!cfg.url||!cfg.publishableKey)throw new Error("VELLORA notification service is not configured.");
- const response=await fetch(cfg.url.replace(/\/$/,"")+"/functions/v1/vellora-push",{
-  method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.publishableKey},
-  body:JSON.stringify({action:"subscribe",subscription:subscription.toJSON()})
- });
- const result=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(result.error||"Could not save this device's notification subscription.");
+ for(let attempt=1;;attempt++){
+  let response;
+  try{response=await fetch(cfg.url.replace(/\/$/,"")+"/functions/v1/vellora-push",{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.publishableKey},body:JSON.stringify(body)})}
+  catch(_){if(attempt===1){await new Promise(r=>setTimeout(r,800));continue}throw new Error("Could not reach VELLORA. Check your internet connection and try again.")}
+  if(response.status>=500&&attempt===1&&body.action!=="test"){await new Promise(r=>setTimeout(r,800));continue}
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||fallback);
+  return result;
+ }
 }
+function savePushSubscription(subscription){return pushCall({action:"subscribe",subscription:subscription.toJSON()},"Could not save this device's notification subscription.")}
+/* The service worker, or a clear message instead of waiting for ever. */
+async function pushRegistration(){
+ if(!await navigator.serviceWorker.getRegistration())await navigator.serviceWorker.register("/vellora/sw.js",{scope:"/vellora/"});
+ return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("VELLORA is still getting ready. Please try again in a moment.")),12000))]);
+}
+/* This device's push address. An old one made with another key is replaced, because it can no longer receive anything. */
+async function pushSubscribe(registration){
+ const key=urlBase64ToUint8Array(VELLORA_PUSH_PUBLIC_KEY),options={userVisibleOnly:true,applicationServerKey:key};
+ const existing=await registration.pushManager.getSubscription();
+ if(existing){const own=existing.options?.applicationServerKey&&new Uint8Array(existing.options.applicationServerKey);if(!own||(own.length===key.length&&own.every((v,i)=>v===key[i])))return existing;await existing.unsubscribe()}
+ try{return await registration.pushManager.subscribe(options)}
+ catch(error){if(error?.name==="NotAllowedError")throw new Error("Notifications are blocked in your browser settings.");await new Promise(r=>setTimeout(r,900));
+  try{return await registration.pushManager.subscribe(options)}catch(_){throw new Error("Your browser could not connect to its notification service. Check your internet connection, or try Chrome, Edge or Safari.")}}
+}
+window.VelloraPush={
+ async test(){const s=await(await pushRegistration()).pushManager.getSubscription();if(!s)throw new Error("Turn notifications on first.");await savePushSubscription(s);return pushCall({action:"test",endpoint:s.endpoint},"Could not send the test notification.")},
+ async off(){const s=await(await pushRegistration()).pushManager.getSubscription();if(!s)return;const endpoint=s.endpoint;await s.unsubscribe();pushCall({action:"unsubscribe",endpoint},"").catch(()=>{})}
+};
 async function enableVelloraNotifications(){
  const status=$("#notificationInviteStatus"),button=$("#enableNotifications");
  if(isIOSDevice()&&!isStandaloneApp()){
@@ -143,9 +165,7 @@ async function enableVelloraNotifications(){
  try{
   const permission=await Notification.requestPermission();
   if(permission!=="granted")throw new Error(permission==="denied"?"Notifications are blocked in your browser settings.":"Notification permission was not granted.");
-  const registration=await navigator.serviceWorker.ready;
-  let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VELLORA_PUSH_PUBLIC_KEY)});
+  const subscription=await pushSubscribe(await pushRegistration());
   await savePushSubscription(subscription);store.set("vellora.pushEnabled",true);store.set("vellora.pushOff",false);window.dispatchEvent(new CustomEvent("vellora:push-changed"));
   const dialog=$("#notificationInvite");if(dialog?.open)dialog.close();
  }catch(error){if(status)status.textContent=error.message||"Could not enable notifications. Please try again."}
@@ -156,7 +176,7 @@ $("#skipNotifications")?.addEventListener("click",()=>{const key=isIOSDevice()&&
 async function restoreVelloraPushSubscription(){
  if(store.get("vellora.pushOff",false))return;
  if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return;
- try{const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VELLORA_PUSH_PUBLIC_KEY)});await savePushSubscription(subscription);store.set("vellora.pushEnabled",true)}catch(error){console.warn("VELLORA push subscription:",error)}
+ try{const subscription=await pushSubscribe(await pushRegistration());await savePushSubscription(subscription);store.set("vellora.pushEnabled",true)}catch(error){console.warn("VELLORA push subscription:",error)}
 }
 
 function cover(b){const styles={manuscript:"cover-manuscript",nocturne:"cover-nocturne",botanical:"cover-botanical",gilded:"cover-gilded",midnight:"cover-midnight",terracotta:"cover-terracotta"};const key=String(b.cover_url||"").replace("vellora-cover://","");const cls=styles[key]||"cover-manuscript";const titleLength=String(b.title||"").trim().length;const titleScale=titleLength>42?0.66:titleLength>30?0.76:titleLength>22?0.86:titleLength>14?0.94:1;return '<div class="cover '+cls+'" style="--title-scale:'+titleScale+'"><em>'+esc(b.genre||"VELLORA EDITIONS")+'</em><b>'+esc(b.title||"Untitled") +'</b><small>'+esc(b.author||"VELLORA")+'</small></div>'}
