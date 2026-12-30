@@ -92,6 +92,13 @@
 .rf-dots { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
 .rf-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(242, 234, 219, .2); }
 .rf-dots i.on { background: #d9b97a; box-shadow: 0 0 6px rgba(217, 185, 122, .6); }
+.rf-size button[aria-disabled=true] { opacity: .35; }
+.rf-default {
+  display: block; width: 100%; min-height: 40px; margin: -2px 0 8px; border-radius: 10px;
+  color: #d9b97a; font: 500 .82rem/1.2 var(--ui); text-align: center;
+}
+.rf-default[hidden] { display: none; }
+.rf-default:hover { background: rgba(242, 234, 219, .06); }
 .rf-card .rf-row {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border-radius: 10px;
   color: #f2eadb; font: 500 .92rem/1.2 var(--ui); text-align: left;
