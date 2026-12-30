@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="vellora-app-shell-v88",BASE="/vellora/";
+const CACHE="vellora-app-shell-v89",BASE="/vellora/";
 const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"vellora-string.css",BASE+"vellora-string.js",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-pdf.js",BASE+"vellora-pdf.css",BASE+"vellora-liquid.css",BASE+"vellora-liquid.js",BASE+"vellora-intro.css",BASE+"vellora-intro.js",BASE+"vellora-organise.css",BASE+"vellora-organise.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"reader-moods.css",BASE+"reader-focus.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"suggest-title.css",BASE+"suggest-title.js",BASE+"vellora-series.js",BASE+"vellora-design2.css",BASE+"vellora-grand.js",BASE+"vellora-safety.js",BASE+"vellora-badges.js",BASE+"vellora-spotlight.js",BASE+"vellora-spotlight.css"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
@@ -11,9 +11,10 @@ self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;c
 self.addEventListener("push",event=>{
  let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
  const title=String(payload.title||"Your new book is ready! 📚");
- const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")},actions:[{action:"read",title:"Read now"},{action:"later",title:"Later"}]};
+ const options={body:String(payload.body||"A new story has arrived in the VELLORA Library. Tap here to start reading!"),icon:"/vellora/icons/vellora-192.png",badge:"/vellora/icons/vellora-64.png",tag:payload.kind==="test"?"vellora-test":"vellora-book-"+String(payload.bookId||Date.now()),renotify:true,vibrate:[120,60,120],timestamp:Date.now(),data:{url:String(payload.url||"/vellora/")},actions:payload.kind==="test"?[]:[{action:"read",title:"Read now"},{action:"later",title:"Later"}]};
  /* a cover picture, only when the server sends a secure image address */
  if(typeof payload.image==="string"&&/^https:\/\//.test(payload.image))options.image=payload.image;
+ if(payload.kind==="test"){event.waitUntil(self.registration.showNotification(title,options));return}
  // Keep a copy in this device's in-app inbox (the bell), then tell any open VELLORA tab.
  const item={id:"push-"+String(payload.bookId||"")+"-"+Date.now(),kind:"push",title:title.slice(0,140),body:options.body.slice(0,300),url:options.data.url,bookId:payload.bookId?String(payload.bookId):"",at:Date.now()};
  event.waitUntil(Promise.all([
@@ -28,6 +29,19 @@ function inboxAdd(item){return inboxDb().then(db=>new Promise((ok,fail)=>{const 
  // keep the newest 60
  const all=st.getAll();all.onsuccess=()=>{const rows=(all.result||[]).sort((a,b)=>b.at-a.at);rows.slice(60).forEach(r=>st.delete(r.id))};
  tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>{db.close();fail(tx.error)}}))}
+
+/* The browser replaced this device's push address: save the new one, or the next book would never arrive. */
+self.addEventListener("pushsubscriptionchange",event=>{
+ event.waitUntil((async()=>{
+  const old=event.oldSubscription||null,key=old?.options?.applicationServerKey||PUSH_KEY();
+  const sub=event.newSubscription||await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const send=body=>fetch(PUSH_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  await send({action:"subscribe",subscription:sub.toJSON()});
+  if(old&&old.endpoint!==sub.endpoint)await send({action:"unsubscribe",endpoint:old.endpoint}).catch(()=>{});
+ })());
+});
+const PUSH_API="https://egyrlxgpgkflcejtgvvc.supabase.co/functions/v1/vellora-push";
+function PUSH_KEY(){const k="BMP43Apish_UsJ34CYy2hiTgFx8LwzuDTeOL1_RSH_LSEGPiOkyGF0-BXNzsNwxzYXolJk-LAGCv1_gC-RQ3Ptw",raw=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
