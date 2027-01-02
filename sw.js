@@ -1,6 +1,6 @@
 "use strict";
 const CACHE="vellora-app-shell-v89",BASE="/vellora/";
-const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"vellora-string.css",BASE+"vellora-string.js",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"analytics-queue.js",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-pdf.js",BASE+"vellora-pdf.css",BASE+"vellora-liquid.css",BASE+"vellora-liquid.js",BASE+"vellora-intro.css",BASE+"vellora-intro.js",BASE+"vellora-organise.css",BASE+"vellora-organise.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"reader-moods.css",BASE+"reader-focus.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"suggest-title.css",BASE+"suggest-title.js",BASE+"vellora-series.js",BASE+"vellora-design2.css",BASE+"vellora-grand.js",BASE+"vellora-safety.js",BASE+"vellora-badges.js",BASE+"vellora-spotlight.js",BASE+"vellora-spotlight.css"];
+const SHELL=[BASE,BASE+"index.html",BASE+"reader.html",BASE+"submit.html",BASE+"manifest.webmanifest",BASE+"styles.css",BASE+"vellora-string.css",BASE+"vellora-string.js",BASE+"config.js",BASE+"app.js",BASE+"reading-diary.js",BASE+"reading-diary.css",BASE+"author-letters.js",BASE+"author-letters.css",BASE+"reading-analytics.js",BASE+"book-quality.js",BASE+"book-quality.css",BASE+"icons/vellora-192.png",BASE+"icons/vellora-64.png",BASE+"icons/vellora-mark-64.png",BASE+"icons/vellora-mark-128.png",BASE+"vellora-covers.css",BASE+"vellora-ecosystem.css",BASE+"vellora-ecosystem.js",BASE+"vellora-pdf.js",BASE+"vellora-pdf.css",BASE+"vellora-liquid.css",BASE+"vellora-liquid.js",BASE+"vellora-intro.css",BASE+"vellora-intro.js",BASE+"vellora-organise.css",BASE+"vellora-organise.js",BASE+"vellora-studio.css",BASE+"vellora-home.js",BASE+"reader-studio.css",BASE+"reader-moods.css",BASE+"reader-focus.css",BASE+"author-studio.css",BASE+"author-studio.js",BASE+"suggest-title.css",BASE+"suggest-title.js",BASE+"vellora-series.js",BASE+"vellora-design2.css",BASE+"vellora-grand.js",BASE+"vellora-safety.js",BASE+"vellora-badges.js",BASE+"vellora-spotlight.js",BASE+"vellora-spotlight.css"];
 const STATIC_ORIGINS=new Set(["https://cdn.jsdelivr.net","https://cdnjs.cloudflare.com","https://fonts.googleapis.com","https://fonts.gstatic.com","https://sfxmint.com"]);
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(SHELL.map(u=>c.add(u)));await self.skipWaiting()})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith("vellora-app-shell-")&&x!==CACHE).map(x=>caches.delete(x)));await self.clients.claim()})()));
@@ -70,56 +70,5 @@ self.addEventListener("notificationclick",event=>{
  })());
 });
 
-/* Best-effort Background Sync for the durable analytics outbox.
-   Page-side online/visibility retries remain the compatibility fallback. */
-self.addEventListener("sync",event=>{
- if(event.tag==="vellora-analytics-sync")event.waitUntil(flushVelloraAnalytics());
-});
-function openVelloraAnalyticsDb(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open("vellora-analytics-outbox",1);
-  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("events")){const s=d.createObjectStore("events",{keyPath:"id"});s.createIndex("createdAt","createdAt")}};
-  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
- });
-}
-async function flushVelloraAnalytics(){
- const d=await openVelloraAnalyticsDb();
- async function removeIfUnchanged(item){
-  await new Promise((resolve,reject)=>{
-   const tx=d.transaction("events","readwrite"),store=tx.objectStore("events"),req=store.get(item.id);
-   req.onsuccess=()=>{const current=req.result;if(current&&current.updatedAt===item.updatedAt)store.delete(item.id)};
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-  });
- }
- async function retryIfUnchanged(item,status){
-  await new Promise((resolve,reject)=>{
-   const tx=d.transaction("events","readwrite"),store=tx.objectStore("events"),req=store.get(item.id);
-   req.onsuccess=()=>{
-    const current=req.result;
-    if(!current||current.updatedAt!==item.updatedAt)return;
-    current.attempts=(current.attempts||0)+1;
-    if(status!=null)current.lastStatus=status;
-    current.nextAttemptAt=Date.now()+Math.min(status===429||status>=500?86400000:3600000,2000*Math.pow(2,Math.min(current.attempts,15)));
-    current.updatedAt=Date.now();
-    store.put(current);
-   };
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-  });
- }
- try{
-  const rows=await new Promise((resolve,reject)=>{const r=d.transaction("events","readonly").objectStore("events").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});
-  for(const item of rows.sort((a,b)=>a.createdAt-b.createdAt)){
-   if(item.nextAttemptAt>Date.now())continue;
-   try{
-    const res=await fetch(item.endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:item.key},body:JSON.stringify(item.payload),credentials:"omit",referrerPolicy:"no-referrer"});
-    let body={};try{body=await res.json()}catch(_){}
-    if(res.ok&&body.accepted!==false)await removeIfUnchanged(item);
-    else await retryIfUnchanged(item,res.status);
-    if(res.status===429||res.status>=500)break;
-   }catch(error){
-    await retryIfUnchanged(item,null);
-    throw error;
-   }
-  }
- }finally{d.close()}
-}
+/* Visitor counting was removed: delete anything still waiting to be sent from this device. */
+self.addEventListener("activate",()=>{try{indexedDB.deleteDatabase("vellora-analytics-outbox")}catch(_){}});

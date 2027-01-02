@@ -2,6 +2,8 @@
 (()=>{
  "use strict";
  const KEY="vellora.reading-analytics.v1";
+ // Visitor counting was removed on 2027-01-02: clear the random keys it left on this device.
+ try{["vellora.visitor.v1","vellora.session.v1","vellora.analytics.consent","vellora.analytics.outbox.v1"].forEach(k=>localStorage.removeItem(k))}catch(_){}
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{books:{},days:{}}}catch{return {books:{},days:{}}}};
  const write=data=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){console.warn("VELLORA reading analytics storage:",e)}};
  const fmt=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60),r=m%60;return h? h+"h "+r+"m":r+"m"};
@@ -10,79 +12,33 @@
  if(isReader){
   const params=new URLSearchParams(location.search),id=params.get("id");
   if(!id||params.get("preview")==="1")return;
-  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),lastTickMono=performance.now(),pendingCentralMs=0,pendingCentralStart=0,pendingCentralEnd=0,activeSessionId=null,bookOpenSent=false,completionSent=false;
+  let title="",active=false,lastActivity=Date.now(),lastTick=Date.now(),lastTickMono=performance.now();
   const IDLE_LIMIT=5*60*1000,MAX_TICK=20*1000;
-  const cfg=window.VELLORA_CONFIG||{},ingest=cfg.analyticsIngest||{};
-  const ingestReady=/^https:\/\//.test(String(ingest.url||""))&&!!ingest.key;
-  const optedOut=navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1";
-  const trackingEnabled=()=>{try{const choice=localStorage.getItem("vellora.analytics.consent");return choice==="granted"||(choice!=="denied"&&!optedOut)}catch(_){return !optedOut}};
-  const uuid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
-  const stableKey=(key)=>{try{let value=localStorage.getItem(key);if(!value){value=uuid();localStorage.setItem(key,value)}return value}catch(_){return uuid()}};
-  const visitorKey=()=>stableKey("vellora.visitor.v1");
-  const sessionKey=()=>{
-   const now=Date.now();let s=null;
-   try{s=JSON.parse(localStorage.getItem("vellora.session.v1")||"null")}catch(_){}
-   if(!s||!s.key||now-(s.last||0)>30*60*1000)s={key:uuid()};
-   s.last=now;try{localStorage.setItem("vellora.session.v1",JSON.stringify(s))}catch(_){}
-   return s.key;
-  };
-  const sendEvent=(eventType,extra,eventId)=>{
-   if(!ingestReady||!trackingEnabled())return;
-   const payload=Object.assign({event_type:eventType,visitor_key:visitorKey(),session_key:sessionKey(),book_id:String(id).slice(0,100),book_title:String(title||"").slice(0,200),occurred_at:(extra&&extra.ended_at)||new Date().toISOString()},extra||{});
-   if(eventId)payload.client_event_id=eventId;
-   if(window.VelloraAnalyticsQueue){window.VelloraAnalyticsQueue.enqueue(payload,ingest.url,ingest.key).catch(e=>console.warn("VELLORA analytics queue:",e));return}
-   try{fetch(ingest.url,{method:"POST",headers:{"Content-Type":"application/json",apikey:ingest.key},body:JSON.stringify(payload),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{})}catch(_){}
-  };
-  const sendBookOpen=()=>{
-   if(bookOpenSent||!title||title==="Loading story…")return;
-   bookOpenSent=true;sendEvent("book_open");
-  };
-  const sendReadingSession=(final=false)=>{
-   const seconds=Math.min(86400,Math.round(pendingCentralMs/1000));
-   if(seconds<1||!pendingCentralStart||!pendingCentralEnd){if(final){pendingCentralMs=0;pendingCentralStart=0;pendingCentralEnd=0;activeSessionId=null;}return;}
-   const startedAt=new Date(pendingCentralStart).toISOString(),endedAt=new Date(pendingCentralEnd).toISOString();
-   sendEvent("reading_session",{duration_seconds:seconds,duration_ms:Math.min(86400000,Math.round(pendingCentralMs)),started_at:startedAt,ended_at:endedAt},activeSessionId);
-   if(final){pendingCentralMs=0;pendingCentralStart=0;pendingCentralEnd=0;activeSessionId=null;}
-  };
-  const checkCompletion=()=>{
-   if(completionSent||!bookOpenSent)return;
-   const text=document.getElementById("pl")?.textContent||"";
-   const range=text.match(/Pages?\s+(\d+)(?:\s*[-–]\s*(\d+))?\s+of\s+(\d+)/i);
-   if(!range)return;
-   const visibleEnd=Number(range[2]||range[1]),total=Number(range[3]);
-   if(total>0&&visibleEnd>=total){completionSent=true;sendEvent("reading_complete")}
-  };
   const refreshTitle=()=>{
    const el=document.getElementById("ttl"),value=(el?.textContent||"").split(" · ")[0].trim();
    if(value&&value!=="Loading story…")title=value;
-   sendBookOpen();
   };
   const start=()=>{
    refreshTitle();
    if(!title||document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT)return;
-   active=true;lastTick=Date.now();lastTickMono=performance.now();pendingCentralMs=0;pendingCentralStart=0;pendingCentralEnd=0;activeSessionId=uuid();
+   active=true;lastTick=Date.now();lastTickMono=performance.now();
   };
   const tick=()=>{
    if(!active)return;
-   const now=Date.now(),previousTick=lastTick,mono=performance.now(),elapsed=Math.max(0,Math.min(MAX_TICK,Math.round(mono-lastTickMono)));lastTick=now;lastTickMono=mono;
+   const now=Date.now(),mono=performance.now(),elapsed=Math.max(0,Math.min(MAX_TICK,Math.round(mono-lastTickMono)));lastTick=now;lastTickMono=mono;
    if(!elapsed)return;
-   if(!pendingCentralStart)pendingCentralStart=previousTick;
-   pendingCentralMs+=elapsed;
-   pendingCentralEnd=pendingCentralStart+pendingCentralMs;
    const data=read(),entry=data.books[String(id)]||{title:title||"Untitled book",totalMs:0,lastReadAt:null};
    entry.title=title||entry.title;entry.totalMs=Math.max(0,Number(entry.totalMs)||0)+elapsed;entry.lastReadAt=new Date(now).toISOString();
-   data.books[String(id)]=entry;const day=dayKey(now);data.days[day]=(Number(data.days[day])||0)+elapsed;write(data);sendReadingSession(false);
+   data.books[String(id)]=entry;const day=dayKey(now);data.days[day]=(Number(data.days[day])||0)+elapsed;write(data);
   };
-  const pause=()=>{if(!active)return;tick();active=false;sendReadingSession(true)};
+  const pause=()=>{if(!active)return;tick();active=false};
   const activity=()=>{lastActivity=Date.now();if(document.visibilityState==="visible"&&!active)start()};
   ["pointerdown","pointermove","keydown","touchstart","wheel","scroll"].forEach(name=>addEventListener(name,activity,{passive:true}));
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pause();else activity()});
   addEventListener("pagehide",pause);addEventListener("beforeunload",pause);
   const titleEl=document.getElementById("ttl");
   if(titleEl)new MutationObserver(refreshTitle).observe(titleEl,{childList:true,subtree:true,characterData:true});
-  const pageLabel=document.getElementById("pl");
-  if(pageLabel)new MutationObserver(checkCompletion).observe(pageLabel,{childList:true,subtree:true,characterData:true});
-  refreshTitle();start();checkCompletion();
+  refreshTitle();start();
   setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-lastActivity>IDLE_LIMIT){pause();return}tick();if(!active)start()},15000);
   return;
  }
